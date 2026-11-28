@@ -1,4 +1,7 @@
 
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace AidAmena.DAL.Entities
 {
     public class Village
@@ -9,10 +12,13 @@ namespace AidAmena.DAL.Entities
         [Required, MaxLength(100)]
         public string Name { get; set; } = string.Empty;
 
-        [ForeignKey("City")]
+        // Relationship with City
+        [ForeignKey(nameof(City))]
         public int CityId { get; set; }
+
         public City? City { get; set; }
 
+        // One Village has many Addresses
         public ICollection<Address>? Addresses { get; set; }
     }
 }
