@@ -34,9 +34,9 @@ namespace AidAmena.DAL.Database
         public DbSet<ServiceRequest> ServiceRequests { get; set; }
         public DbSet<Offer> Offers { get; set; }
         // Moaaz Entities
-        public DbSet<Admin> {  get; set; }
-        public DbSet<User> {  get; set; }
-        public DbSet<Customer> {  get; set; }
-        public DbSet<Notification> {  get; set; }
+        public DbSet<Admin> admin {  get; set; }
+        public DbSet<User> user {  get; set; }
+        public DbSet<Customer> customer {  get; set; }
+        public DbSet<Notification> notifications {  get; set; }
     }
 }
