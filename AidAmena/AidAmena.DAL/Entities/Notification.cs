@@ -11,6 +11,11 @@ namespace AidAmena.DAL.Entities
         public string? Message { get; set; }
         public bool IsRead { get; set; }
         public DateTime CreatedAt { get; set; }= DateTime.Now;
+        // foreign key prop
+        public string UserId { get; set; }
+
+        //nav prop back to the User
+        public User User { get; set; } = null!;
     }
 }
 //id message IsRead CreatedAt

@@ -9,6 +9,10 @@ namespace AidAmena.DAL.Entities
     {
         [Key] 
         public string Id { get; set; }
+        //navigation prop for one to one user
+        public User? User { get; set; }
+        public ICollection<Artisan> VerifiedArtisans { get; set; } = new List<Artisan>();
+
       
     }
 }

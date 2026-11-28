@@ -9,6 +9,11 @@ namespace AidAmena.DAL.Entities
     {
         [Key] 
         public string Id { get; set; }
+
+        public ICollection<Review>? User_Review { get; set; } = new List<Review>();
+        public ICollection<ServiceRequest>? User_ServiceRequest { get; set; } = new List<ServiceRequest>();
+        public ICollection<Complaint>? User_Complaint { get; set; } = new List<Complaint>();
     }
 }
 //id
+// icollectoin if review , ServiceRequest and Complaint to handle Customer feed back and requests

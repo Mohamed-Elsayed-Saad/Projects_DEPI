@@ -33,5 +33,10 @@ namespace AidAmena.DAL.Database
         public DbSet<SubCategory> SubCategories { get; set; }
         public DbSet<ServiceRequest> ServiceRequests { get; set; }
         public DbSet<Offer> Offers { get; set; }
+        // Moaaz Entities
+        public DbSet<Admin> {  get; set; }
+        public DbSet<User> {  get; set; }
+        public DbSet<Customer> {  get; set; }
+        public DbSet<Notification> {  get; set; }
     }
 }
