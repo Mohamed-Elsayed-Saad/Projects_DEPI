@@ -1,9 +1,9 @@
-﻿
+
 namespace AidAmena.DAL.Entities
 {
     public class User
     {
-        [Key] 
+        [Key]
         public string Id { get; set; }
         public string Name { get; set; }
         public string Phone { get; set; }
@@ -11,8 +11,8 @@ namespace AidAmena.DAL.Entities
         public DateTime CreatedAt { get; set; } = DateTime.Now;
        public string Role { get; set; }
         public string Stauts { get; set; }
-        
-       
+
+       public ICollection<Address>? Addresses { get; set; }
     }
 }
-// id name phone email password profileimage createdat stauts role 
+// id name phone email password profileimage createdat stauts role
