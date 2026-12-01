@@ -33,5 +33,11 @@ namespace AidAmena.DAL.Database
         public DbSet<SubCategory> SubCategories { get; set; }
         public DbSet<ServiceRequest> ServiceRequests { get; set; }
         public DbSet<Offer> Offers { get; set; }
+
+        //Mostafa
+    public DbSet<Complaint> Complaints { get; set; }
+    public DbSet<Payment> Payments { get; set; }
+    public DbSet<Review> Reviews { get; set; }
+    public DbSet<UsedMaterial> UsedMaterials { get; set; }
     }
 }
