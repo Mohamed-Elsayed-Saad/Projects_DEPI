@@ -1,3 +1,7 @@
+using AidAmena.BLL;
+using AidAmena.PL.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 namespace AidAmena.PL
 {
     public class Program
@@ -8,6 +12,16 @@ namespace AidAmena.PL
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddBusinessLogicLayer();
+            builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.LoginPath = "/Admin/Login";
+                    options.AccessDeniedPath = "/Admin/Login";
+                    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                });
 
             var app = builder.Build();
 
@@ -22,6 +36,7 @@ namespace AidAmena.PL
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

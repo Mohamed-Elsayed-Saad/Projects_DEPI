@@ -1,0 +1,166 @@
+@model AidAmena.PL.Models.AdminSettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+    ViewData["TitleEn"] = "Platform Settings · Aid Amena";
+    ViewData["TitleAr"] = "إعدادات المنصة · إيد أمينة";
+}
+
+<div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+<div class="page-head">
+    <div>
+        <h1 data-ar="إعدادات المنصة">Platform Settings</h1>
+        <p class="page-sub" data-ar="أدِر العمولات المالية، وخطوط التواصل الرسمية للإسناد، والبانرات المعلنة لجميع العملاء في أنحاء مصر.">Manage fiscal commissions, official dispatch communication lines, and broadcast system-wide customer banners across Egypt.</p>
+    </div>
+    <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Settings search" data-toast-ar="بحث الإعدادات" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill stack"><span class="ms">calendar_today</span><span data-ar="1 – 30 نوفمبر 2026">Nov 1 – Nov 30, 2026</span></span>
+    </div>
+</div>
+
+<form id="settings-form" asp-controller="Admin" asp-action="SaveSettings" method="post">
+    @Html.AntiForgeryToken()
+    <section class="settings-grid section-gap">
+        <article class="card settings-card">
+            <div class="settings-head">
+                <span class="icon-round"><span class="ms">percent</span></span>
+                <div class="txt">
+                    <h2 data-ar="نسبة عمولة المنصة">Platform Commission Rate</h2>
+                    <p data-ar="تُخصم تلقائيًا من أرباح الحرفي بعد كل حجز مغلق.">Deducted automatically from artisan earnings per closed booking.</p>
+                </div>
+                <span class="status-pill on"><span data-ar="نشطة">Active</span><span data-ar="الآن">Now</span></span>
+            </div>
+
+            <div class="commission-box">
+                <div class="commission-line">
+                    <span class="n" data-ar="عمولة الخدمة القياسية">Standard Service Commission</span>
+                    <span class="commission-pill"><span class="val" id="commissionRate">@Model.CommissionRate</span><span class="unit">%</span></span>
+                </div>
+                <input type="range" class="range" id="commissionRange" name="CommissionRate" min="0" max="50" step="1" value="@Model.CommissionRate" aria-label="Commission rate">
+                <div class="range-legend">
+                    <span>0%</span><span>10%</span><span class="target">15% <span data-ar="(الهدف)">(Target)</span></span><span>25%</span><span>50%</span>
+                </div>
+            </div>
+
+            <div class="calc-title">
+                <span style="display:inline-flex;align-items:center;gap:8px"><span class="ms" style="font-size:16px;color:var(--mint-deep)">calculate</span><span data-ar="معاينة الحساب الفوري">Live Calculation Preview</span></span>
+                <span class="sample" data-ar="نموذج أساسي: طلب بـ 1,000 جنيه">Sample Baseline: EGP 1,000 Order</span>
+            </div>
+
+            <div class="calc-grid">
+                <div class="calc-box">
+                    <span class="k" data-ar="يدفع العميل">Customer Pays</span>
+                    <span class="v">EGP 1,000</span>
+                    <span class="d" data-ar="100% من التكلفة الكلية">100% Total Cost</span>
+                </div>
+                <div class="calc-box">
+                    <span class="badge-mini">@Model.CommissionRate%</span>
+                    <span class="k" data-ar="عمولة المنصة">Platform Commission</span>
+                    <span class="v" id="calcCommission">EGP @(1000 * Model.CommissionRate / 100)</span>
+                    <span class="d" data-ar="تُحوَّل إلى الخزانة">Transferred to Treasury</span>
+                </div>
+                <div class="calc-box mint-box">
+                    <span class="k" data-ar="صافي مستحقات الحرفي">Artisan Net Payout</span>
+                    <span class="v" id="calcNet">EGP @(1000 - (1000 * Model.CommissionRate / 100))</span>
+                    <span class="d" data-ar="رصيد فوري في المحفظة">Instant Wallet Credit</span>
+                </div>
+            </div>
+
+            <div class="calc-bar">
+                <span class="a" id="calcBarA" style="width:@Model.CommissionRate%"></span>
+                <span class="b" id="calcBarB" style="width:@(100 - Model.CommissionRate)%"></span>
+            </div>
+            <div class="calc-legend">
+                <span><span class="dot" style="background:#0a0a0a"></span><span data-ar="حصة إيد أمينة">Aid Amena Share</span></span>
+                <span><span class="dot" style="background:#1FE57A"></span><span data-ar="صرف مباشر للحرفي">Direct Artisan Payout</span></span>
+            </div>
+
+            <div class="comp-note"><span class="ms">verified_user</span><span data-ar="متوافق مع معايير الإفصاح عن العمولة لوزارة التجارة الإلكترونية المصرية.">Complies with Egyptian E-Commerce Ministry commission disclosure standards.</span></div>
+        </article>
+
+        <article class="card settings-card support-card">
+            <div class="settings-head">
+                <span class="icon-round"><span class="ms">support_agent</span></span>
+                <div class="txt">
+                    <h2 data-ar="بيانات الدعم والتواصل">Support &amp; Contact Details</h2>
+                    <p data-ar="قنوات عامة تظهر في تطبيقات العميل والحرفي.">Public channels visible in client &amp; artisan mobile apps</p>
+                </div>
+            </div>
+
+            <div class="support-row">
+                <label data-ar="الخط الساخن الرسمي / هاتف الدعم">Official Hotline / Support Phone</label>
+                <div class="support-input"><span class="ms">call</span><span>01012345678</span><span class="accent" data-ar="نشط">Active</span></div>
+            </div>
+            <div class="support-row">
+                <label data-ar="واتساب الأعمال للإسناد">WhatsApp Business Dispatch</label>
+                <div class="support-input"><span class="ms">chat</span><span>01098765432</span><span class="accent">24/7 Bot</span></div>
+            </div>
+            <div class="support-row">
+                <label data-ar="البريد الإلكتروني الرسمي للدعم">Official Helpdesk Email</label>
+                <div class="support-input"><span class="ms">mail</span><span>support@aidamena.eg</span><span class="muted-end">Zendesk Routed</span></div>
+            </div>
+
+            <div class="support-resp">
+                <span class="dot" style="background:#1FE57A"></span>
+                <span data-ar="متوسط زمن استجابة الدعم">Average Support Response Time</span>
+                <span class="right">1m 45s</span>
+            </div>
+
+            <div class="route-note">
+                <span data-ar="التوجيه: المقر الرئيسي بالقاهرة — المستوى الأول">Routing: Cairo Headquarters Tier-1</span>
+                <span class="ms">settings</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="card banner-card">
+        <div class="banner-head">
+            <span class="icon-round"><span class="ms">campaign</span></span>
+            <div class="txt">
+                <div class="title"><span data-ar="بانر إعلان المنصة">Platform Announcement Banner</span><span class="pill @(Model.BannerEnabled ? "pill-mint" : "pill-soft")" id="bannerStatus"><span>@(Model.BannerEnabled ? "Broadcasting Live" : "Paused")</span></span></div>
+                <div class="sub" data-ar="يظهر بشكل بارز في الصفحة الرئيسية للعميل وعروض طلبات الحرفيين.">Displayed prominently across client home feeds and artisan order views</div>
+            </div>
+            <span class="banner-toggle">
+                <span id="bannerToggleLabel" data-ar="تفعيل بانر البث">@(Model.BannerEnabled ? "Broadcast Live" : "Broadcast Off")</span>
+                <button class="switch @(Model.BannerEnabled ? "on" : "")" id="bannerToggle" type="button" role="switch" aria-checked="@(Model.BannerEnabled ? "true" : "false")" aria-labelledby="bannerToggleLabel"></button>
+                <input type="hidden" name="BannerEnabled" id="BannerEnabledHidden" value="@(Model.BannerEnabled ? "true" : "false")" />
+            </span>
+        </div>
+
+        <div class="banner-grid">
+            <div class="banner-form">
+                <label for="bannerText" data-ar="نص الإعلان وتفاصيل العرض">Announcement Copy &amp; Promotion Details</label>
+                <div class="textarea-wrap">
+                    <textarea id="bannerText" name="BannerText" maxlength="160" data-ar-ph="مرحبًا بك في إيد أمينة! استمتع بخصم 10% على أول حجز لصيانة المنزل بكود: AMENA10">@Model.BannerText</textarea>
+                    <span class="char-count" id="bannerCount">@(Model.BannerText?.Length ?? 0)/160 chars</span>
+                </div>
+                <div class="tip-line"><span class="ms">info</span><span data-ar="نصيحة: أبقِ أكواد الخصم بأحرف كبيرة ووضّح تعليمات الخصم.">Tip: Keep promo codes capitalized and provide clear discount instructions.</span></div>
+            </div>
+
+            <div>
+                <div class="preview-label" data-ar="معاينة واجهة المستخدم (واجهة تطبيق القاهرة)">User View Preview (Cairo App Shell)</div>
+                <div class="preview-banner">
+                    <span class="icon-round"><span class="ms">redeem</span></span>
+                    <div class="txt">
+                        <span class="tag" data-ar="عرض خاص">Special Offer</span>
+                        <p id="bannerPreview">@Model.BannerText</p>
+                    </div>
+                    <button class="close" type="button" aria-label="Dismiss preview" data-action="toast" data-toast-en="Preview only — banner stays live" data-toast-ar="معاينة فقط — البانر يظل منشورًا"><span class="ms">close</span></button>
+                </div>
+                <div class="preview-meta">
+                    <span><span class="ms">visibility</span><span data-ar="الجمهور: 100% من المستخدمين النشطين">Audience: 100% of Active Users</span></span>
+                    <span data-ar="الأولوية: ثابت عام">Priority: Global Sticky</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="save-bar">
+        <div class="log"><span class="dot"></span><span id="audit-id" data-ar="كل التغييرات مسجلة في سجل إدارة القاهرة • رقم التتبع @Model.AuditTrailId">All changes logged to Cairo Admin Ledger • Audit Trail ID @Model.AuditTrailId</span></div>
+        <div class="btns">
+            <button class="btn btn-soft" type="button" data-action="discard-settings" data-ar="تجاهل">Discard</button>
+            <button class="btn btn-primary" type="submit"><span class="ms">save</span><span data-ar="حفظ الإعدادات">Save Settings</span></button>
+        </div>
+    </div>
+</form>

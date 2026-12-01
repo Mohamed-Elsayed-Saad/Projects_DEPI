@@ -1,0 +1,298 @@
+@model AidAmena.PL.Models.AdminUsersViewModel
+@{
+    ViewData["Title"] = "Users";
+    ViewData["TitleEn"] = "Users Management · Aid Amena";
+    ViewData["TitleAr"] = "إدارة المستخدمين · إيد أمينة";
+}
+
+<div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026 • مركز عمليات القاهرة">Saturday, 28 November 2026 • Cairo Operations Center</span></div>
+
+<div class="page-head">
+    <h1 data-ar="إدارة المستخدمين">Users Management</h1>
+    <span class="pill pill-outline" style="height:34px;padding:0 14px"><span class="dot" style="background:#1FE57A"></span><span id="total-users">@Model.TotalUsers.ToString("N0")</span> <span data-ar="إجمالي الحسابات">Total Accounts</span></span>
+    <div class="head-actions">
+        <button class="btn btn-soft" type="button" data-export="usersTable"><span class="ms">download</span><span data-ar="تصدير CSV">Export CSV</span></button>
+        <button class="btn btn-primary" type="button" data-open-modal="userModal"><span class="ms">person_add</span><span data-ar="إضافة مستخدم">Add New User</span></button>
+    </div>
+</div>
+
+<!-- STATS -->
+<section class="stat-row">
+    <article class="card stat">
+        <div class="stat-head">
+            <span class="icon-round"><span class="ms">group_add</span></span>
+            <span class="trend"><span class="ms">trending_up</span>+14.2%</span>
+        </div>
+        <div>
+            <div class="stat-value">@Model.TotalUsers.ToString("N0")</div>
+            <div class="stat-label" data-ar="إجمالي المستخدمين المسجلين">Total Registered Users</div>
+        </div>
+        <div class="stat-foot">
+            <div class="muted" style="font-size:10.5px" data-ar="مقارنة بالشهر الماضي">vs last month</div>
+            <svg class="sparkline" viewBox="0 0 130 32" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 25 C 14 27, 25 19, 38 21 S 62 13, 76 17 S 100 9, 112 12 S 124 7, 130 8" fill="none" stroke="#1FE57A" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+        </div>
+    </article>
+
+    <article class="card stat">
+        <div class="stat-head">
+            <span class="icon-round"><span class="ms">person</span></span>
+            <span class="pill pill-soft">65.1%</span>
+        </div>
+        <div>
+            <div class="stat-value">@Model.ActiveCustomers.ToString("N0")</div>
+            <div class="stat-label" data-ar="عملاء نشطون">Active Customers</div>
+        </div>
+        <div class="stat-foot">
+            <div class="muted" style="font-size:10.5px;margin-bottom:8px" data-ar="القاهرة والجيزة">Cairo &amp; Giza</div>
+            <div class="bar-line"><span style="width:65%"></span></div>
+        </div>
+    </article>
+
+    <article class="card stat">
+        <div class="stat-head">
+            <span class="icon-round mint"><span class="ms">verified_user</span></span>
+            <span class="trend"><span class="ms">verified</span><span data-ar="حرف موثقة">Verified Trades</span></span>
+        </div>
+        <div>
+            <div class="stat-value">@Model.RegisteredArtisans.ToString("N0")</div>
+            <div class="stat-label" data-ar="حرفيون مسجلون">Registered Artisans</div>
+        </div>
+        <div class="stat-foot">
+            <div class="muted" style="font-size:10.5px;margin-bottom:8px" data-ar="تغطية 35%">35% coverage</div>
+            <div class="bar-line"><span style="width:35%;background:#0D7A3E"></span></div>
+        </div>
+    </article>
+
+    <article class="card stat">
+        <div class="stat-head">
+            <span class="icon-round coral"><span class="ms">person_alert</span></span>
+            <span class="trend coral"><span class="ms">flag</span><span data-ar="طلب مراجعة">Review Req.</span></span>
+        </div>
+        <div>
+            <div class="stat-value">@Model.FlaggedCount</div>
+            <div class="stat-label" data-ar="موقوفون ومُعلّمون">Flagged &amp; Suspended</div>
+        </div>
+        <div class="stat-foot">
+            <div class="muted" style="font-size:10.5px;margin-bottom:8px" data-ar="نسبة تدقيق 1.4%">1.4% audit rate</div>
+            <div class="bar-line"><span style="width:10%;background:#F25C5C"></span></div>
+        </div>
+    </article>
+</section>
+
+<!-- FILTERS + TABLE -->
+<div data-filter-area id="usersArea">
+    <section class="card filter-bar users-filters section-gap">
+        <div class="row1">
+            <label class="search">
+                <span class="ms">search</span>
+                <input type="search" data-filter-search placeholder="Search by name, phone (+20), email, or @@handle" data-ar-ph="ابحث بالاسم أو الهاتف (+20) أو البريد أو المعرّف...">
+            </label>
+            <div class="seg">
+                <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span> <span style="opacity:.55">(@Model.TotalUsers.ToString("N0"))</span></button>
+                <button type="button" data-filter="customer"><span data-ar="العملاء">Customers</span> <span style="opacity:.55">(@Model.ActiveCustomers.ToString("N0"))</span></button>
+                <button type="button" data-filter="artisan"><span data-ar="الحرفيون">Artisans</span> <span style="opacity:.55">(@Model.RegisteredArtisans.ToString("N0"))</span></button>
+            </div>
+            <div class="select">
+                <span class="ms">filter_list</span>
+                <select aria-label="Status filter">
+                    <option data-ar="الحالة: الكل">Status: All (@Model.TotalUsers.ToString("N0"))</option>
+                    <option data-ar="نشط">Active</option>
+                    <option data-ar="موقوف">Suspended</option>
+                    <option data-ar="بانتظار المراجعة">Review pending</option>
+                </select>
+            </div>
+        </div>
+        <div class="row2">
+            <div class="zone-pill"><span data-ar="المنطقة: كل المناطق">Zone: All Regions</span><span class="ms">location_on</span></div>
+        </div>
+    </section>
+
+    <section class="card section-gap" style="overflow:hidden">
+        <div class="table-wrap">
+            <table class="data" id="usersTable" style="min-width:1080px">
+                <thead>
+                    <tr>
+                        <th data-ar="المستخدم والموقع">User &amp; Location</th>
+                        <th data-ar="بيانات التواصل">Contact Details</th>
+                        <th data-ar="الدور / الحرفة">Role / Trade</th>
+                        <th data-ar="تاريخ الانضمام والنشاط">Join Date &amp; Activity</th>
+                        <th class="num" data-ar="الطلبات">Orders</th>
+                        <th data-ar="الحالة">Status</th>
+                        <th class="num" data-ar="الإجراء">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="users-body">
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr data-id="@user.Id" data-filter-item data-filter-value="@user.Role.ToLower()">
+                            <td>
+                                <div class="cell-user">
+                                    <div class="avatar-ring">
+                                        @if (!string.IsNullOrEmpty(user.AvatarPath))
+                                        {
+                                            <img src="@user.AvatarPath" alt="@user.Name" class="thumb">
+                                        }
+                                        else
+                                        {
+                                            <span class="initials">@user.Initials</span>
+                                        }
+                                        @if (user.IsVerified)
+                                        {
+                                            <span class="badge"><span class="ms">check</span></span>
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="name">
+                                            <span>@user.Name</span>
+                                            @if (user.IsVerified)
+                                            {
+                                                <span class="verified"><span class="ms">verified</span><span data-ar="موثّق">Verified</span></span>
+                                            }
+                                        </div>
+                                        <div class="sub"><span class="ms">location_on</span><span>@user.Zone</span></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="font-size:12.5px;font-weight:600">@("@" + user.Handle)</div>
+                                <div style="font-size:11.5px;font-weight:600;margin-top:2px">@user.Phone</div>
+                                <div class="muted" style="font-size:10.5px;margin-top:2px">@user.Email</div>
+                            </td>
+                            <td>
+                                <span class="pill pill-outline">
+                                    <span class="ms" style="font-size:14px">@user.RoleIcon</span>
+                                    <span>@user.RoleLabel</span>
+                                </span>
+                            </td>
+                            <td>
+                                <div style="font-size:12px;font-weight:600">@user.JoinDate</div>
+                                <div class="@(user.Status == "Suspended" ? "coral" : "mint")" style="font-size:10.5px">@user.LastActive</div>
+                            </td>
+                            <td class="num"><div class="strong" style="font-size:15px">@user.OrdersCount</div><div class="muted" style="font-size:9.5px">completed</div></td>
+                            <td>
+                                <span class="status @(user.Status == "Active" ? "status-green" : "status-red")" data-user-status>
+                                    <span class="dot"></span><span>@user.Status</span>
+                                </span>
+                            </td>
+                            <td class="num">
+                                <div style="display:flex;gap:6px;justify-content:flex-end">
+                                    <button class="btn btn-xs btn-soft" type="button" data-action="view-user" data-ar="التفاصيل">Details</button>
+                                    @if (user.Status == "Active")
+                                    {
+                                        <button class="btn btn-xs btn-danger" type="button" data-action="suspend-user" data-ar="إيقاف">Suspend</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-xs btn-accent" type="button" data-action="reactivate-user" data-ar="إعادة تفعيل">Reactivate</button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="table-foot">
+            <span data-ar="عرض 1–@Model.Users.Count من @Model.TotalUsers.ToString("N0") حسابًا">Showing 1–@Model.Users.Count of @Model.TotalUsers.ToString("N0") accounts</span>
+            <div class="pager">
+                <button type="button" aria-label="Previous" data-action="toast" data-toast-en="Previous page" data-toast-ar="الصفحة السابقة"><span class="ms">chevron_left</span></button>
+                <button type="button" class="active">1</button>
+                <button type="button" data-action="toast" data-toast-en="Page 2" data-toast-ar="الصفحة 2">2</button>
+                <button type="button" data-action="toast" data-toast-en="Page 3" data-toast-ar="الصفحة 3">3</button>
+                <span class="gap">…</span>
+                <button type="button" data-action="toast" data-toast-en="Page 42" data-toast-ar="الصفحة 42">42</button>
+                <button type="button" aria-label="Next" data-action="toast" data-toast-en="Next page" data-toast-ar="الصفحة التالية"><span class="ms">chevron_right</span></button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ACTIVITY + TRUST -->
+<section class="overview-lower section-gap">
+    <div class="card card-pad">
+        <div class="card-head" style="align-items:center;margin-bottom:16px">
+            <h2 class="card-title sm" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:#1FE57A;width:9px;height:9px"></span><span data-ar="نشاط عمليات القاهرة المباشر">Live Cairo Operations Activity</span></h2>
+            <span class="muted" style="font-size:10.5px" data-ar="تمت المزامنة الآن">Synced just now</span>
+        </div>
+        <div class="activity">
+            <div class="activity-row">
+                <span class="ms">person_add</span>
+                <span><b>Mahmoud K.</b> <span data-ar="سُجّل كفني تكييف في مدينة نصر">registered as HVAC Technician in Nasr City</span></span>
+                <span class="time" data-ar="منذ 4 دقائق">4 min ago</span>
+            </div>
+            <div class="activity-row">
+                <span class="ms">verified_user</span>
+                <span data-ar="تم اعتماد الرقم القومي والسجل الجنائي لـ">National ID &amp; Criminal Record cleared for</span>
+                <span style="margin-inline-start:-6px"><b>Ahmed Refaat</b> <span class="muted" data-ar="(كهرباء)">(Electrician)</span></span>
+                <span class="time" data-ar="منذ 18 دقيقة">18 min ago</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card trust-card">
+        <div class="brandline"><img src="~/assets/img/logo.png" alt="Aid Amena"><span data-ar="مصفوفة الثقة لإيد أمينة">Aid Amena Trust Matrix</span></div>
+        <h3 data-ar="فحص صارم للحرفيين">Strict Artisan Screening</h3>
+        <p><span data-ar="يجب أن يجتاز كل حرفي في مصر التحقق الجنائي">All Egyptian trade artisans must pass criminal background verification</span> <span class="ar">(السجل الجنائي)</span> <span data-ar="واختبارات الحرفة المعتمدة قبل التفعيل.">and verified trade tests before activation.</span></p>
+        <div class="trust-foot">
+            <span class="rate"><span data-ar="نسبة التحقق 98.6%">98.6% Verification Rate</span></span>
+            <a class="link" href="#" data-action="toast" data-toast-en="Opening audit log…" data-toast-ar="جارٍ فتح سجل التدقيق…"><span data-ar="سجل التدقيق">Audit Log</span><span class="ms" style="font-size:16px">arrow_forward</span></a>
+        </div>
+    </div>
+</section>
+
+<!-- ADD USER MODAL -->
+<div class="modal-backdrop" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="txt">
+                <h2 id="userModalTitle" data-ar="إنشاء حساب جديد">Create New Account</h2>
+                <p data-ar="أضف عميلًا أو حرفيًا إلى سجل إيد أمينة. سيستلم دعوة عبر الرسائل النصية.">Add a customer or artisan to the Aid Amena registry. An SMS invite will be sent.</p>
+            </div>
+            <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+        </div>
+        <form id="add-user-form" asp-controller="Admin" asp-action="CreateUser" method="post">
+            <div class="modal-body">
+                <div class="field">
+                    <label for="new-name" data-ar="الاسم بالكامل">Full name</label>
+                    <input id="new-name" name="Name" required placeholder="e.g. Salma Adel" data-ar-ph="مثال: سلمى عادل">
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="new-phone" data-ar="رقم الهاتف">Phone number</label>
+                        <input id="new-phone" name="Phone" required placeholder="+20 10X XXX XXXX" data-ar-ph="+20 10X XXX XXXX">
+                    </div>
+                    <div class="field">
+                        <label for="new-email" data-ar="البريد الإلكتروني">Email</label>
+                        <input id="new-email" name="Email" type="email" placeholder="name@example.com">
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="new-role" data-ar="الدور">Role</label>
+                        <select id="new-role" name="Role">
+                            <option value="Customer" data-ar="عميل">Customer</option>
+                            <option value="Artisan" data-ar="حرفي">Artisan</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="new-zone" data-ar="المنطقة">Zone</label>
+                        <select id="new-zone" name="Zone">
+                            <option data-ar="القاهرة">Cairo</option>
+                            <option data-ar="الجيزة">Giza</option>
+                            <option data-ar="الإسكندرية">Alexandria</option>
+                            <option data-ar="القاهرة الجديدة">New Cairo</option>
+                            <option data-ar="المنصورة">Mansoura</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-note"><span class="ms">info</span><span data-ar="سيتم إرسال كود تحقق عبر SMS إلى رقم الهاتف.">An SMS verification code will be sent to the phone number.</span></div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-soft" type="button" data-close-modal data-ar="إلغاء">Cancel</button>
+                <button class="btn btn-primary" type="submit"><span class="ms">person_add</span><span data-ar="إنشاء الحساب">Create Account</span></button>
+            </div>
+        </form>
+    </div>
+</div>

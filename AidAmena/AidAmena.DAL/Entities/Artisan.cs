@@ -1,4 +1,4 @@
-﻿using AidAmena.DAL.Enum;
+using AidAmena.DAL.Enum;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,11 +7,11 @@ namespace AidAmena.DAL.Entities
 {
     public class Artisan : AdminConfigration
     {
-        public string Id { get; set; }
+        public string Id { get; set; } = string.Empty;
 
-        public string NationalId { get; set; } // الرقم القومي 
+        public string NationalId { get; set; } = string.Empty; // الرقم القومي 
 
-        public string Profession {  get; set; } // المهنه الاساسيه 
+        public string Profession { get; set; } = string.Empty; // المهنه الاساسيه 
 
         public int  ExperienceYears { get; set; }
 

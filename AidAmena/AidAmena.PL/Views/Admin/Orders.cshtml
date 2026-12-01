@@ -1,0 +1,251 @@
+@model AidAmena.PL.Models.AdminOrdersViewModel
+@{
+    ViewData["Title"] = "Orders";
+    ViewData["TitleEn"] = "Orders & Dispatch · Aid Amena";
+    ViewData["TitleAr"] = "الطلبات والإسناد · إيد أمينة";
+    var sel = Model.SelectedOrder ?? Model.Orders.FirstOrDefault() ?? new AidAmena.PL.Models.AdminOrderItem();
+}
+
+<div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+<div class="page-head">
+    <h1 data-ar="تتبع الطلبات والإسناد">Orders &amp; Dispatch Tracking</h1>
+    <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="21 – 28 نوفمبر 2026">Nov 21 – Nov 28, 2026</span></span>
+    </div>
+</div>
+
+<div data-filter-area="orders" id="ordersArea">
+    <section class="card filter-bar" style="padding:12px 14px;gap:10px">
+        <label class="search" style="flex:0 1 420px">
+            <span class="ms">search</span>
+            <input type="search" data-filter-search placeholder="Search by Order ID (#ORD-…), customer, phone…" data-ar-ph="ابحث برقم الطلب (#ORD-…) أو العميل أو الهاتف...">
+            <kbd>⌘K</kbd>
+        </label>
+        <div class="toolbar-line" style="margin:0;flex:1;justify-content:flex-end">
+            <div class="tabs-wrap">
+                <button type="button" class="active" data-filter="all"><span data-ar="كل الطلبات">All Orders</span> <span class="count">@Model.Orders.Count</span></button>
+                <button type="button" data-filter="offers"><span data-ar="عروض معلّقة">Pending Offers</span></button>
+                <button type="button" data-filter="progress"><span data-ar="قيد التنفيذ">In Progress</span></button>
+                <button type="button" data-filter="payment"><span data-ar="بانتظار الدفع">Pending Payment</span></button>
+                <button type="button" data-filter="completed"><span data-ar="مكتملة">Completed</span></button>
+                <button type="button" data-filter="cancelled"><span data-ar="ملغاة">Cancelled</span></button>
+            </div>
+        </div>
+    </section>
+
+    <div class="orders-layout section-gap">
+        <div>
+            <section class="card ledger">
+                <div class="ledger-head">
+                    <div class="ledger-title"><span data-ar="السجل التشغيلي">Operational Ledger</span><span class="pill pill-mint" data-ar="مزامنة تلقائية">Auto-synced</span></div>
+                    <span class="velocity"><span data-ar="سرعة الإسناد">Dispatch Velocity</span>
+                        <svg viewBox="0 0 70 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16 C 10 17, 16 8, 26 11 S 42 5, 52 8 S 64 2, 70 3" fill="none" stroke="#1FE57A" stroke-width="2" stroke-linecap="round"></path></svg>
+                    </span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                            <tr>
+                                <th data-ar="مرجع الطلب">Order Reference</th>
+                                <th data-ar="الخدمة والإلحاح">Service &amp; Urgency</th>
+                                <th data-ar="العميل / الموقع">Customer / Location</th>
+                                <th data-ar="الحرفي">Artisan</th>
+                                <th data-ar="الحالة">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Orders.Count; i++)
+                            {
+                                var ord = Model.Orders[i];
+                                <tr class="@(i == 0 ? "is-selected" : "")" data-order="@ord.Id" data-filter-item data-filter-value="@ord.StatusKey"
+                                    data-title="@ord.Title" data-title-ar="@ord.TitleAr"
+                                    data-sub="@ord.SubTitle" data-sub-ar="@ord.SubTitleAr"
+                                    data-tech="@ord.TechName" data-loc="@ord.TechLocation"
+                                    data-photo="@ord.TechPhoto" data-status-label="@ord.StatusLabel">
+                                    <td>
+                                        <div class="strong">#@ord.Id</div>
+                                        <div class="urgency">
+                                            <span class="@(ord.StatusKey == "progress" ? "urgent-tag" : "normal-tag")">@(ord.StatusKey == "progress" ? "Urgent" : "Normal")</span>
+                                            <span>@ord.TimeAgo</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="strong" style="font-size:12.5px">@ord.Title</div>
+                                        <div class="urgency">@ord.SubTitle</div>
+                                    </td>
+                                    <td>
+                                        <div class="strong" style="font-size:12.5px">@ord.CustomerName</div>
+                                        <div class="urgency">@ord.TechLocation</div>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(ord.TechName) && ord.TechName != "Unassigned")
+                                        {
+                                            <div class="cell-user">
+                                                <div class="avatar-ring"><img src="@ord.TechPhoto" alt="@ord.TechName" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+                                                <div>
+                                                    <div class="name" style="font-size:12.5px">@ord.TechName</div>
+                                                    <div class="sub">@ord.Title</div>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="urgency" style="font-style:italic">No match accepted</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="status @(ord.StatusKey == "progress" ? "status-green" : ord.StatusKey == "completed" ? "status-dark" : ord.StatusKey == "cancelled" ? "status-red" : "status-amber")">
+                                            <span class="dot"></span><span>@ord.StatusLabel</span>
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-foot">
+                    <span data-ar="عرض 1–@Model.Orders.Count من 48 مأمورية نشطة">Showing 1–@Model.Orders.Count of 48 active missions</span>
+                    <div class="pager">
+                        <button type="button" aria-label="Previous" data-action="toast" data-toast-en="Previous page" data-toast-ar="الصفحة السابقة"><span class="ms">chevron_left</span></button>
+                        <button type="button" class="active">1</button>
+                        <button type="button" data-action="toast" data-toast-en="Page 2" data-toast-ar="الصفحة 2">2</button>
+                        <button type="button" data-action="toast" data-toast-en="Page 3" data-toast-ar="الصفحة 3">3</button>
+                        <button type="button" aria-label="Next" data-action="toast" data-toast-en="Next page" data-toast-ar="الصفحة التالية"><span class="ms">chevron_right</span></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mini-stats">
+                <article class="card mini-stat">
+                    <div class="txt">
+                        <div class="k" data-ar="متوسط زمن المطابقة">Average Match Time</div>
+                        <div class="v">4.2 min</div>
+                        <div class="d"><span class="mint" data-ar="↓ أسرع بـ 1.4 دقيقة اليوم">↓ 1.4 min faster today</span></div>
+                    </div>
+                    <span class="icon-round mint"><span class="ms">timer</span></span>
+                </article>
+                <article class="card mini-stat">
+                    <div class="txt">
+                        <div class="k" data-ar="حل الحالات العاجلة">Urgent Resolution</div>
+                        <div class="v">96.8%</div>
+                        <div class="d"><span data-ar="الهدف > 95% — محقق">Target &gt; 95% met</span></div>
+                    </div>
+                    <span class="icon-round"><span class="ms">shield</span></span>
+                </article>
+                <article class="card mini-stat">
+                    <div class="txt">
+                        <div class="k" data-ar="حماية الضمان">Escrow Protection</div>
+                        <div class="v">EGP 84.5k</div>
+                        <div class="d"><span data-ar="معدل نزاعات صفري">Zero dispute rate</span></div>
+                    </div>
+                    <span class="icon-round mint"><span class="ms">lock</span></span>
+                </article>
+            </section>
+        </div>
+
+        <aside>
+            <section class="card side-card is-highlight">
+                <div class="side-top">
+                    <div>
+                        <span class="pill pill-coral" data-ar="إسناد عاجل">Urgent Dispatch</span>
+                        <div class="id" id="side-order-id" style="margin-top:6px">#@sel.Id</div>
+                        <span class="status status-green" id="side-order-status" style="margin-top:6px"><span class="dot"></span><span>@sel.StatusLabel</span></span>
+                    </div>
+                    <button class="icon-btn" type="button" data-action="toast" data-toast-en="Dispatch options" data-toast-ar="خيارات الإسناد" aria-label="Options"><span class="ms">hub</span></button>
+                </div>
+                <div>
+                    <h2 class="side-title" id="side-order-title">@sel.Title</h2>
+                    <div class="side-sub" id="side-order-sub">@sel.SubTitle</div>
+                </div>
+
+                <div class="tech-row">
+                    <div class="avatar-ring"><img src="@sel.TechPhoto" id="side-tech-photo" alt="Technician" class="thumb" style="width:44px;height:44px"></div>
+                    <div class="txt">
+                        <div class="nm" id="side-tech-name">@sel.TechName</div>
+                        <div class="loc"><span class="ms">location_on</span><span id="side-tech-loc">@sel.TechLocation</span></div>
+                    </div>
+                    <div class="tech-actions">
+                        <button class="icon-btn" type="button" data-action="call-tech" aria-label="Call"><span class="ms">call</span></button>
+                        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Technician profile" data-toast-ar="ملف الفني" aria-label="Profile"><span class="ms">chevron_right</span></button>
+                    </div>
+                </div>
+
+                <div class="timeline-title"><span data-ar="الجدول الزمني للتنفيذ">Execution Timeline</span><span class="step"><span class="dot" style="background:#1FE57A"></span><span data-ar="الخطوة 4 من 5">Step 4 of 5</span></span></div>
+                <div class="timeline">
+                    <div class="tl-item done">
+                        <span class="bullet"><span class="ms">check</span></span>
+                        <div class="t"><span data-ar="تم إنشاء الطلب">Request Created</span> <span class="muted" style="font-size:10px">(طلب)</span></div>
+                        <div class="d" data-ar="اليوم، 10:14 ص • تطبيق الموبايل">Today, 10:14 AM • Mobile App</div>
+                    </div>
+                    <div class="tl-item done">
+                        <span class="bullet"><span class="ms">check</span></span>
+                        <div class="t"><span data-ar="تم تقديم العروض">Offers Submitted</span> <span class="muted" style="font-size:10px">(عرض)</span></div>
+                        <div class="d" data-ar="استجاب 3 فنيين موثّقين">3 certified technicians responded</div>
+                    </div>
+                    <div class="tl-item done">
+                        <span class="bullet"><span class="ms">check</span></span>
+                        <div class="t"><span data-ar="تم تأكيد العميل">Customer Confirmed</span> <span class="muted" style="font-size:10px">(تأكيد)</span></div>
+                        <div class="d" data-ar="تم حجز 450 جنيهًا في الضمان">EGP 450 Escrow Authorized</div>
+                    </div>
+                    <div class="tl-item active">
+                        <span class="bullet"></span>
+                        <div class="t"><span data-ar="قيد التنفيذ في الموقع">In Progress On Site</span> <span class="muted" style="font-size:10px">(تنفيذ)</span></div>
+                        <div class="d" data-ar="وصل الفني منذ 12 دقيقة">Technician arrived 12m ago</div>
+                    </div>
+                    <div class="tl-item pending">
+                        <span class="bullet"></span>
+                        <div class="t"><span data-ar="مكتمل ومدفوع">Completed &amp; Paid</span> <span class="muted" style="font-size:10px">(تم)</span></div>
+                        <div class="d" data-ar="في انتظار كود التسليم الرقمي">Awaiting digital handover code</div>
+                    </div>
+                </div>
+
+                <div class="bids-head"><span data-ar="عروض الحرفيين (3 مقدمة)">Artisan Bids (3 Submitted)</span><span data-ar="انتهى التقديم">Bidding Closed</span></div>
+                <div class="bid selected">
+                    <div class="avatar-ring"><img src="~/assets/img/d1.jpg" alt="Kareem Fawzy" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+                    <div class="who">
+                        <div class="nm">Kareem Fawzy <span class="tag-selected" data-ar="مختار">SELECTED</span></div>
+                        <div class="stars"><span class="ms">star</span>4.9 (184 jobs)</div>
+                    </div>
+                    <div class="amt"><b>EGP 450</b><span class="mint" data-ar="الأقل والأسرع">Lowest &amp; Fast</span></div>
+                </div>
+                <div class="bid">
+                    <div class="avatar-ring"><img src="~/assets/img/d4.jpg" alt="Ashraf Mansour" class="thumb"></div>
+                    <div class="who">
+                        <div class="nm">Ashraf Mansour</div>
+                        <div class="stars"><span class="ms">star</span>4.8 (92 jobs)</div>
+                    </div>
+                    <div class="amt"><b>EGP 490</b><span data-ar="بديل">Alternative</span></div>
+                </div>
+                <div class="bid">
+                    <div class="avatar-ring"><img src="~/assets/img/d5.jpg" alt="Mostafa Raafat" class="thumb"></div>
+                    <div class="who">
+                        <div class="nm">Mostafa Raafat</div>
+                        <div class="stars"><span class="ms">star</span>4.7 (64 jobs)</div>
+                    </div>
+                    <div class="amt"><b>EGP 520</b><span data-ar="بديل">Alternative</span></div>
+                </div>
+
+                <div class="dispatch-row">
+                    <button class="btn btn-primary" type="button" data-action="manage-dispatch" data-ar="إدارة الإسناد">Manage Dispatch</button>
+                    <button class="icon-btn" type="button" data-action="toast" data-toast-en="Escalated to dispatch lead" data-toast-ar="تم التصعيد لقائد الإسناد" aria-label="Flag"><span class="ms">flag</span></button>
+                </div>
+            </section>
+
+            <section class="card map-card">
+                <div class="map-head">
+                    <span class="lead"><span class="dot" style="background:#1FE57A"></span><span data-ar="تليمتري النقل المباشر">Live Transit Telemetry</span></span>
+                    <span class="sig" data-ar="الإشارة 99.4%">Signal 99.4%</span>
+                </div>
+                <div class="map">
+                    <div class="bottom">
+                        <span class="l"><span class="ms">location_on</span><span data-ar="الفني عند موقع العميل">Artisan at customer premise</span></span>
+                        <span class="gps" data-ar="GPS مثبت">GPS LOCKED</span>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

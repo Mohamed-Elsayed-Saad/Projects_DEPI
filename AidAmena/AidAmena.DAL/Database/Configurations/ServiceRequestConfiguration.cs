@@ -1,4 +1,4 @@
-﻿using AidAmena.DAL.Entities;
+using AidAmena.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
@@ -23,13 +23,13 @@ namespace AidAmena.DAL.Database.Configurations
             });
             // CLASSIFIED_AS: SubCategory 1 : N ServiceRequest
         builder.HasOne(sr => sr.SubCategory)
-               .WithMany(s => s.ServiceRequests)
+               .WithMany()
                .HasForeignKey(sr => sr.SubCategoryId)
                .OnDelete(DeleteBehavior.Restrict);
 
             // ASSIGNED_TO: Artisan 1 : N ServiceRequest
             builder.HasOne(sr => sr.Artisan)
-                   .WithMany(a => a.ServiceRequests)
+                   .WithMany()
                    .HasForeignKey(sr => sr.ArtisanId)
                    .IsRequired(false)
                    .OnDelete(DeleteBehavior.Restrict);
@@ -43,8 +43,8 @@ namespace AidAmena.DAL.Database.Configurations
 
             // EXTRA_COST: ServiceRequest 1 : N AdditionalCost
             builder.HasMany(sr => sr.AdditionalCosts)
-                   .WithOne(ac => ac.ServiceRequest)
-                   .HasForeignKey(ac => ac.ServiceRequestId)
+                   .WithOne()
+                   .HasForeignKey("ServiceRequestId")
                    .OnDelete(DeleteBehavior.Cascade);
 
             // USES: ServiceRequest 1 : N UsedMaterial
@@ -69,13 +69,13 @@ namespace AidAmena.DAL.Database.Configurations
                    .OnDelete(DeleteBehavior.Restrict);
             // PLACES: Customer 1 : N ServiceRequest
             builder.HasOne(sr => sr.Customer)
-                   .WithMany(c => c.ServiceRequests)
+                   .WithMany()
                    .HasForeignKey(sr => sr.CustomerId)
                    .OnDelete(DeleteBehavior.Restrict);
 
             // LOCATED_AT: Address 1 : N ServiceRequest
             builder.HasOne(sr => sr.Address)
-                   .WithMany(a => a.ServiceRequests)
+                   .WithMany()
                    .HasForeignKey(sr => sr.AddressId)
                    .OnDelete(DeleteBehavior.Restrict);
 

@@ -1,4 +1,4 @@
-﻿using AidAmena.DAL.Entities;
+using AidAmena.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -8,9 +8,20 @@ namespace AidAmena.DAL.Database
 {
     public class AidAmenaDbContext : DbContext
     {
+        public AidAmenaDbContext()
+        {
+        }
+
+        public AidAmenaDbContext(DbContextOptions<AidAmenaDbContext> options) : base(options)
+        {
+        }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer("Server=.\\SQLEXPRESS;Database=Aid_Amena_Dev;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=true");
+            if (!optionsBuilder.IsConfigured)
+            {
+                optionsBuilder.UseSqlServer("Server=.\\SQLEXPRESS;Database=Aid_Amena_Dev;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=true");
+            }
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -38,5 +49,8 @@ namespace AidAmena.DAL.Database
         public DbSet<User> user {  get; set; }
         public DbSet<Customer> customer {  get; set; }
         public DbSet<Notification> notifications {  get; set; }
+        public DbSet<Review> Reviews { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<Complaint> Complaints { get; set; }
     }
 }

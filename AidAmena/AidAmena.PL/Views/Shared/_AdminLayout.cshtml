@@ -1,0 +1,63 @@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "Admin";
+    var titleEn = ViewData["TitleEn"]?.ToString() ?? $"{title} · Aid Amena";
+    var titleAr = ViewData["TitleAr"]?.ToString() ?? $"{title} · إيد أمينة";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+}
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@title · Aid Amena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="~/assets/css/styles.css" asp-append-version="true">
+@RenderSection("Styles", required: false)
+</head>
+<body data-title-en="@titleEn" data-title-ar="@titleAr">
+
+<aside class="dock" aria-label="Main navigation">
+  <a asp-controller="Admin" asp-action="Index" class="@(currentAction == "Index" ? "active" : "")" aria-label="Dashboard" data-label="Dashboard" data-label-ar="نظرة عامة"><span class="ms">grid_view</span></a>
+  <a asp-controller="Admin" asp-action="Users" class="@(currentAction == "Users" ? "active" : "")" aria-label="Users" data-label="Users" data-label-ar="المستخدمون"><span class="ms">group</span></a>
+  <a asp-controller="Admin" asp-action="Artisans" class="@(currentAction == "Artisans" ? "active" : "")" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون والتوثيق"><span class="ms">verified</span></a>
+  <a asp-controller="Admin" asp-action="Services" class="@(currentAction == "Services" ? "active" : "")" aria-label="Services" data-label="Services" data-label-ar="إدارة الخدمات"><span class="ms">build</span></a>
+  <a asp-controller="Admin" asp-action="Orders" class="@(currentAction == "Orders" ? "active" : "")" aria-label="Orders" data-label="Orders" data-label-ar="متابعة الطلبات"><span class="ms">assignment</span></a>
+  <a asp-controller="Admin" asp-action="Payments" class="@(currentAction == "Payments" ? "active" : "")" aria-label="Payments" data-label="Payments" data-label-ar="المدفوعات"><span class="ms">account_balance_wallet</span></a>
+  <a asp-controller="Admin" asp-action="Reviews" class="@(currentAction == "Reviews" ? "active" : "")" aria-label="Reviews" data-label="Reviews" data-label-ar="إدارة التقييمات"><span class="ms">star</span></a>
+  <a asp-controller="Admin" asp-action="Complaints" class="@(currentAction == "Complaints" ? "active" : "")" aria-label="Complaints" data-label="Complaints" data-label-ar="الشكاوى"><span class="ms">announcement</span></a>
+  <a asp-controller="Admin" asp-action="Settings" class="@(currentAction == "Settings" ? "active" : "")" aria-label="Settings" data-label="Settings" data-label-ar="الإعدادات"><span class="ms">settings</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" asp-controller="Admin" asp-action="Index">
+      <img src="~/assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <button class="icon-btn notif-dot" type="button" data-action="toast" data-toast-en="No new alerts right now" data-toast-ar="لا توجد تنبيهات جديدة الآن"><span class="ms">notifications</span></button>
+      <form asp-controller="Admin" asp-action="Logout" method="post" style="display:inline">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="icon-btn" title="Sign out" aria-label="Sign out"><span class="ms">logout</span></button>
+      </form>
+      <button class="avatar-btn" type="button" data-action="toast" data-toast-en="Signed in as Admin" data-toast-ar="مسجل الدخول كأدمن"><img src="~/assets/img/admin-overview.jpg" alt="Admin avatar"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    @RenderBody()
+  </main>
+</div>
+
+<script src="~/assets/js/app.js" asp-append-version="true"></script>
+@RenderSection("Scripts", required: false)
+</body>
+</html>

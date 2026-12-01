@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -11,9 +11,9 @@ namespace AidAmena.DAL.Entities
         [Key]
        public int  CertID { get; set; }//ID
 
-        public string CertificateName { get; set; } //Title
+        public string CertificateName { get; set; } = string.Empty; //Title
 
-        public string FileUrl {  get; set; }
+        public string FileUrl { get; set; } = string.Empty;
 
         // relation
 

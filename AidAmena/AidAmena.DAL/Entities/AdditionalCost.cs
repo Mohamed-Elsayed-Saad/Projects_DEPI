@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -8,7 +8,7 @@ namespace AidAmena.DAL.Entities
     {
         public int ID { get; set; }
         public int Cost { get; set; }
-        public string Reason { get; set; } // سبب الشغل الزياده 
+        public string Reason { get; set; } = string.Empty; // سبب الشغل الزياده 
 
 
     }

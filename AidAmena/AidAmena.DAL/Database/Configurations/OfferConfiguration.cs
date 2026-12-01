@@ -1,4 +1,4 @@
-﻿using AidAmena.DAL.Entities;
+using AidAmena.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
@@ -13,7 +13,7 @@ namespace AidAmena.DAL.Database.Configurations
         {
             // SUBMITS: Artisan 1 : N Offer
             builder.HasOne(o => o.Artisan)
-                   .WithMany(a => a.Offers)
+                   .WithMany()
                    .HasForeignKey(o => o.ArtisanId)
                    .OnDelete(DeleteBehavior.Restrict);
         }

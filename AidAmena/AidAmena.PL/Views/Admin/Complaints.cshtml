@@ -1,0 +1,158 @@
+@model AidAmena.PL.Models.AdminComplaintsViewModel
+@{
+    ViewData["Title"] = "Complaints";
+    ViewData["TitleEn"] = "Complaints & Support · Aid Amena";
+    ViewData["TitleAr"] = "الشكاوى والدعم · إيد أمينة";
+}
+
+<div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+<div class="page-head">
+    <h1 data-ar="أهلًا بعودتك، أدمن">Welcome Back, Admin</h1>
+    <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="01 – 28 نوفمبر 2026">Nov 01 – Nov 28, 2026</span></span>
+    </div>
+</div>
+
+<section class="complaint-kpis">
+    <article class="card ck coral-bg">
+        <div class="ck-top">
+            <span class="icon-round coral"><span class="ms">warning</span></span>
+            <span class="pill pill-coral"><span class="dot" style="background:currentColor"></span><span data-ar="يتطلب إجراءً فوريًا">Requires Immediate Action</span></span>
+        </div>
+        <div>
+            <div class="big">@Model.OpenCount</div>
+            <div class="lbl" data-ar="شكاوى مفتوحة">Open Complaints</div>
+            <div class="sub" data-ar="متوسط زمن التصعيد: 38 دقيقة">Avg. escalation time: 38 min</div>
+        </div>
+    </article>
+
+    <article class="card ck amber-bg">
+        <div class="ck-top">
+            <span class="icon-round amber"><span class="ms">support_agent</span></span>
+            <span class="pill pill-amber"><span class="dot" style="background:currentColor"></span><span data-ar="قيد التواصل مع الأطراف">Communicating with parties</span></span>
+        </div>
+        <div>
+            <div class="big">4</div>
+            <div class="lbl" data-ar="قيد المراجعة">Under Review</div>
+            <div class="sub" data-ar="نزاعان بانتظار الأدلة">2 disputes awaiting evidence</div>
+        </div>
+    </article>
+
+    <article class="card ck mint-bg">
+        <div class="ck-top">
+            <span class="icon-round mint"><span class="ms">check_circle</span></span>
+            <span class="pill pill-mint"><span class="dot" style="background:currentColor"></span><span data-ar="نسبة رضا 94%">94% Satisfaction Rate</span></span>
+        </div>
+        <div>
+            <div class="big">@Model.ResolvedCount</div>
+            <div class="lbl" data-ar="شكاوى تم حلها">Resolved Complaints</div>
+            <div class="sub" data-ar="خلال آخر 30 يوم عمل">Past 30 operational days</div>
+        </div>
+    </article>
+</section>
+
+<div data-filter-area="complaints" id="complaintArea">
+    <div class="dispute-toolbar">
+        <div class="seg">
+            <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span></button>
+            <button type="button" data-filter="open"><span data-ar="مفتوحة">Open</span></button>
+            <button type="button" data-filter="review"><span data-ar="قيد المراجعة">Under Review</span></button>
+            <button type="button" data-filter="resolved"><span data-ar="محلولة">Resolved</span></button>
+        </div>
+        <label class="search" style="margin-inline-start:auto">
+            <span class="ms">search</span>
+            <input type="search" data-filter-search placeholder="Search dispute ID, user, artisan…" data-ar-ph="ابحث برقم الشكوى أو المستخدم أو الحرفي...">
+        </label>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Saved dispute views" data-toast-ar="عروض الشكاوى المحفوظة" aria-label="Views"><span class="ms">filter_alt</span></button>
+    </div>
+
+    @foreach (var c in Model.Complaints)
+    {
+        <article class="card dispute @(c.Status == "resolved" ? "resolved" : "")" data-id="@c.Id" data-filter-item data-filter-value="@c.Status.ToLower()">
+            <div class="dispute-top">
+                <span class="dispute-id">#@c.OrderId</span>
+                <span class="status @(c.Status == "open" ? "status-red" : c.Status == "review" ? "status-amber" : "status-green")">
+                    <span class="dot"></span><span>@(c.Status == "open" ? "Open" : c.Status == "review" ? "Under Review" : "Resolved")</span>
+                </span>
+                <span class="pill pill-outline"><span class="ms" style="font-size:13px">schedule</span><span>@c.IssueType</span></span>
+                <span class="dispute-date"><span class="ms">calendar_today</span>@c.CreatedAt</span>
+            </div>
+
+            <div class="parties">
+                <div class="party">
+                    <div class="avatar-ring"><img src="@c.CustomerAvatar" alt="@c.CustomerName" class="thumb"></div>
+                    <div>
+                        <div class="role"><span data-ar="العميل">Customer</span><span class="tag">Verified</span></div>
+                        <div class="nm">@c.CustomerName</div>
+                        <div class="sub">Cairo Operations</div>
+                    </div>
+                </div>
+                <div class="party">
+                    <div class="avatar-ring"><img src="@c.ArtisanAvatar" alt="@c.ArtisanName" class="thumb"></div>
+                    <div>
+                        <div class="role"><span class="tag mint" data-ar="حرفي">Artisan</span><span style="display:inline-flex;align-items:center;gap:2px"><span class="ms" style="font-size:11px;color:#b98a1e;font-variation-settings:'FILL' 1">star</span>4.85</span></div>
+                        <div class="nm">@c.ArtisanName</div>
+                        <div class="sub">@c.IssueType</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dispute-body">
+                <div class="dispute-label" data-ar="وصف النزاع">Dispute Description</div>
+                <p class="dispute-text">@c.Description</p>
+                <div class="dispute-evidence">
+                    <span><span class="ms">shield</span><span>Escrow hold: @c.DisputedAmount.ToString("N2") EGP</span></span>
+                </div>
+            </div>
+
+            @if (c.Status != "resolved")
+            {
+                <div class="decision">
+                    <div class="decision-head">
+                        <span class="decision-title"><span class="dot"></span><span data-ar="لوحة قرار الحل">Resolution Decision Panel</span></span>
+                        <span class="decision-hint" data-ar="اختر النتيجة وأصدر إشعارًا للطرفين">Select outcome &amp; issue bilateral notification</span>
+                    </div>
+                    <div class="outcomes">
+                        <button class="outcome active" type="button" data-action="select-outcome"><span class="ms">gavel</span><span data-ar="تحذير الحرفي">Artisan Warning</span></button>
+                        <button class="outcome" type="button" data-action="select-outcome"><span class="ms">currency_exchange</span><span data-ar="استرداد جزئي">Partial Refund</span></button>
+                        <button class="outcome" type="button" data-action="select-outcome"><span class="ms">undo</span><span data-ar="استرداد كامل">Full Refund</span></button>
+                        <button class="outcome" type="button" data-action="select-outcome"><span class="ms">do_not_disturb_on</span><span data-ar="إغلاق بدون إجراء">Close Without Action</span></button>
+                    </div>
+                    <div class="decision-form">
+                        <label class="search" style="flex:1">
+                            <span class="ms">edit_note</span>
+                            <input type="text" placeholder="Add explanation note sent to customer and artisan…" data-ar-ph="أضف ملاحظة توضيحية تُرسل للعميل والحرفي...">
+                        </label>
+                        <button class="btn btn-primary" type="button" data-action="submit-decision"><span class="ms">send</span><span data-ar="إصدار القرار">Submit Decision</span></button>
+                    </div>
+                </div>
+
+                <div class="resolved-banner hide">
+                    <span class="icon-round mint"><span class="ms">verified_user</span></span>
+                    <div class="txt"><div class="t" data-ar="تمت التسوية">Settled</div><div class="d" data-ar="تم إشعار الطرفين وإغلاق النزاع.">Both parties were notified and the dispute is closed.</div></div>
+                    <button class="btn btn-soft" type="button" data-action="close-case" data-ar="إغلاق الملف">Case Closed</button>
+                </div>
+            }
+            else
+            {
+                <div class="resolved-banner">
+                    <span class="icon-round mint"><span class="ms">verified_user</span></span>
+                    <div class="txt">
+                        <div class="t" data-ar="تمت التسوية">Settled</div>
+                        <div class="d" data-ar="تم إشعار الطرفين وإغلاق النزاع.">Both parties were notified and the dispute is closed.</div>
+                    </div>
+                    <button class="btn btn-soft" type="button" data-action="close-case" data-ar="إغلاق الملف">Case Closed</button>
+                </div>
+            }
+        </article>
+    }
+
+    <div class="card empty-state" data-empty>
+        <span class="ms">forum</span>
+        <b data-ar="لا توجد شكاوى هنا">No disputes here</b>
+        <span data-ar="جرّب تبويبًا آخر.">Try another tab.</span>
+    </div>
+</div>

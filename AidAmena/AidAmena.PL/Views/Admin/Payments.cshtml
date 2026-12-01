@@ -1,0 +1,145 @@
+@model AidAmena.PL.Models.AdminPaymentsViewModel
+@{
+    ViewData["Title"] = "Payments";
+    ViewData["TitleEn"] = "Payments & Commissions · Aid Amena";
+    ViewData["TitleAr"] = "المدفوعات والعمولات · إيد أمينة";
+}
+
+<div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+<div class="page-head">
+    <h1 data-ar="المدفوعات والعمولات">Payments &amp; Commissions</h1>
+    <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="1 – 30 نوفمبر 2026">Nov 1, 2026 – Nov 30, 2026</span></span>
+    </div>
+</div>
+
+<section class="money-row">
+    <article class="card money-card">
+        <div class="money-head">
+            <span class="label"><span class="icon-round"><span class="ms">receipt_long</span></span><span><span data-ar="إجمالي المدفوعات">Total Payments</span><small data-ar="إجمالي الحجم">Gross Volume</small></span></span>
+            <button class="icon-btn" type="button" data-action="toast" data-toast-en="Volume details are admin-only" data-toast-ar="تفاصيل الحجم للمشرفين فقط" aria-label="View"><span class="ms">visibility</span></button>
+        </div>
+        <div class="money-value"><span class="cur">EGP</span>@Model.TotalVolume.ToString("N0")</div>
+        <div class="money-foot">
+            <span class="pill pill-mint" style="font-size:10.5px"><span class="ms" style="font-size:13px">trending_up</span><span data-ar="+12.4% مقارنة بالشهر الماضي">+12.4% vs last month</span></span>
+            <svg class="mini-spark" viewBox="0 0 110 30" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 23 C 14 24, 24 17, 36 19 S 58 11, 70 14 S 96 4, 110 6" fill="none" stroke="#1FE57A" stroke-width="2.4" stroke-linecap="round"></path>
+            </svg>
+        </div>
+    </article>
+
+    <article class="card money-card">
+        <div class="money-head">
+            <span class="label"><span class="icon-round"><span class="ms">percent</span></span><span><span data-ar="عمولة المنصة (15%)">Platform Commission (15%)</span><small data-ar="العائد المحتفظ به">Retained Yield</small></span></span>
+            <button class="icon-btn" type="button" data-action="toast" data-toast-en="Commission breakdown" data-toast-ar="تفصيل العمولة" aria-label="View"><span class="ms">visibility</span></button>
+        </div>
+        <div class="money-value"><span class="cur">EGP</span>@Model.PlatformCommission.ToString("N0")</div>
+        <div class="money-foot">
+            <span class="pill pill-outline" style="font-size:10.5px"><span class="ms" style="font-size:13px">lock</span><span data-ar="نسبة ثابتة 15%">15% Fixed Take Rate</span></span>
+            <span class="take-rate" aria-hidden="true"><i></i></span>
+        </div>
+    </article>
+
+    <article class="card money-card">
+        <div class="money-head">
+            <span class="label"><span class="icon-round"><span class="ms">account_balance</span></span><span><span data-ar="صافي مستحقات الحرفيين (85%)">Net Owed to Artisans (85%)</span><small data-ar="المدفوعات الصادرة">Disbursements</small></span></span>
+            <button class="icon-btn" type="button" data-action="toast" data-toast-en="Payout schedule" data-toast-ar="جدول الصرف" aria-label="View"><span class="ms">visibility</span></button>
+        </div>
+        <div class="money-value"><span class="cur">EGP</span>361,930</div>
+        <div class="money-foot">
+            <span class="pill pill-mint" style="font-size:10.5px"><span class="ms" style="font-size:13px">check_circle</span><span data-ar="صافي الصرف 85%">85% Net Payout</span></span>
+            <span class="ring-note"><span class="ring"></span><b style="color:var(--mint-deep)">85.0%</b></span>
+        </div>
+    </article>
+</section>
+
+<div data-filter-area="payments" id="paymentsArea">
+    <div class="toolbar-line" style="justify-content:space-between">
+        <div class="seg">
+            <button type="button" class="active" data-filter="all"><span data-ar="كل المعاملات">All Transactions</span> <span style="font-weight:600;opacity:.6">@Model.Payments.Count</span></button>
+            <button type="button" data-filter="settled"><span class="dot dot-mint"></span><span data-ar="مدفوعة">Settled</span></button>
+            <button type="button" data-filter="pending"><span class="dot dot-amber"></span><span data-ar="معلّقة">Pending</span></button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <label class="search" style="min-width:300px">
+                <span class="ms">search</span>
+                <input type="search" data-filter-search placeholder="Search by ID, Artisan, or Method…" data-ar-ph="ابحث بالرقم أو الحرفي أو طريقة الدفع...">
+            </label>
+            <button class="btn btn-primary" type="button" data-export="paymentsTable"><span class="ms">download</span><span data-ar="تصدير CSV">Export CSV</span></button>
+        </div>
+    </div>
+
+    <section class="card" style="overflow:hidden">
+        <div class="table-wrap">
+            <table class="data" id="paymentsTable" style="min-width:1100px">
+                <thead>
+                    <tr>
+                        <th data-ar="المعاملة / الطلب">Transaction / Order</th>
+                        <th data-ar="الحرفي">Artisan</th>
+                        <th data-ar="طريقة الدفع">Payment Method</th>
+                        <th class="num" data-ar="إجمالي المبلغ">Total Amount</th>
+                        <th class="num" data-ar="العمولة (15%)">Commission (15%)</th>
+                        <th class="num" data-ar="صافي الصرف (85%)">Net Payout (85%)</th>
+                        <th data-ar="الحالة">Status</th>
+                        <th class="num" data-ar="التاريخ والوقت">Date &amp; Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var txn in Model.Payments)
+                    {
+                        <tr data-filter-item data-filter-value="@txn.Status.ToLower()">
+                            <td>
+                                <div class="strong" style="font-size:12.5px">#@txn.Id</div>
+                                <div class="muted" style="font-size:10px;margin-top:2px" data-ar="مرجع: #@txn.OrderId">Ref: #@txn.OrderId</div>
+                            </td>
+                            <td>
+                                <div class="cell-user">
+                                    @if (!string.IsNullOrEmpty(txn.AvatarPath))
+                                    {
+                                        <img src="@txn.AvatarPath" alt="@txn.ArtisanName" class="thumb" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
+                                    }
+                                    else
+                                    {
+                                        <span class="initials" style="width:44px;height:44px">@txn.ArtisanName.Substring(0, 2).ToUpper()</span>
+                                    }
+                                    <div>
+                                        <div class="name" style="font-size:13px">@txn.ArtisanName</div>
+                                        <div class="sub">@txn.ArtisanNameAr</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="method @(txn.Method.Contains("Vodafone") ? "vodafone" : txn.Method.Contains("InstaPay") ? "instapay" : "cod")">
+                                    <span class="dot"></span><span>@txn.Method</span>
+                                </span>
+                            </td>
+                            <td class="num"><div class="amount-cell"><small>EGP</small>@txn.GrossAmount.ToString("N2")</div></td>
+                            <td class="num"><div class="amount-cell" style="font-weight:500;color:var(--muted-2);font-size:12px">EGP @txn.CommissionAmount.ToString("N2")</div></td>
+                            <td class="num"><div class="amount-cell mint-amount"><small style="color:var(--mint-deep)">EGP</small>@txn.NetPayout.ToString("N2")</div></td>
+                            <td>
+                                <span class="status @(txn.Status == "settled" ? "status-green" : "status-amber")">
+                                    <span class="dot"></span><span>@txn.StatusLabel</span>
+                                </span>
+                            </td>
+                            <td class="num"><div class="date-cell">@txn.Date<br><span class="muted" style="font-size:9px">GMT+2</span></div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="table-foot">
+            <span data-ar="عرض @Model.Payments.Count من 1,842 تسوية في القاهرة والجيزة">Showing @Model.Payments.Count of 1,842 settlements across Cairo &amp; Giza</span>
+            <div class="pager">
+                <button type="button" aria-label="Previous" data-action="toast" data-toast-en="Previous page" data-toast-ar="الصفحة السابقة"><span class="ms">chevron_left</span></button>
+                <button type="button" class="active">1</button>
+                <button type="button" data-action="toast" data-toast-en="Page 2" data-toast-ar="الصفحة 2">2</button>
+                <button type="button" data-action="toast" data-toast-en="Page 3" data-toast-ar="الصفحة 3">3</button>
+                <span class="gap">…</span>
+                <button type="button" aria-label="Next" data-action="toast" data-toast-en="Next page" data-toast-ar="الصفحة التالية"><span class="ms">chevron_right</span></button>
+            </div>
+        </div>
+    </section>
+</div>

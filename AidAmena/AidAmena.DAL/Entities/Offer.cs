@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -17,7 +17,7 @@ namespace AidAmena.DAL.Entities
         [MaxLength(50)]
 
 
-        public string Status { get; set; }
+        public string Status { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; }
 
@@ -27,10 +27,10 @@ namespace AidAmena.DAL.Entities
         //Navigation Property
         
         public int ServiceRequestId { get; set; }
-        public ServiceRequest ServiceRequest { get; set; }
+        public ServiceRequest ServiceRequest { get; set; } = null!;
 
         public int ArtisanId { get; set; }
-        public Artisan Artisan { get; set; }
+        public Artisan Artisan { get; set; } = null!;
 
         #endregion
 

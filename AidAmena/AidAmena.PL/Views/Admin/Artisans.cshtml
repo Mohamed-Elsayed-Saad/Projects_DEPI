@@ -1,0 +1,104 @@
+@model AidAmena.PL.Models.AdminArtisansViewModel
+@{
+    ViewData["Title"] = "Artisans";
+    ViewData["TitleEn"] = "Artisan Verification · Aid Amena";
+    ViewData["TitleAr"] = "توثيق الحرفيين · إيد أمينة";
+}
+
+<div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+<div class="page-head">
+    <h1 data-ar="قائمة توثيق الحرفيين">Artisan Verification Queue</h1>
+    <span class="ekyc-pill"><span class="dot" style="background:#1FE57A;width:8px;height:8px"></span><span data-ar="تغذية التحقق الإلكتروني">E-KYC Feed</span></span>
+    <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="21 – 28 نوفمبر 2026">Nov 21 – Nov 28, 2026</span></span>
+    </div>
+</div>
+
+<div data-filter-area id="artisanArea">
+    <section class="card artisan-filters">
+        <div class="filters-left">
+            <div class="seg">
+                <button type="button" class="active" data-filter="pending"><span data-ar="قيد التوثيق">Pending Verification</span> <span class="n">@Model.PendingCount</span></button>
+                <button type="button" data-filter="approved"><span data-ar="تمت الموافقة">Approved</span> <span class="n">@Model.ApprovedCount</span></button>
+                <button type="button" data-filter="rejected"><span data-ar="مرفوض">Rejected</span> <span class="n">@Model.RejectedCount</span></button>
+            </div>
+        </div>
+        <div class="filters-right">
+            <label class="search">
+                <span class="ms">search</span>
+                <input type="search" data-filter-search placeholder="Search by name, ID or phone…" data-ar-ph="ابحث بالاسم أو الرقم القومي أو الهاتف...">
+            </label>
+            <div class="select">
+                <select aria-label="City filter">
+                    <option data-ar="كل المدن (مصر)">All Cities (Egypt)</option>
+                    <option data-ar="القاهرة">Cairo</option>
+                    <option data-ar="الجيزة">Giza</option>
+                    <option data-ar="الإسكندرية">Alexandria</option>
+                </select>
+            </div>
+            <div class="filter-row2">
+                <div class="select">
+                    <select aria-label="Trade filter">
+                        <option data-ar="كل الحرف (الكل)">All Trades (All)</option>
+                        <option data-ar="سباكة">Plumbing</option>
+                        <option data-ar="تكييف">AC Tech</option>
+                        <option data-ar="كهرباء">Electrical</option>
+                        <option data-ar="نجارة">Carpentry</option>
+                        <option data-ar="دهانات">Painting</option>
+                    </select>
+                </div>
+                <button class="refresh-btn" type="button" aria-label="Refresh queue" data-action="toast" data-toast-en="Verification queue refreshed" data-toast-ar="تم تحديث قائمة التوثيق"><span class="ms">refresh</span></button>
+            </div>
+        </div>
+    </section>
+
+    <section class="artisan-grid">
+        @foreach (var artisan in Model.Artisans)
+        {
+            <article class="card artisan-card" data-id="@artisan.Id" data-filter-item data-filter-value="@artisan.Status.ToLower()">
+                <div class="artisan-top">
+                    <div class="avatar-ring"><img src="@artisan.AvatarPath" alt="@artisan.Name" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+                    <div class="who">
+                        <h3 class="artisan-name">@artisan.Name</h3>
+                        <div class="artisan-meta"><span class="ms">location_on</span><span>@artisan.Location</span><span class="sep"></span><span><b>@artisan.ExperienceYears</b> <span data-ar="سنوات خبرة">yrs exp</span></span></div>
+                    </div>
+                    <div class="artisan-stats">
+                        <span class="pill pill-mint" data-ar="جديد">NEW</span>
+                        <span class="rating"><span class="ms">star</span>4.9</span>
+                    </div>
+                </div>
+                <div class="trade-line">
+                    <span class="trade-chip">@artisan.Profession</span>
+                    <span class="trade-id">#@artisan.Id</span>
+                    <span class="time-pill"><span class="ms">schedule</span><span>@artisan.SubmittedAt</span></span>
+                </div>
+                <div class="docs">
+                    <div class="docs-title"><span data-ar="المستندات المرفوعة">UPLOADED ID DOCUMENTS</span><span class="docs-status"><span class="ms">verified</span><span data-ar="مطابقة OCR">OCR Matched (99.2%)</span></span></div>
+                    <div class="doc-pair">
+                        <button class="doc" type="button" data-action="open-doc" data-doc="@artisan.FrontIdPath" data-doc-alt="Front ID — @artisan.Name"><img src="@artisan.FrontIdPath" alt="Front ID"><span data-ar="الوجه الأمامي">FRONT ID</span></button>
+                        <button class="doc" type="button" data-action="open-doc" data-doc="@artisan.BackIdPath" data-doc-alt="Back ID — @artisan.Name"><img src="@artisan.BackIdPath" alt="Back ID"><span data-ar="الوجه الخلفي">BACK ID</span></button>
+                    </div>
+                    <div class="doc-meta"><span>ID: @artisan.NationalId</span><span class="exp"><span data-ar="سارية">Expires: 2030</span></span></div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-reject" type="button" data-action="reject-artisan"><span class="ms">close</span><span data-ar="رفض">Reject</span></button>
+                    <button class="btn btn-primary" type="button" data-action="approve-artisan"><span class="ms">verified</span><span data-ar="اعتماد الحرفي">Approve Artisan</span></button>
+                </div>
+            </article>
+        }
+    </section>
+
+    <div class="card empty-state" data-empty>
+        <span class="ms">inbox</span>
+        <b data-ar="لا يوجد حرفيون في هذه القائمة">No artisans in this queue</b>
+        <span data-ar="جرّب تبويبًا آخر أو حدّث القائمة">Try another tab or refresh the queue.</span>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+    <button class="icon-btn close" type="button" data-action="close-lightbox" aria-label="Close"><span class="ms">close</span></button>
+    <img id="lightbox-img" src="" alt="Document preview">
+</div>

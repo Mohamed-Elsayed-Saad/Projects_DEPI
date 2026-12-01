@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -13,7 +13,7 @@ namespace AidAmena.DAL.Entities
 
         [Required]
         [MaxLength(1000)]
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
 
         public List<string> Images { get; set; } = new();
 
@@ -24,13 +24,13 @@ namespace AidAmena.DAL.Entities
         [MaxLength(500)]
         public string? Notes { get; set; }
 
-        public PreferredSchedule PreferredSchedule { get; set; }
+        public PreferredSchedule PreferredSchedule { get; set; } = null!;
 
         [MaxLength(50)]
-        public string Urgency { get; set; }
+        public string Urgency { get; set; } = string.Empty;
 
         [MaxLength(50)]
-        public string Status { get; set; }
+        public string Status { get; set; } = string.Empty;
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalPrice { get; set; }
@@ -39,27 +39,27 @@ namespace AidAmena.DAL.Entities
         #region Navigation Properties
         //Navigation Property
         public int SubCategoryId { get; set; }      // الـ FK
-        public SubCategory SubCategory { get; set; } // الـ Navigation Property
+        public SubCategory SubCategory { get; set; } = null!; // الـ Navigation Property
 
         public int? ArtisanId { get; set; }   // nullable  FK
-        public Artisan Artisan { get; set; } // الـ Navigation Property
+        public Artisan? Artisan { get; set; } // الـ Navigation Property
 
-        public ICollection<Offer> Offers { get; set; }
+        public ICollection<Offer> Offers { get; set; } = new List<Offer>();
 
-        public ICollection<AdditionalCost> AdditionalCosts { get; set; }
+        public ICollection<AdditionalCost> AdditionalCosts { get; set; } = new List<AdditionalCost>();
 
-        public ICollection<UsedMaterial> UsedMaterials { get; set; }
+        public ICollection<UsedMaterial> UsedMaterials { get; set; } = new List<UsedMaterial>();
 
-        public Review Review { get; set; }
+        public Review? Review { get; set; }
 
-        public Payment Payment { get; set; }
-        public ICollection<Complaint> Complaints { get; set; }
+        public Payment? Payment { get; set; }
+        public ICollection<Complaint> Complaints { get; set; } = new List<Complaint>();
 
         public int CustomerId { get; set; }
-        public Customer Customer { get; set; }
+        public Customer Customer { get; set; } = null!;
 
         public int AddressId { get; set; }
-        public Address Address { get; set; }
+        public Address Address { get; set; } = null!;
 
 
 

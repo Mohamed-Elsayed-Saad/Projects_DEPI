@@ -1,0 +1,224 @@
+@model AidAmena.PL.Models.AdminOverviewViewModel
+@{
+    ViewData["Title"] = "Overview";
+    ViewData["TitleEn"] = "Overview · Aid Amena";
+    ViewData["TitleAr"] = "نظرة عامة · إيد أمينة";
+}
+
+<div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+<div class="page-head">
+    <h1 data-ar="أهلًا بعودتك، أدمن">Welcome Back, Admin</h1>
+    <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Global search" data-toast-ar="البحث الشامل"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filters" data-toast-ar="الفلاتر"><span class="ms">tune</span></button>
+        <div class="date-pill">
+            <span class="ms">calendar_today</span>
+            <div><span data-ar="28 نوفمبر 2026">28 Nov 2026</span><small data-ar="- اليوم">- Today</small></div>
+        </div>
+    </div>
+</div>
+
+<!-- KPI ROW -->
+<section class="kpi-row" aria-label="Key metrics">
+    <article class="card kpi">
+        <div class="kpi-top">
+            <span class="icon-round"><span class="ms">payments</span></span>
+            <span class="trend"><span class="ms">trending_up</span>+12.4%</span>
+        </div>
+        <div class="kpi-label" data-ar="إجمالي الإيرادات">Total Revenue</div>
+        <div class="kpi-value"><span class="cur">EGP</span>@Model.TotalRevenue.ToString("N0")</div>
+        <div class="kpi-foot" data-ar="مقارنة بالشهر الماضي">vs last month</div>
+    </article>
+
+    <article class="card kpi">
+        <div class="kpi-top">
+            <span class="icon-round"><span class="ms">percent</span></span>
+            <span class="trend"><span class="ms">trending_up</span>+10.5%</span>
+        </div>
+        <div class="kpi-label" data-ar="عمولة المنصة (@Model.CommissionRate%)">Platform Cut (@Model.CommissionRate%)</div>
+        <div class="kpi-value"><span class="cur">EGP</span>@Model.PlatformCut.ToString("N0")</div>
+        <div class="kpi-foot" data-ar="صافي العمولة المعتمدة">Net verified cut</div>
+    </article>
+
+    <article class="card kpi">
+        <div class="kpi-top">
+            <span class="icon-round"><span class="ms">assignment</span></span>
+            <span class="trend"><span class="ms">bolt</span><span data-ar="+8 اليوم">+8 today</span></span>
+        </div>
+        <div class="kpi-label" data-ar="الطلبات النشطة">Active Requests</div>
+        <div class="kpi-value">@Model.ActiveRequests</div>
+        <div class="kpi-foot" data-ar="قيد التوزيع">Under dispatch</div>
+    </article>
+
+    <article class="card kpi">
+        <div class="kpi-top">
+            <span class="icon-round amber"><span class="ms">verified_user</span></span>
+            <span class="trend amber" data-ar="تحتاج مراجعة">Needs Review</span>
+        </div>
+        <div class="kpi-label" data-ar="حرفيون بانتظار التوثيق">Pending Artisans</div>
+        <div class="kpi-value">@Model.PendingArtisans</div>
+        <div class="kpi-foot" data-ar="الهويات والاعتمادات">IDs &amp; credentials</div>
+    </article>
+
+    <article class="card kpi">
+        <div class="kpi-top">
+            <span class="icon-round coral"><span class="ms">emergency</span></span>
+            <span class="trend coral" data-ar="إجراء عاجل">Urgent Action</span>
+        </div>
+        <div class="kpi-label" data-ar="شكاوى مفتوحة">Open Complaints</div>
+        <div class="kpi-value coral">@Model.OpenComplaints</div>
+        <div class="kpi-foot" data-ar="تصعيدات ونزاعات">Escalations &amp; dispute</div>
+    </article>
+</section>
+
+<!-- CHARTS -->
+<section class="chart-grid section-gap">
+    <div class="card">
+        <div class="card-pad" style="padding-bottom:0">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-title" data-ar="الإيرادات وعمولة المنصة">Revenue &amp; Platform Commission</h2>
+                    <p class="card-sub" data-ar="الأداء التاريخي (يونيو – نوفمبر 2026)">Historical performance (Jun – Nov 2026)</p>
+                </div>
+                <div class="seg ghost" style="background:#f4f6f4">
+                    <button type="button" data-action="toast" data-toast-en="Showing revenue view" data-toast-ar="عرض الإيرادات"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:#c3c8c5"></span><span data-ar="الإيرادات">Revenue</span></button>
+                    <button type="button" class="active" data-action="toast" data-toast-en="Showing platform cut view" data-toast-ar="عرض عمولة المنصة"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:#0a0a0a"></span><span data-ar="العمولة الحالية">Current Cut</span></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bars" aria-label="Monthly revenue chart">
+            <div class="bar" style="height:42%"><span class="base"></span><span class="bar-label">Jun</span></div>
+            <div class="bar" style="height:55%"><span class="base"></span><span class="bar-label">Jul</span></div>
+            <div class="bar" style="height:46%"><span class="base"></span><span class="bar-label">Aug</span></div>
+            <div class="bar" style="height:62%"><span class="base"></span><span class="bar-label">Sep</span></div>
+            <div class="bar" style="height:68%"><span class="base"></span><span class="bar-label">Oct</span></div>
+            <div class="bar current" style="height:86%">
+                <span class="base"></span>
+                <span class="bar-tip"><span data-ar="نوفمبر 2026: EGP 84,500">Nov 2026: EGP 84,500</span> <span class="gt" data-ar="| العمولة: EGP 12,675">| Cut: EGP 12,675</span></span>
+                <span class="bar-label"><b>Nov*</b></span>
+            </div>
+        </div>
+
+        <div class="chart-foot">
+            <div class="lead"><span class="ms" style="color:#4c8a63">verified_user</span><span data-ar="الضمان المحتجز حاليًا: EGP 34,200">Guaranteed escrow holds currently: EGP 34,200</span></div>
+            <span data-ar="تسوية تلقائية عبر فوري وإنستاباي">Auto-settled via Fawry &amp; InstaPay</span>
+        </div>
+    </div>
+
+    <div class="card card-pad">
+        <div class="card-head">
+            <div>
+                <h2 class="card-title" data-ar="توزيع الطلبات">Requests Breakdown</h2>
+                <p class="card-sub" data-ar="جميع العمليات الحية (2,840 إجمالًا)">All live operations (2,840 Total)</p>
+            </div>
+            <span class="icon-round" style="background:#f1f3f1"><span class="ms">public</span></span>
+        </div>
+
+        <div class="donut-wrap">
+            <div class="donut">
+                <div class="donut-center">
+                    <strong>60%</strong>
+                    <span data-ar="نجاح">SUCCESS</span>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-row" style="--w:60%;--c:#1FE57A"><span class="dot" style="background:#1FE57A"></span><span class="lg-name" data-ar="مكتمل">Completed</span><span class="lg-count">1,704</span><span class="lg-pct">60%</span></div>
+                <div class="legend-row" style="--w:18%;--c:#0A0A0A"><span class="dot" style="background:#0A0A0A"></span><span class="lg-name" data-ar="قيد التنفيذ">In Progress</span><span class="lg-count">511</span><span class="lg-pct">18%</span></div>
+                <div class="legend-row" style="--w:9%;--c:#C9CDCB"><span class="dot" style="background:#C9CDCB"></span><span class="lg-name" data-ar="عروض معلقة">Pending Offers</span><span class="lg-count">256</span><span class="lg-pct">9%</span></div>
+                <div class="legend-row" style="--w:7%;--c:#F5B83D"><span class="dot" style="background:#F5B83D"></span><span class="lg-name" data-ar="دفع معلق">Pending Payment</span><span class="lg-count">199</span><span class="lg-pct">7%</span></div>
+                <div class="legend-row" style="--w:5%;--c:#F25C5C"><span class="dot" style="background:#F25C5C"></span><span class="lg-name" data-ar="ملغي">Cancelled</span><span class="lg-count">142</span><span class="lg-pct">5%</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LOWER -->
+<section class="overview-lower section-gap">
+    <div class="card">
+        <div class="card-pad" style="padding-bottom:6px">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-title" data-ar="أحدث الطلبات">Latest Requests</h2>
+                    <p class="card-sub" data-ar="بث مباشر من القاهرة والإسكندرية والجيزة">Live stream from Cairo, Alexandria &amp; Giza</p>
+                </div>
+                <a class="btn btn-soft btn-sm" asp-controller="Admin" asp-action="Orders"><span data-ar="عرض كل الطلبات">View All Requests</span><span class="ms" style="font-size:17px">arrow_forward</span></a>
+            </div>
+        </div>
+
+        <div class="table-wrap request-card">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th data-ar="رقم الطلب">Order ID</th>
+                        <th data-ar="الخدمة والحرفة">Service &amp; Trade</th>
+                        <th data-ar="العميل">Customer</th>
+                        <th data-ar="الحالة">Status</th>
+                        <th class="num" data-ar="المبلغ">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.LatestOrders)
+                    {
+                        <tr>
+                            <td><div class="order-id">#@order.Id</div><div class="order-meta">@order.TimeAgo</div></td>
+                            <td>
+                                <div class="cell-user">
+                                    <span class="icon-round @order.IconColor" style="width:38px;height:38px">
+                                        <span class="ms" style="font-size:18px">@order.Icon</span>
+                                    </span>
+                                    <div>
+                                        <div class="name" style="font-size:13.5px">@order.Title</div>
+                                        <div class="sub">@order.SubTitle</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><div class="name" style="font-size:13.5px">@order.CustomerName</div></td>
+                            <td>
+                                <span class="status @(order.StatusKey == "progress" ? "status-dark" : order.StatusKey == "completed" ? "status-green" : "status-amber")">
+                                    <span class="dot"></span><span>@order.StatusLabel</span>
+                                </span>
+                            </td>
+                            <td class="num"><div class="amount-cell"><small>EGP</small>@order.Amount.ToString("N0")</div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card card-pad">
+        <div class="card-head" style="align-items:center">
+            <div>
+                <h2 class="card-title" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:#1FE57A;width:9px;height:9px"></span><span data-ar="موافقات الحرفيين">Artisan Approvals</span></h2>
+                <p class="card-sub" data-ar="تحقّق من الرقم القومي والسجل الجنائي والتصاريح المهنية">Verify National ID, criminal records &amp; vocational permits</p>
+            </div>
+            <span class="pill pill-amber"><span data-ar="@Model.PendingArtisans معلقًا">@Model.PendingArtisans Pending</span></span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:18px">
+            @foreach (var artisan in Model.PendingArtisanList)
+            {
+                <div class="approval-item">
+                    <div class="avatar-ring"><img src="@artisan.AvatarPath" alt="@artisan.Name" class="thumb" style="width:48px;height:48px"><span class="badge"><span class="ms">check</span></span></div>
+                    <div class="info">
+                        <div class="nm">@artisan.Name</div>
+                        <div class="meta"><span>@artisan.Profession</span><span>•</span><span>@artisan.Location</span></div>
+                    </div>
+                    <a class="btn btn-xs btn-primary" asp-controller="Admin" asp-action="Artisans" data-ar="مراجعة">Review</a>
+                </div>
+            }
+        </div>
+
+        <div class="shield-card" style="margin-top:18px">
+            <span class="icon-round" style="width:44px;height:44px;background:#fff;color:#0d7a3e"><span class="ms">shield</span></span>
+            <div class="txt">
+                <div class="t1" data-ar="بروتوكول الدرع الآمن">Safe Shield Protocol</div>
+                <div class="t2" data-ar="تحقق خلفي عبر بوابة البيانات الحكومية">Background check via Gov Data Gateway</div>
+            </div>
+            <div class="seal"><strong>100%</strong><span>OK</span></div>
+        </div>
+    </div>
+</section>

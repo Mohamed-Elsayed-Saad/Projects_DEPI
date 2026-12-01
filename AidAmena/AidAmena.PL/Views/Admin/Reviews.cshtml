@@ -1,0 +1,92 @@
+@model AidAmena.PL.Models.AdminReviewsViewModel
+@{
+    ViewData["Title"] = "Reviews";
+    ViewData["TitleEn"] = "Reviews Management · Aid Amena";
+    ViewData["TitleAr"] = "إدارة التقييمات · إيد أمينة";
+}
+
+<div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+<div class="page-head">
+    <h1 data-ar="إدارة التقييمات">Reviews Management</h1>
+    <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="آخر 30 يومًا">Last 30 Days</span><span class="ms" style="font-size:16px">expand_more</span></span>
+    </div>
+</div>
+
+<section class="card reviews-hero">
+    <div class="rep-left">
+        <span class="pill pill-mint" style="align-self:flex-start"><span class="ms" style="font-size:14px">verified</span><span data-ar="سمعة خدمة موثّقة">Verified Service Reputation</span></span>
+        <div class="rep-score"><strong>4.7</strong><span>/ 5.0</span></div>
+        <div class="stars">
+            <span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star_half</span>
+            <span class="pct">96.8%</span>
+        </div>
+        <p class="rep-copy" data-ar="استنادًا إلى 1,248 تقييمًا موثّقًا من طلبات رعاية وإصلاح مكتملة.">Based on 1,248 verified reviews from completed welfare &amp; repair orders.</p>
+        <span class="rep-chip"><span class="ms">trending_up</span><span data-ar="+4.2% في مؤشر الرضا العام هذا الشهر">+4.2% overall satisfaction index this month</span></span>
+    </div>
+
+    <div class="breakdown">
+        <div class="breakdown-head"><span data-ar="تحليل الدرجات">Score Breakdown</span><small data-ar="1,248 إجمالي التقييمات">1,248 Total Submissions</small></div>
+        <div class="bar-row"><span class="lab">5 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:78%"></span></span><b>78%</b></div>
+        <div class="bar-row"><span class="lab">4 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:14%"></span></span><b>14%</b></div>
+        <div class="bar-row"><span class="lab">3 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:5%"></span></span><b>5%</b></div>
+        <div class="bar-row"><span class="lab">2 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:2%"></span></span><b>2%</b></div>
+        <div class="bar-row"><span class="lab">1 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:1%"></span></span><b>1%</b></div>
+    </div>
+</section>
+
+<div data-filter-area="reviews" id="reviewArea">
+    <div class="review-toolbar">
+        <div class="seg">
+            <button type="button" class="active" data-filter="published"><span data-ar="منشورة">Published</span> <span class="n">(@Model.PublishedCount)</span></button>
+            <button type="button" data-filter="hidden"><span data-ar="مخفية">Hidden</span> <span class="n">(@Model.HiddenCount)</span></button>
+        </div>
+        <label class="search" style="margin-inline-start:auto">
+            <span class="ms">search</span>
+            <input type="search" data-filter-search placeholder="Search customer, artisan, or comment keywords…" data-ar-ph="ابحث عن عميل أو حرفي أو كلمات في التعليق...">
+        </label>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Sort: newest first" data-toast-ar="الترتيب: الأحدث أولًا" aria-label="Sort"><span class="ms">sort</span></button>
+    </div>
+
+    <section class="review-grid">
+        @foreach (var rev in Model.Reviews)
+        {
+            <article class="card review-card" data-id="@rev.Id" data-filter-item data-filter-value="@(rev.IsHidden ? "hidden" : "published")">
+                <div class="review-head">
+                    <div class="avatar-ring"><img src="@rev.CustomerAvatar" alt="@rev.CustomerName" class="thumb"></div>
+                    <div class="who">
+                        <div class="nm">@rev.CustomerName</div>
+                        <div class="dt">@rev.CreatedAt</div>
+                    </div>
+                    <span class="pill @(!rev.IsHidden ? "pill-mint" : "pill-soft")" data-review-state>
+                        <span>@(!rev.IsHidden ? "Live" : "Hidden")</span>
+                    </span>
+                </div>
+                <div class="review-stars">
+                    @for (int s = 0; s < rev.Rating; s++)
+                    {
+                        <span class="ms">star</span>
+                    }
+                    <b>@rev.Rating.ToString("0.0")</b>
+                </div>
+                <p class="review-text">&ldquo;@rev.Comment&rdquo;</p>
+                <div class="review-meta">
+                    <span class="tech"><span class="ms">handyman</span><span>@rev.ArtisanName</span></span>
+                    <span class="trade">@rev.ServiceName</span>
+                </div>
+                <div class="review-actions">
+                    <button class="btn btn-soft" type="button" data-action="@(rev.IsHidden ? "restore-review" : "hide-review")"><span class="ms">@(rev.IsHidden ? "undo" : "visibility_off")</span><span data-ar="@(rev.IsHidden ? "إظهار التقييم" : "إخفاء التقييم")">@(rev.IsHidden ? "Restore Review" : "Hide Review")</span></button>
+                </div>
+            </article>
+        }
+    </section>
+
+    <div class="card empty-state" data-empty>
+        <span class="ms">visibility_off</span>
+        <b data-ar="لا توجد تقييمات هنا">No reviews here</b>
+        <span data-ar="كل التقييمات في هذه القائمة منشورة حاليًا.">All reviews in this list are currently published.</span>
+    </div>
+</div>
