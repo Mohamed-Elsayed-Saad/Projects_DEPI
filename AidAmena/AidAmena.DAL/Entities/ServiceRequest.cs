@@ -36,7 +36,7 @@ namespace AidAmena.DAL.Entities
         public int SubCategoryId { get; set; }      // الـ FK
         public SubCategory SubCategory { get; set; } // الـ Navigation Property
 
-        public int? ArtisanId { get; set; }   // nullable  FK
+        public string? ArtisanId { get; set; }   // nullable  FK
         public Artisan Artisan { get; set; } // الـ Navigation Property
 
         public ICollection<Offer> Offers { get; set; }
@@ -50,7 +50,7 @@ namespace AidAmena.DAL.Entities
         public Payment Payment { get; set; }
         public ICollection<Complaint> Complaints { get; set; }
 
-        public int CustomerId { get; set; }
+        public string CustomerId { get; set; }
         public Customer Customer { get; set; }
 
         public int AddressId { get; set; }
