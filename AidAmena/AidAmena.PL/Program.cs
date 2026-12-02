@@ -35,6 +35,10 @@ namespace AidAmena.PL
             builder.Services.AddScoped<ICategoryRepo, CategoryRepo>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
 
+            // SubCategory
+            builder.Services.AddScoped<ISubCategoryRepo, SubCategoryRepo>();
+            builder.Services.AddScoped<ISubCategoryService, SubCategoryService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

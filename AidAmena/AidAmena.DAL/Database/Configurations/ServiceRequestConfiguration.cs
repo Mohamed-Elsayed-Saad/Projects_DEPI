@@ -29,10 +29,10 @@ namespace AidAmena.DAL.Database.Configurations
 
             // ASSIGNED_TO: Artisan 1 : N ServiceRequest
             builder.HasOne(sr => sr.Artisan)
-                   .WithMany(a => a.ServiceRequests)
-                   .HasForeignKey(sr => sr.ArtisanId)
-                   .IsRequired(false)
-                   .OnDelete(DeleteBehavior.Restrict);
+                 .WithMany(a => a.AssignedRequests)
+                 .HasForeignKey(sr => sr.ArtisanId)
+                 .IsRequired(false)
+                 .OnDelete(DeleteBehavior.Restrict);
 
             // HAS_OFFER: ServiceRequest 1 : N Offer
             builder.HasMany(sr => sr.Offers)
@@ -75,9 +75,9 @@ namespace AidAmena.DAL.Database.Configurations
 
             // LOCATED_AT: Address 1 : N ServiceRequest
             builder.HasOne(sr => sr.Address)
-                   .WithMany(a => a.ServiceRequests)
-                   .HasForeignKey(sr => sr.AddressId)
-                   .OnDelete(DeleteBehavior.Restrict);
+                 .WithMany(a => a.ServiceRequests)
+                 .HasForeignKey(sr => sr.AddressId)
+                 .OnDelete(DeleteBehavior.Restrict);
 
         }
     }
