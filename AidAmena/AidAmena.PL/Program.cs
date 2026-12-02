@@ -23,6 +23,18 @@ namespace AidAmena.PL
             builder.Services.AddScoped<IGovernorateRepo, GovernorateRepo>();
             builder.Services.AddScoped<IGovernorateService, GovernorateService>();
 
+            // City
+            builder.Services.AddScoped<ICityRepo, CityRepo>();
+            builder.Services.AddScoped<ICityService, CityService>();
+
+            // Village
+            builder.Services.AddScoped<IVillageRepo, VillageRepo>();
+            builder.Services.AddScoped<IVillageService, VillageService>();
+
+            // Category
+            builder.Services.AddScoped<ICategoryRepo, CategoryRepo>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
