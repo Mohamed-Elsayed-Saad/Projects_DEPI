@@ -1,6 +1,7 @@
 
 namespace AidAmena.DAL.Entities
-{
+{ 
+    [PrimaryKey(nameof(ServiceRequestId), nameof(MaterialNo))]           //this is weak entity in erd 
     public class UsedMaterial
     {
         public int MaterialNo { get; set; }
