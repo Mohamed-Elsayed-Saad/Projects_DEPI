@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace AidAmena.DAL.Entities
@@ -12,6 +13,7 @@ namespace AidAmena.DAL.Entities
 
         public string? Icon { get; set; }
 
+        // One Category has many SubCategories
         public ICollection<SubCategory>? SubCategories { get; set; }
     }
 }

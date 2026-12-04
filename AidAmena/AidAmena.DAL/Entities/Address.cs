@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -23,10 +24,19 @@ namespace AidAmena.DAL.Entities
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
 
-        [ForeignKey("Village")]
+        // Relationship with Village
+        [ForeignKey(nameof(Village))]
         public int VillageId { get; set; }
+
         public Village? Village { get; set; }
 
-        public int UserId { get; set; }
+        // Relationship with User
+        [ForeignKey(nameof(User))]
+        public string UserId { get; set; } = string.Empty;
+
+        public User? User { get; set; }
+
+        // Relationship with ServiceRequest
+        public ICollection<ServiceRequest>? ServiceRequests { get; set; }
     }
 }

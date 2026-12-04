@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -11,8 +12,13 @@ namespace AidAmena.DAL.Entities
         [Required, MaxLength(100)]
         public string Name { get; set; } = string.Empty;
 
-        [ForeignKey("Category")]
+        // Relationship with Category
+        [ForeignKey(nameof(Category))]
         public int CategoryId { get; set; }
+
         public Category? Category { get; set; }
+
+        // Relationship with ServiceRequest
+        public ICollection<ServiceRequest>? ServiceRequests { get; set; }
     }
 }

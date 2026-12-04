@@ -1,0 +1,88 @@
+@model List<AidAmena.PL.Models.ViewModels.VillageViewModel>
+
+@{
+    ViewData["Title"] = "Villages";
+}
+
+<h2>Villages</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<p>
+    <a asp-controller="Village"
+       asp-action="Create"
+       class="btn btn-primary">
+        Add Village
+    </a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Village Name</th>
+            <th>City</th>
+            <th>Governorate</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var village in Model)
+            {
+                <tr>
+                    <td>@village.Id</td>
+                    <td>@village.Name</td>
+                    <td>@village.CityName</td>
+                    <td>@village.GovernorateName</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@village.Id"
+                           class="btn btn-warning">
+                            Edit
+                        </a>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@village.Id"
+                              method="post"
+                              style="display:inline">
+
+                            <button type="submit"
+                                    class="btn btn-danger"
+                                    onclick="return confirm('Are you sure you want to delete this Village?')">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="5">No Villages found.</td>
+            </tr>
+        }
+    </tbody>
+</table>

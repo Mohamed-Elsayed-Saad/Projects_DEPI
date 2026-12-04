@@ -1,0 +1,85 @@
+
+@model List<AidAmena.PL.Models.ViewModels.GovernorateViewModel>
+
+@{
+    ViewData["Title"] = "Governorates";
+}
+
+<h2>Governorates</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+<p>
+    <a asp-controller="Governorate"
+       asp-action="Create"
+       class="btn btn-primary">
+        Add Governorate
+    </a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Governorate Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var governorate in Model)
+            {
+                <tr>
+                    <td>@governorate.Id</td>
+                    <td>@governorate.Name</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@governorate.Id"
+                           class="btn btn-warning">
+                            Edit
+                        </a>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@governorate.Id"
+                              method="post"
+                              style="display:inline">
+
+                            <button type="submit"
+                                    class="btn btn-danger"
+                                    onclick="return confirm('Are you sure you want to delete this Governorate?')">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="3">No Governorates found.</td>
+            </tr>
+        }
+    </tbody>
+</table>
