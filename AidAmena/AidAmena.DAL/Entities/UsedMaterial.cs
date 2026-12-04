@@ -1,11 +1,9 @@
-using System;
-using System.Collections.Generic;
+﻿using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
 namespace AidAmena.DAL.Entities
 {
+    [PrimaryKey(nameof(ServiceRequestId), nameof(MaterialNo))]  // BECAUSE THIS ENTITY IS WEAK AND DONT HAVE ID (composite key) 
     public class UsedMaterial
     {
         public int MaterialNo { get; set; }
