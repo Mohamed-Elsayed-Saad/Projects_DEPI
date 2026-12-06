@@ -1,7 +1,9 @@
-
+﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 namespace AidAmena.DAL.Entities
-{ 
-    [PrimaryKey(nameof(ServiceRequestId), nameof(MaterialNo))]           //this is weak entity in erd 
+{
+    [PrimaryKey(nameof(ServiceRequestId), nameof(MaterialNo))]  // BECAUSE THIS ENTITY IS WEAK AND DONT HAVE ID (composite key) 
     public class UsedMaterial
     {
         public int MaterialNo { get; set; }
