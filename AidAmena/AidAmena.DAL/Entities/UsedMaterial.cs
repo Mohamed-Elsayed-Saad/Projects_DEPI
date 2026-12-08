@@ -1,4 +1,4 @@
-
+using Microsoft.EntityFrameworkCore;
 namespace AidAmena.DAL.Entities
 { 
     [PrimaryKey(nameof(ServiceRequestId), nameof(MaterialNo))]           //this is weak entity in erd 
