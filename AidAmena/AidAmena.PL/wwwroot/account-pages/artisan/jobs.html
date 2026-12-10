@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My jobs · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="artisan" data-title-en="My jobs · Aid Amena" data-title-ar="شغلي · إيد أمينة">
+
+<aside class="dock" aria-label="Artisan navigation">
+  <a href="/Artisan" aria-label="Dashboard" data-label="Dashboard" data-label-ar="اللوحة"><span class="ms">space_dashboard</span></a>
+  <a href="/Artisan/Available" aria-label="Available jobs" data-label="Available jobs" data-label-ar="طلبات متاحة"><span class="ms">work</span></a>
+  <a href="/Artisan/Jobs" class="active" aria-current="page" aria-label="My jobs" data-label="My jobs" data-label-ar="شغلي"><span class="ms">assignment</span></a>
+  <a href="/Artisan/Earnings" aria-label="Earnings" data-label="Earnings" data-label-ar="الأرباح"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Artisan/Schedule" aria-label="Schedule" data-label="Schedule" data-label-ar="الجدول"><span class="ms">calendar_month</span></a>
+  <a href="/Artisan/Notifications" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Artisan/Profile" aria-label="Profile" data-label="Profile" data-label-ar="ملفي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Artisan">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Artisan/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <a class="avatar-btn" href="/Artisan/Profile" aria-label="Your profile"><img src="/account-assets/img/a2.jpg" alt="Mahmoud avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="4 شغلانات نشطة">4 active jobs</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="شغلي">My jobs</h1>
+      <div class="head-actions">
+        <a class="btn btn-ghost" href="/Artisan/Schedule"><span class="ms">calendar_month</span><span data-ar="الجدول">Schedule</span></a>
+        <a class="btn btn-primary" href="/Artisan/Available"><span class="ms">work</span><span data-ar="طلبات متاحة">Find work</span></a>
+      </div>
+    </div>
+
+    <div data-filter-area="jobs">
+      <div class="card card-pad" style="padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="tabs">
+          <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span><span class="count" data-count="all">0</span></button>
+          <button type="button" data-filter="active"><span data-ar="جاري">Active</span><span class="count" data-count="active">0</span></button>
+          <button type="button" data-filter="scheduled"><span data-ar="مجدول">Scheduled</span><span class="count" data-count="scheduled">0</span></button>
+          <button type="button" data-filter="completed"><span data-ar="مكتمل">Completed</span><span class="count" data-count="completed">0</span></button>
+        </div>
+        <label class="search" style="margin-inline-start:auto;width:250px">
+          <span class="ms">search</span>
+          <input type="search" data-filter-search placeholder="Search jobs…" data-ar-ph="ابحث في الشغل…">
+        </label>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
+
+        <article class="card card-pad job-card" data-filter-item data-filter-value="active">
+          <div class="card-head">
+            <div>
+              <div class="req-title" style="font-size:16px"><span data-ar="تركيب رفوف المكتب">Office shelves fitting</span><span class="pill pill-mint"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="جاري">Active</span></span></div>
+              <p class="card-sub" data-ar="#AM-2455 · النهاردة 11:00 ص · الدقي، الجيزة">#AM-2455 · today 11:00 AM · Dokki, Giza</p>
+            </div>
+            <div style="text-align:end">
+              <div class="tnum" style="font-size:18px;font-weight:700;color:var(--ink)">EGP 450</div>
+              <div style="font-size:10.5px;color:var(--muted)" data-ar="صافي لك EGP 382.50">You earn EGP 382.50</div>
+            </div>
+          </div>
+          <div class="job-steps">
+            <span class="job-step done"><span class="ms">check</span><span data-ar="مقبول">Accepted</span></span>
+            <span class="job-step done"><span class="ms">check</span><span data-ar="في الطريق">On the way</span></span>
+            <span class="job-step active"><span class="ms">construction</span><span data-ar="جاري التنفيذ">In progress</span></span>
+            <span class="job-step"><span class="ms">task_alt</span><span data-ar="تم">Done</span></span>
+            <span class="job-step"><span class="ms">paid</span><span data-ar="اتحول">Paid</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+            <img src="/account-assets/img/u2.jpg" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover">
+            <span style="font-size:12px;color:var(--muted-2)" data-ar="نور عبد الله · 0100 123 4567">Nour Abdallah · 0100 123 4567</span>
+            <div style="margin-inline-start:auto;display:flex;gap:8px">
+              <button class="btn btn-sm btn-ghost" type="button" data-open-modal="chatModal"><span class="ms">chat</span><span data-ar="محادثة">Chat</span></button>
+              <a class="btn btn-sm btn-ghost" href="/Artisan/Job"><span class="ms">visibility</span><span data-ar="التفاصيل">Details</span></a>
+              <button class="btn btn-sm btn-primary" type="button" data-action="advance-job"><span data-ar="تم الإنجاز">Mark complete</span><span class="ms">task_alt</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card-pad job-card" data-filter-item data-filter-value="active">
+          <div class="card-head">
+            <div>
+              <div class="req-title" style="font-size:16px"><span data-ar="تسريب حوض المطبخ">Kitchen sink leak</span><span class="pill pill-mint"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="جاري">Active</span></span></div>
+              <p class="card-sub" data-ar="#AM-2481 · النهاردة 6:30 م · المعادي، القاهرة">#AM-2481 · today 6:30 PM · Maadi, Cairo</p>
+            </div>
+            <div style="text-align:end">
+              <div class="tnum" style="font-size:18px;font-weight:700;color:var(--ink)">EGP 320</div>
+              <div style="font-size:10.5px;color:var(--muted)" data-ar="صافي لك EGP 272">You earn EGP 272</div>
+            </div>
+          </div>
+          <div class="job-steps">
+            <span class="job-step done"><span class="ms">check</span><span data-ar="مقبول">Accepted</span></span>
+            <span class="job-step active"><span class="ms">near_me</span><span data-ar="في الطريق">On the way</span></span>
+            <span class="job-step"><span class="ms">construction</span><span data-ar="جاري التنفيذ">In progress</span></span>
+            <span class="job-step"><span class="ms">task_alt</span><span data-ar="تم">Done</span></span>
+            <span class="job-step"><span class="ms">paid</span><span data-ar="اتحول">Paid</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+            <img src="/account-assets/img/u3.jpg" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover">
+            <span style="font-size:12px;color:var(--muted-2)" data-ar="سارة حسن · 0100 555 7788">Sara Hassan · 0100 555 7788</span>
+            <div style="margin-inline-start:auto;display:flex;gap:8px">
+              <button class="btn btn-sm btn-ghost" type="button" data-open-modal="chatModal"><span class="ms">chat</span><span data-ar="محادثة">Chat</span></button>
+              <a class="btn btn-sm btn-ghost" href="/Artisan/Job"><span class="ms">visibility</span><span data-ar="التفاصيل">Details</span></a>
+              <button class="btn btn-sm btn-primary" type="button" data-action="advance-job"><span data-ar="ابدأ التنفيذ">Start work</span><span class="ms">construction</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card-pad job-card" data-filter-item data-filter-value="scheduled">
+          <div class="card-head">
+            <div>
+              <div class="req-title" style="font-size:16px"><span data-ar="تركيب سخان مياه">Water heater install</span><span class="pill pill-amber"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="مجدول">Scheduled</span></span></div>
+              <p class="card-sub" data-ar="#AM-2490 · بكرة 9:00 ص · مدينة نصر، القاهرة">#AM-2490 · tomorrow 9:00 AM · Nasr City, Cairo</p>
+            </div>
+            <div style="text-align:end">
+              <div class="tnum" style="font-size:18px;font-weight:700;color:var(--ink)">EGP 350</div>
+              <div style="font-size:10.5px;color:var(--muted)" data-ar="صافي لك EGP 297.50">You earn EGP 297.50</div>
+            </div>
+          </div>
+          <div class="job-steps">
+            <span class="job-step done"><span class="ms">check</span><span data-ar="مقبول">Accepted</span></span>
+            <span class="job-step"><span class="ms">near_me</span><span data-ar="في الطريق">On the way</span></span>
+            <span class="job-step"><span class="ms">construction</span><span data-ar="جاري التنفيذ">In progress</span></span>
+            <span class="job-step"><span class="ms">task_alt</span><span data-ar="تم">Done</span></span>
+            <span class="job-step"><span class="ms">paid</span><span data-ar="اتحول">Paid</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+            <img src="/account-assets/img/u4.jpg" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover">
+            <span style="font-size:12px;color:var(--muted-2)" data-ar="عمر سيد · 0111 222 3344">Omar Sayed · 0111 222 3344</span>
+            <div style="margin-inline-start:auto;display:flex;gap:8px">
+              <button class="btn btn-sm btn-ghost" type="button" data-open-modal="chatModal"><span class="ms">chat</span><span data-ar="محادثة">Chat</span></button>
+              <a class="btn btn-sm btn-ghost" href="/Artisan/Job"><span class="ms">visibility</span><span data-ar="التفاصيل">Details</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card-pad job-card" data-filter-item data-filter-value="completed">
+          <div class="card-head">
+            <div>
+              <div class="req-title" style="font-size:16px"><span data-ar="تغيير خلاط الحمام">Bathroom faucet replaced</span><span class="pill pill-soft"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="مكتمل · مدفوع">Completed · paid</span></span></div>
+              <p class="card-sub" data-ar="#AM-2367 · 3 نوفمبر · المعادي، القاهرة">#AM-2367 · 3 Nov · Maadi, Cairo</p>
+            </div>
+            <div style="text-align:end">
+              <div class="tnum" style="font-size:18px;font-weight:700;color:var(--ink)">EGP 200</div>
+              <div style="font-size:10.5px;color:var(--mint-deep)" data-ar="اتحول لك EGP 170">Paid out EGP 170</div>
+            </div>
+          </div>
+          <div class="job-steps">
+            <span class="job-step done"><span class="ms">check</span><span data-ar="مقبول">Accepted</span></span>
+            <span class="job-step done"><span class="ms">check</span><span data-ar="في الطريق">On the way</span></span>
+            <span class="job-step done"><span class="ms">check</span><span data-ar="جاري التنفيذ">In progress</span></span>
+            <span class="job-step done"><span class="ms">check</span><span data-ar="تم">Done</span></span>
+            <span class="job-step done"><span class="ms">check</span><span data-ar="اتحول">Paid</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+            <span class="stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span></span>
+            <span style="font-size:11.5px;color:var(--muted)" data-ar="«شغل سريع ونضيف» — هالة م.">“Fast, clean work” — Hala M.</span>
+            <a class="btn btn-sm btn-ghost" href="/Artisan/Earnings" style="margin-inline-start:auto"><span class="ms">receipt_long</span><span data-ar="الإيصال">Receipt</span></a>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty-state" data-empty>
+        <span class="ic"><span class="ms">assignment_late</span></span>
+        <b data-ar="مفيش شغل في القسم ده">No jobs in this section</b>
+        <p data-ar="جرّب فلتر تاني أو ابحث عن طلبات جديدة.">Try another filter or browse new requests.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Chat modal -->
+<div class="modal-backdrop" id="chatModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt">
+        <h2 data-ar="محادثة محمية">Secure chat</h2>
+        <p data-ar="العميل — بيتغير حسب الشغلانة">Customer — switches with the job</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="chat-list" id="chatList">
+        <div class="bubble"><span data-ar="هوصل خلال نص ساعة إن شاء الله.">I'll be there in about 30 minutes.</span><span class="time">10:42 AM</span></div>
+        <div class="bubble me"><span data-ar="تمام، هستناك. الجرس شغال.">Perfect, I'll be waiting. The bell works.</span><span class="time">10:44 AM</span></div>
+      </div>
+      <form class="chat-form" data-chat-form="#chatList">
+        <div class="input-pill"><span class="ms">chat</span><input type="text" placeholder="Write a message…" data-ar-ph="اكتب رسالتك…" aria-label="Message"></div>
+        <button class="btn btn-primary" type="submit" aria-label="Send"><span class="ms">send</span></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+

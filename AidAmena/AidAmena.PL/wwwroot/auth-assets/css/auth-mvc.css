@@ -1,0 +1,17 @@
+.auth-validation-summary {
+  margin: 0 0 14px;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-validation-summary ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.auth-notice { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #e8fcf1; color: #0d7a3e; font-size: 12px; line-height: 1.5; }
+
+.auth-demo-otp { margin-top: 8px; color: var(--muted-2); font-size: 12px; }
+
+

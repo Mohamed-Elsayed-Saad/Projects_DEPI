@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complaints &amp; Support · Aid Amena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin-assets/css/base.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/admin-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-title-en="Complaints &amp; Support · Aid Amena" data-title-ar="الشكاوى والدعم · إيد أمينة">
+
+<aside class="dock" aria-label="Main navigation">
+  <a href="/Admin" aria-label="Dashboard" data-label="Dashboard" data-label-ar="نظرة عامة"><span class="ms">grid_view</span></a>
+  <a href="/Admin/Users" aria-label="Users" data-label="Users" data-label-ar="المستخدمون"><span class="ms">group</span></a>
+  <a href="/Admin/Artisans" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون والتوثيق"><span class="ms">verified</span></a>
+  <a href="/Admin/Services" aria-label="Services" data-label="Services" data-label-ar="إدارة الخدمات"><span class="ms">build</span></a>
+  <a href="/Admin/Orders" aria-label="Orders" data-label="Orders" data-label-ar="متابعة الطلبات"><span class="ms">assignment</span></a>
+  <a href="/Admin/Payments" aria-label="Payments" data-label="Payments" data-label-ar="المدفوعات"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Admin/Reviews" aria-label="Reviews" data-label="Reviews" data-label-ar="إدارة التقييمات"><span class="ms">star</span></a>
+  <a href="/Admin/Complaints" class="active" aria-current="page" aria-label="Complaints" data-label="Complaints" data-label-ar="الشكاوى"><span class="ms">announcement</span></a>
+  <a href="/Admin/Settings" aria-label="Settings" data-label="Settings" data-label-ar="الإعدادات"><span class="ms">settings</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Admin">
+      <img src="/admin-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Admin/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <button class="avatar-btn" type="button" data-action="toast" data-toast-en="Signed in as Admin" data-toast-ar="مسجل الدخول كأدمن"><img src="/admin-assets/img/admin-complaints-support.jpg" alt="Admin avatar"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="أهلًا بعودتك، أدمن">Welcome Back, Admin</h1>
+      <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="01 – 28 نوفمبر 2026">Nov 01 – Nov 28, 2026</span></span>
+      </div>
+    </div>
+
+    <section class="complaint-kpis">
+      <article class="card ck coral-bg">
+        <div class="ck-top">
+          <span class="icon-round coral"><span class="ms">warning</span></span>
+          <span class="pill pill-coral"><span class="dot" style="background:currentColor"></span><span data-ar="يتطلب إجراءً فوريًا">Requires Immediate Action</span></span>
+        </div>
+        <div>
+          <div class="big">7</div>
+          <div class="lbl" data-ar="شكاوى مفتوحة">Open Complaints</div>
+          <div class="sub" data-ar="متوسط زمن التصعيد: 38 دقيقة">Avg. escalation time: 38 min</div>
+        </div>
+      </article>
+
+      <article class="card ck amber-bg">
+        <div class="ck-top">
+          <span class="icon-round amber"><span class="ms">support_agent</span></span>
+          <span class="pill pill-amber"><span class="dot" style="background:currentColor"></span><span data-ar="قيد التواصل مع الأطراف">Communicating with parties</span></span>
+        </div>
+        <div>
+          <div class="big">4</div>
+          <div class="lbl" data-ar="قيد المراجعة">Under Review</div>
+          <div class="sub" data-ar="نزاعان بانتظار الأدلة">2 disputes awaiting evidence</div>
+        </div>
+      </article>
+
+      <article class="card ck mint-bg">
+        <div class="ck-top">
+          <span class="icon-round mint"><span class="ms">check_circle</span></span>
+          <span class="pill pill-mint"><span class="dot" style="background:currentColor"></span><span data-ar="نسبة رضا 94%">94% Satisfaction Rate</span></span>
+        </div>
+        <div>
+          <div class="big">52</div>
+          <div class="lbl" data-ar="شكاوى تم حلها">Resolved Complaints</div>
+          <div class="sub" data-ar="خلال آخر 30 يوم عمل">Past 30 operational days</div>
+        </div>
+      </article>
+    </section>
+
+    <div data-filter-area="complaints" id="complaintArea">
+      <div class="dispute-toolbar">
+        <div class="seg">
+          <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span></button>
+          <button type="button" data-filter="open"><span data-ar="مفتوحة">Open</span></button>
+          <button type="button" data-filter="review"><span data-ar="قيد المراجعة">Under Review</span></button>
+          <button type="button" data-filter="resolved"><span data-ar="محلولة">Resolved</span></button>
+        </div>
+        <label class="search" style="margin-inline-start:auto">
+          <span class="ms">search</span>
+          <input type="search" data-filter-search placeholder="Search dispute ID, user, artisan…" data-ar-ph="ابحث برقم الشكوى أو المستخدم أو الحرفي...">
+        </label>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Saved dispute views" data-toast-ar="عروض الشكاوى المحفوظة" aria-label="Views"><span class="ms">filter_alt</span></button>
+      </div>
+
+      <!-- DISPUTE 1 -->
+      <article class="card dispute" data-filter-item data-filter-value="open">
+        <div class="dispute-top">
+          <span class="dispute-id">#ORD-4810</span>
+          <span class="status status-red"><span class="dot"></span><span data-ar="مفتوحة">Open</span></span>
+          <span class="pill pill-outline"><span class="ms" style="font-size:13px">schedule</span><span data-ar="تأخير">Delay</span></span>
+          <span class="dispute-date"><span class="ms">calendar_today</span>28 Nov 2026, 11:42 AM</span>
+        </div>
+
+        <div class="parties">
+          <div class="party">
+            <div class="avatar-ring"><img src="/admin-assets/img/c1.jpg" alt="Tariq El-Shamy" class="thumb"></div>
+            <div>
+              <div class="role"><span data-ar="العميل">Customer</span><span class="tag" data-ar="موثّق">Verified</span></div>
+              <div class="nm">Tariq El-Shamy</div>
+              <div class="sub" data-ar="المعادي، القاهرة">Maadi, Cairo</div>
+            </div>
+          </div>
+          <div class="party">
+            <div class="avatar-ring"><img src="/admin-assets/img/c2.jpg" alt="Youssef Mansour" class="thumb"></div>
+            <div>
+              <div class="role"><span class="tag mint" data-ar="حرفي">Artisan</span><span style="display:inline-flex;align-items:center;gap:2px"><span class="ms" style="font-size:11px;color:#b98a1e;font-variation-settings:'FILL' 1">star</span>4.85 (142 jobs)</span></div>
+              <div class="nm">Youssef Mansour</div>
+              <div class="sub" data-ar="سباكة رئيسية وكشف تسربات">Master Plumbing &amp; Leak Detection</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dispute-body">
+          <div class="dispute-label" data-ar="وصف النزاع">Dispute Description</div>
+          <p class="dispute-text" data-ar="تم حجز الفني لحالة انفجار مواسير حمام طارئة الساعة 8:30 صباحًا بزمن استجابة متفق عليه 45 دقيقة. وصل الفني الساعة 11:15 صباحًا دون إشعار مسبق، وأصيب العميل ببعض أضرار المياه الموضعية في الأرضيات الداخلية. يطالب العميل بتعويض عن التأخير واسترداد جزئي لرسوم الفحص.">The technician was booked for an emergency bathroom pipe rupture at 08:30 AM with an accepted SLA of 45 minutes. The artisan arrived at 11:15 AM without prior notification, during which the customer suffered minor localized water damage to dry interior floorboards. Customer requests compensation for delayed response and partial refund of the inspection fee.</p>
+          <div class="dispute-evidence">
+            <span><span class="ms">attach_file</span><span data-ar="صورتان مرفقتان (أضرار التسريب)">2 photos attached (Leakage damage)</span></span>
+            <span><span class="ms">shield</span><span data-ar="حجز الضمان: 450.00 جنيه">Escrow hold: EGP 450.00</span></span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="decision-head">
+            <span class="decision-title"><span class="dot"></span><span data-ar="لوحة قرار الحل">Resolution Decision Panel</span></span>
+            <span class="decision-hint" data-ar="اختر النتيجة وأصدر إشعارًا للطرفين">Select outcome &amp; issue bilateral notification</span>
+          </div>
+          <div class="outcomes">
+            <button class="outcome active" type="button" data-action="select-outcome"><span class="ms">gavel</span><span data-ar="تحذير الحرفي">Artisan Warning</span></button>
+            <button class="outcome" type="button" data-action="select-outcome"><span class="ms">currency_exchange</span><span data-ar="استرداد جزئي">Partial Refund</span></button>
+            <button class="outcome" type="button" data-action="select-outcome"><span class="ms">undo</span><span data-ar="استرداد كامل">Full Refund</span></button>
+            <button class="outcome" type="button" data-action="select-outcome"><span class="ms">do_not_disturb_on</span><span data-ar="إغلاق بدون إجراء">Close Without Action</span></button>
+          </div>
+          <div class="decision-form">
+            <label class="search" style="flex:1">
+              <span class="ms">edit_note</span>
+              <input type="text" placeholder="Add explanation note sent to customer and artisan…" data-ar-ph="أضف ملاحظة توضيحية تُرسل للعميل والحرفي...">
+            </label>
+            <button class="btn btn-primary" type="button" data-action="submit-decision"><span class="ms">send</span><span data-ar="إصدار القرار">Submit Decision</span></button>
+          </div>
+        </div>
+
+        <div class="resolved-banner hide">
+          <span class="icon-round mint"><span class="ms">verified_user</span></span>
+          <div class="txt"><div class="t" data-ar="تمت التسوية">Settled</div><div class="d" data-ar="تم إشعار الطرفين وإغلاق النزاع.">Both parties were notified and the dispute is closed.</div></div>
+          <button class="btn btn-soft" type="button" data-action="close-case" data-ar="إغلاق الملف">Case Closed</button>
+        </div>
+      </article>
+
+      <!-- DISPUTE 2 -->
+      <article class="card dispute" data-filter-item data-filter-value="review">
+        <div class="dispute-top">
+          <span class="dispute-id">#ORD-4792</span>
+          <span class="status status-amber"><span class="dot"></span><span data-ar="قيد المراجعة">Under Review</span></span>
+          <span class="pill pill-outline"><span class="ms" style="font-size:13px">layers</span><span data-ar="الجودة">Quality</span></span>
+          <span class="dispute-date"><span class="ms">calendar_today</span>27 Nov 2026, 04:15 PM</span>
+        </div>
+
+        <div class="parties">
+          <div class="party">
+            <div class="avatar-ring"><img src="/admin-assets/img/c3.jpg" alt="Laila Hafez" class="thumb"></div>
+            <div>
+              <div class="role"><span data-ar="العميل">Customer</span><span class="tag" data-ar="عضو ذهبي">Gold Member</span></div>
+              <div class="nm">Laila Hafez</div>
+              <div class="sub" data-ar="الدقي، الجيزة">Dokki, Giza</div>
+            </div>
+          </div>
+          <div class="party">
+            <div class="avatar-ring"><img src="/admin-assets/img/c4.jpg" alt="Fady Adel" class="thumb"></div>
+            <div>
+              <div class="role"><span class="tag mint" data-ar="حرفي">Artisan</span><span style="display:inline-flex;align-items:center;gap:2px"><span class="ms" style="font-size:11px;color:#b98a1e;font-variation-settings:'FILL' 1">star</span>4.91 (210 jobs)</span></div>
+              <div class="nm">Fady Adel</div>
+              <div class="sub" data-ar="كهرباء المنازل الذكية والأتمتة">Smart Home Electrical &amp; Automation</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dispute-body">
+          <div class="dispute-label" data-ar="وصف النزاع">Dispute Description</div>
+          <p class="dispute-text" data-ar="أبلغ العميل عن وميض 3 من 8 دوائر إسقاط مدمجة تم تركيبها حديثًا بشكل غير منتظم عند التعتيم، مدعيًا استخدام وحدات محوّل دون المستوى المطلوب على عكس مواصفات المشروع. يزعم الحرفي أن مفاتيح التعتيم التي وفّرها العميل مباشرة كانت غير متوافقة مع محولات DC منخفضة الجهد. طلب التدقيق الفني المستقل صور الأسلاك حاليًا.">Customer reported that 3 out of 8 newly installed recessed spotlight circuits flicker erratically when dimmed, claiming substandard converter modules were utilized contrary to project specifications. The artisan claims that the dimmer switches supplied directly by the customer were incompatible with low-voltage DC transformers. Independent technical audit currently requesting wiring photos.</p>
+          <div class="dispute-evidence">
+            <span><span class="ms">videocam</span><span data-ar="تم إرسال مقطع فيديو قصير واحد">1 short video clip submitted</span></span>
+            <span><span class="ms">shield</span><span data-ar="حجز الضمان: 1,200.00 جنيه">Escrow hold: EGP 1,200.00</span></span>
+          </div>
+        </div>
+
+        <div class="decision">
+          <div class="decision-head">
+            <span class="decision-title"><span class="dot"></span><span data-ar="لوحة قرار الحل">Resolution Decision Panel</span></span>
+            <span class="decision-hint" data-ar="اختر النتيجة وأصدر إشعارًا للطرفين">Select outcome &amp; issue bilateral notification</span>
+          </div>
+          <div class="outcomes">
+            <button class="outcome" type="button" data-action="select-outcome"><span class="ms">gavel</span><span data-ar="تحذير الحرفي">Artisan Warning</span></button>
+            <button class="outcome active" type="button" data-action="select-outcome"><span class="ms">currency_exchange</span><span data-ar="استرداد جزئي">Partial Refund</span></button>
+            <button class="outcome" type="button" data-action="select-outcome"><span class="ms">undo</span><span data-ar="استرداد كامل">Full Refund</span></button>
+            <button class="outcome" type="button" data-action="select-outcome"><span class="ms">do_not_disturb_on</span><span data-ar="إغلاق بدون إجراء">Close Without Action</span></button>
+          </div>
+          <div class="decision-form">
+            <label class="search" style="flex:1">
+              <span class="ms">edit_note</span>
+              <input type="text" placeholder="Add explanation note sent to customer and artisan…" data-ar-ph="أضف ملاحظة توضيحية تُرسل للعميل والحرفي...">
+            </label>
+            <button class="btn btn-primary" type="button" data-action="submit-decision"><span class="ms">send</span><span data-ar="إصدار القرار">Submit Decision</span></button>
+          </div>
+        </div>
+
+        <div class="resolved-banner hide">
+          <span class="icon-round mint"><span class="ms">verified_user</span></span>
+          <div class="txt"><div class="t" data-ar="تمت التسوية">Settled</div><div class="d" data-ar="تم إشعار الطرفين وإغلاق النزاع.">Both parties were notified and the dispute is closed.</div></div>
+          <button class="btn btn-soft" type="button" data-action="close-case" data-ar="إغلاق الملف">Case Closed</button>
+        </div>
+      </article>
+
+      <!-- DISPUTE 3 (resolved) -->
+      <article class="card dispute resolved" data-filter-item data-filter-value="resolved">
+        <div class="dispute-top">
+          <span class="dispute-id">#ORD-4655</span>
+          <span class="status status-green"><span class="dot"></span><span data-ar="محلولة">Resolved</span></span>
+          <span class="pill pill-outline"><span class="ms" style="font-size:13px">accessibility_new</span><span data-ar="السلوك">Behavior</span></span>
+          <span class="dispute-date"><span class="ms">check_circle</span><span data-ar="تم الحل في 26 نوفمبر 2026">Resolved 26 Nov 2026</span></span>
+        </div>
+
+        <div class="parties">
+          <div class="party">
+            <div class="avatar-ring"><img src="/admin-assets/img/c5.jpg" alt="Maged El-Kholi" class="thumb"></div>
+            <div>
+              <div class="role"><span data-ar="العميل">Customer</span><span class="tag" data-ar="موثّق">Verified</span></div>
+              <div class="nm">Maged El-Kholi</div>
+              <div class="sub" data-ar="مدينة نصر، القاهرة">Nasr City, Cairo</div>
+            </div>
+          </div>
+          <div class="party">
+            <div class="avatar-ring"><img src="/admin-assets/img/c6.jpg" alt="Kamal Haddad" class="thumb"></div>
+            <div>
+              <div class="role"><span class="tag mint" data-ar="حرفي">Artisan</span><span style="display:inline-flex;align-items:center;gap:2px"><span class="ms" style="font-size:11px;color:#b98a1e;font-variation-settings:'FILL' 1">star</span>4.79 (96 jobs)</span></div>
+              <div class="nm">Kamal Haddad</div>
+              <div class="sub" data-ar="خزائن مخصصة وترميم الأخشاب">Custom Cabinetry &amp; Wood Restoration</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dispute-body">
+          <div class="dispute-label" data-ar="وصف النزاع">Dispute Description</div>
+          <p class="dispute-text" data-ar="حدث خلاف بخصوص رسوم إضافية على المواد طُلبت خارج نظام ضمان المنصة. ادّعى العميل حدوث جدال لفظي غير مهني في الموقع بشأن ترقيات مفصلات الأبواب. راجعت الوساطة سجلات المحادثات وأكدت أن طلب النقد خارج المنصة يخالف شروط سلوك المنصة.">Disagreement occurred regarding extra material surcharges demanded outside the platform escrow system. Customer alleged unprofessional verbal argument at site regarding hinge hardware upgrades. Mediation reviewed chat logs and confirmed outside cash request violated platform terms of conduct.</p>
+        </div>
+
+        <div class="resolved-banner">
+          <span class="icon-round mint"><span class="ms">verified_user</span></span>
+          <div class="txt">
+            <div class="t" data-ar="تمت التسوية: تحذير رسمي وتعديل الضمان">Settled: Formal Warning &amp; Escrow Adjustment</div>
+            <div class="d" data-ar="تم تسجيل تحذير رسمي في ملف الحرفي؛ وتنازل عن غرامة 150 جنيهًا لصالح العميل.">Formal warning logged to artisan profile; EGP 150 penalty waived in customer favor.</div>
+          </div>
+          <button class="btn btn-soft" type="button" data-action="close-case" data-ar="إغلاق الملف">Case Closed</button>
+        </div>
+      </article>
+
+      <div class="card empty-state" data-empty>
+        <span class="ms">forum</span>
+        <b data-ar="لا توجد شكاوى هنا">No disputes here</b>
+        <span data-ar="جرّب تبويبًا آخر.">Try another tab.</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/admin-assets/js/aid-amena.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+@model AidAmena.PL.Models.ViewModels.Auth.AuthRegisterViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create account · Aid Amena</title>
+<link rel="icon" href="/auth-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/auth-assets/css/base.css">
+<link rel="stylesheet" href="/auth-assets/css/portal.css">
+<link rel="stylesheet" href="/auth-assets/css/auth-mvc.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/auth-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="auth" data-title-en="Create account · Aid Amena" data-title-ar="إنشاء حساب · إيد أمينة">
+
+<main class="auth-shell">
+  <section class="auth-panel artisan-panel">
+    <a class="brand" href="/">
+      <img src="/auth-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div>
+      <span class="hero-eyebrow" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.72)"><span class="dot"></span><span data-ar="حساب جديد في دقيقة">Get set up in a minute</span></span>
+      <h2 data-ar="بيتك محتاج إيد أمينة.">Your home needs a safe hand.</h2>
+      <p class="lede" data-ar="سجّل مرة واحدة، واطلب أي خدمة منزلية بأسعار معلنة ودفع محمي في الضمان.">Register once, then book any home service at published prices with escrow-protected payment.</p>
+      <div class="media artisan-video customer-video">
+        <video src="/assets/img/customer-login.mp4" autoplay loop muted playsinline preload="auto" aria-label="Aid Amena family at home with verified technicians"></video>
+      </div>
+    </div>
+    <div class="auth-quote">
+      <p data-ar="«سجلت في دقيقة، وطلب أول خدمة في نفس اليوم. السعر كان واضح من الأول.»">“I signed up in a minute and booked my first service the same day. The price was clear from the start.”</p>
+      <div class="who">
+        <img src="/auth-assets/img/u6.jpg" alt="">
+        <div><b data-ar="كريم منصور">Karim Mansour</b><span data-ar="عميل · التجمع الخامس">Customer · New Cairo</span></div>
+      </div>
+      <div class="stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span></div>
+    </div>
+  </section>
+
+  <section class="auth-main">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="logo-sm"><img src="/auth-assets/img/logo.png" alt="Aid Amena"></div>
+        <h1 data-ar="أنشئ حسابك">Create your account</h1>
+        <p data-ar="حساب عميل — مجاني وبدون رسوم اشتراك">Customer account — free, no subscription</p>
+      </div>
+
+      <div class="role-tabs">
+        <a class="active" href="/Auth/CustomerRegister"><span class="ms">person</span><span data-ar="عميل">Customer</span></a>
+        <a href="/Auth/ArtisanRegister"><span class="ms">handyman</span><span data-ar="حرفي">Artisan</span></a>
+      </div>
+
+      <form asp-controller="Auth" asp-action="CustomerRegister" method="post" class="auth-form" novalidate><div asp-validation-summary="ModelOnly" class="auth-validation-summary"></div>
+        <label class="auth-label" data-ar="الاسم بالكامل">Full name</label>
+        <div class="input-pill">
+          <span class="ms">person</span>
+          <input type="text" name="name" required placeholder="Karim Mansour" autocomplete="name">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1.5">
+            <label class="auth-label" data-ar="رقم الموبايل">Mobile number</label>
+            <div class="input-pill"><span class="ms">call</span><input type="tel" name="phone" required placeholder="+20 10 0000 0000" autocomplete="tel"></div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="auth-label" data-ar="المنطقة">Area</label>
+            <div class="input-pill"><span class="ms">location_on</span>
+              <select name="area">
+                <option data-ar="مدينة نصر">Nasr City</option>
+                <option data-ar="المعادي">Maadi</option>
+                <option data-ar="التجمع الخامس">New Cairo</option>
+                <option data-ar="الدقي">Dokki</option>
+                <option data-ar="المهندسين">Mohandessin</option>
+                <option data-ar="الهرم">Haram</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <label class="auth-label" data-ar="البريد الإلكتروني">Email address</label>
+        <div class="input-pill">
+          <span class="ms">mail</span>
+          <input type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+        </div>
+
+        <label class="auth-label" data-ar="كلمة المرور">Password</label>
+        <div class="input-pill">
+          <span class="ms">lock</span>
+          <input type="password" name="password" id="regPass" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
+          <button class="reveal-btn" type="button" data-reveal="regPass" aria-label="Show password"><span class="ms">visibility</span></button>
+        </div>
+
+        <label class="check" style="font-size:11.5px;color:var(--muted-2)">
+          <input type="checkbox" name="TermsAccepted" value="true" required>
+          <span><span data-ar="أوافق على">I agree to the</span> <a href="/Home/Privacy" style="font-weight:600;color:var(--ink)" data-ar="الشروط">Terms</a> <span data-ar="و">and</span> <a href="/Home/Privacy" style="font-weight:600;color:var(--ink)" data-ar="الخصوصية">Privacy Policy</a></span>
+        </label>
+
+        <button class="btn btn-primary btn-block" type="submit" style="height:52px;margin-top:6px">
+          <span data-ar="أنشئ الحساب">Create account</span><span class="ms">arrow_forward</span>
+        </button>
+
+        <div class="auth-or"><span data-ar="أو">or</span></div>
+        <button class="oauth-btn" type="button" data-action="demo" data-toast-en="Google sign-up — connect your OAuth client in the .NET backend" data-toast-ar="التسجيل بجوجل — اربط OAuth في الباك إند .NET">
+          <span class="g-logo">G</span><span data-ar="التسجيل بجوجل">Sign up with Google</span>
+        </button>
+      </form>
+
+      <p class="auth-alt"><span data-ar="عندك حساب بالفعل؟">Already have an account?</span> <a href="/Auth/CustomerLogin" data-ar="سجّل دخول">Sign in</a></p>
+
+      <div class="auth-foot"><span class="ms">lock</span><span data-ar="بياناتك مشفرة ومحمية — مش بنشاركها مع أي طرف.">Your data is encrypted and never shared with third parties.</span></div>
+    </div>
+  </section>
+</main>
+
+<script src="/auth-assets/js/aid-amena.js"></script>
+<script src="/auth-assets/js/auth-video.js"></script>
+</body>
+</html>
+

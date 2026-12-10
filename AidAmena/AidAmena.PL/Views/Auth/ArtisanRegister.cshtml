@@ -1,0 +1,208 @@
+@model AidAmena.PL.Models.ViewModels.Auth.AuthRegisterViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artisan registration · Aid Amena</title>
+<link rel="icon" href="/auth-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/auth-assets/css/base.css">
+<link rel="stylesheet" href="/auth-assets/css/portal.css">
+<link rel="stylesheet" href="/auth-assets/css/auth-mvc.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/auth-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="auth" data-title-en="Artisan registration · Aid Amena" data-title-ar="تسجيل الحرفيين · إيد أمينة">
+
+<div class="pubnav-wrap">
+  <nav class="pubnav">
+    <a class="brand" href="/">
+      <img src="/auth-assets/img/logo.png" alt="Aid Amena logo">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="links">
+      <a href="/" data-ar="الرئيسية">Home</a>
+      <a href="/#categories" data-ar="الخدمات">Services</a>
+      <a href="/#how" data-ar="المساعدة">Help</a>
+    </div>
+    <div class="nav-actions">
+      <div class="lang">
+        <button type="button" data-lang="en" class="active">EN</button>
+        <span class="divider">|</span>
+        <button type="button" data-lang="ar">AR</button>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="/Auth/ArtisanLogin"><span class="ms">login</span><span data-ar="دخول">Sign in</span></a>
+    </div>
+  </nav>
+</div>
+
+<main class="landing" style="padding-top:34px">
+
+  <div class="flex items-end justify-between gap-4 flex-wrap mb-6">
+    <div>
+      <div class="eyebrow"><span class="dot"></span><span data-ar="تسجيل الحرفيين · E-KYC">Artisan onboarding · E-KYC</span></div>
+      <h1 class="mt-3 text-[clamp(26px,3vw,36px)] font-bold tracking-tight ink" style="color:var(--ink)" data-ar="وثّق شغلك واستقبل طلبات حقيقية">Verify your trade and start receiving real jobs</h1>
+      <p class="mt-2 text-[13px] muted max-w-[560px]" data-ar="كل حرفي بيمر بفحص رقم قومي وسجل جنائي واختبار مهارة. التوثيق بياخد عادةً أقل من ٢٤ ساعة.">Every artisan passes a national-ID, criminal-record and skill check. Verification usually takes under 24 hours.</p>
+    </div>
+    <span class="pill pill-mint"><span class="ms">verified_user</span><span data-ar="98.6% معدل التحقق">98.6% verification rate</span></span>
+  </div>
+
+  <section class="wizard" data-wizard>
+    <aside class="wizard-aside">
+      <h3 data-ar="خطوات التسجيل">Your application</h3>
+      <p data-ar="أربع خطوات بسيطة وبعدها الحساب يتراجع.">Four short steps, then our team reviews your file.</p>
+      <div class="mt-4">
+        <div class="wstep active" data-wstep="1"><b>1</b><div><div class="t" data-ar="بيانات الحساب">Account details</div><div class="d" data-ar="الاسم والموبايل والمنطقة">Name, mobile, area</div></div></div>
+        <div class="wstep" data-wstep="2"><b>2</b><div><div class="t" data-ar="المهنة والخبرة">Trade &amp; experience</div><div class="d" data-ar="التخصص وسنوات الخبرة">Specialty and years</div></div></div>
+        <div class="wstep" data-wstep="3"><b>3</b><div><div class="t" data-ar="التوثيق">Identity documents</div><div class="d" data-ar="رقم قومي + سجل جنائي">ID, criminal record, licence</div></div></div>
+        <div class="wstep" data-wstep="4"><b>4</b><div><div class="t" data-ar="المراجعة">Review &amp; submit</div><div class="d" data-ar="تأكيد البيانات">Confirm your file</div></div></div>
+      </div>
+      <div class="auth-note" style="margin-top:18px">
+        <span class="ms">lock</span>
+        <span data-ar="مستنداتك مشفرة، ومش بتظهر للعملاء — بتستخدم للتحقق فقط.">Your documents are encrypted and never shown to customers — verification only.</span>
+      </div>
+    </aside>
+
+    <div class="wizard-body">
+      <div class="wizard-progress"><span data-wizard-progress style="width:0%"></span></div>
+
+      <form asp-controller="Auth" asp-action="ArtisanRegister" method="post" enctype="multipart/form-data" class="wform" novalidate><div asp-validation-summary="ModelOnly" class="auth-validation-summary"></div>
+
+        <!-- Step 1 -->
+        <div class="wpane" data-wpane="1">
+          <h2 data-ar="بيانات حسابك">Account details</h2>
+          <p class="sub" data-ar="ابدأ بالبيانات الأساسية للحساب.">Start with the basics of your account.</p>
+          <div class="wform">
+            <div class="field-row">
+              <div class="field"><label data-ar="الاسم بالكامل">Full name</label><input name="name" type="text" required placeholder="Ahmed Mostafa"></div>
+              <div class="field"><label data-ar="رقم الموبايل">Mobile number</label><input name="phone" type="tel" required placeholder="+20 10 0000 0000"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label data-ar="البريد الإلكتروني">Email address</label><input name="email" type="email" required placeholder="you@example.com"></div>
+              <div class="field"><label data-ar="المنطقة">Operating area</label>
+                <select name="area">
+                  <option data-ar="القاهرة">Cairo</option>
+                  <option data-ar="الجيزة">Giza</option>
+                  <option data-ar="القاهرة والجيزة">Cairo &amp; Giza</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label data-ar="كلمة المرور">Password</label><input name="password" type="password" required minlength="8" placeholder="At least 8 characters"></div>
+              <div class="field"><label data-ar="تأكيد كلمة المرور">Confirm password</label><input name="ConfirmPassword" type="password" required minlength="8" placeholder="Repeat password"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="wpane hide" data-wpane="2">
+          <h2 data-ar="المهنة والخبرة">Trade &amp; experience</h2>
+          <p class="sub" data-ar="إيه شغلك الأساسي؟ ده اللي بيحدد الطلبات اللي توصلك.">What is your primary trade? This decides which requests reach you.</p>
+          <div class="wform">
+            <div class="field-row">
+              <div class="field"><label data-ar="التخصص">Trade</label>
+                <select name="Profession">
+                  <option data-ar="سباكة">Plumbing</option>
+                  <option data-ar="كهرباء">Electrical</option>
+                  <option data-ar="نجارة">Carpentry</option>
+                  <option data-ar="تكييف وتبريد">AC &amp; Cooling</option>
+                  <option data-ar="دهانات وديكور">Painting &amp; Decor</option>
+                  <option data-ar="تنظيف منازل">Home Cleaning</option>
+                </select>
+              </div>
+              <div class="field"><label data-ar="سنوات الخبرة">Years of experience</label>
+                <select name="ExperienceRange">
+                  <option>1–2</option><option>3–5</option><option>6–10</option><option>10+</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label data-ar="نبذة قصيرة عن شغلك">Short bio</label><textarea name="bio" placeholder="Certified plumber, 8 years installing and repairing sanitary ware across Nasr City and Heliopolis."></textarea></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="stat-mini"><div class="k" data-ar="سعر الأساس المقترح">Suggested base tariff</div><div class="v">EGP 150 <small data-ar="للزيارة">per visit</small></div></div>
+              <div class="stat-mini"><div class="k" data-ar="عمولة المنصة">Platform commission</div><div class="v">15% <small data-ar="على كل شغل مكتمل">per closed job</small></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="wpane hide" data-wpane="3">
+          <h2 data-ar="توثيق الهوية">Identity documents</h2>
+          <p class="sub" data-ar="ارفع صور واضحة. بتتحول لـ OCR ومطابقة آلية.">Upload clear photos. They are OCR-scanned and matched automatically.</p>
+          <div class="wform">
+            <div class="field-row">
+              <div class="field"><label data-ar="الرقم القومي">National ID number</label><input name="NationalId" type="text" required placeholder="29508140103982"></div>
+              <div class="field"><label data-ar="الرقم القومي — تاريخ الانتهاء">ID expiry</label><input name="NationalIdExpiry" type="text" required placeholder="2031"></div>
+            </div>
+
+            <div>
+              <label class="auth-label" data-ar="صور البطاقة (أمام وخلف)">National ID (front &amp; back)</label>
+              <div class="upload-grid mt-2" data-upload-grid>
+                <label class="upload-tile" data-upload><input type="file" name="NationalIdFront" accept="image/*"><span class="ms">add_photo_alternate</span><span data-ar="أمام البطاقة">Front ID</span></label>
+                <label class="upload-tile" data-upload><input type="file" name="NationalIdBack" accept="image/*"><span class="ms">add_photo_alternate</span><span data-ar="خلف البطاقة">Back ID</span></label>
+                <label class="upload-tile" data-upload><input type="file" name="CriminalRecord" accept="image/*"><span class="ms">description</span><span data-ar="السجل الجنائي">Criminal record</span></label>
+                <label class="upload-tile" data-upload><input type="file" name="TradeLicense" accept="image/*"><span class="ms">workspace_premium</span><span data-ar="شهادة المهنة">Trade licence</span></label>
+              </div>
+            </div>
+
+            <div class="kyc-file"><span class="ms">verified</span><div><b data-ar="التحقق الآلي (OCR)">Automated OCR check</b><span data-ar="تطابق 99.2% — بتتم خلال دقائق">99.2% match — runs in minutes</span></div><span class="ok status status-green"><span class="dot"></span><span data-ar="جاهز">Ready</span></span></div>
+
+            <label class="check" style="font-size:11.5px;color:var(--muted-2)">
+              <input type="checkbox" name="TermsAccepted" value="true" required>
+              <span data-ar="أقر بأن المستندات سليمة ومطابقة لشخصي.">I confirm these documents are authentic and belong to me.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="wpane hide" data-wpane="4">
+          <h2 data-ar="مراجعة الطلب">Review your application</h2>
+          <p class="sub" data-ar="راجع البيانات قبل الإرسال. فريق التوثيق بيرد خلال ٢٤ ساعة.">Check your details before submitting. Verification replies within 24 hours.</p>
+          <div class="wform">
+            <div class="grid-2">
+              <div class="card card-pad" style="box-shadow:none">
+                <div class="card-title sm" data-ar="الحساب">Account</div>
+                <div class="mt-3 flex flex-col gap-2 text-[12.5px] muted">
+                  <span data-ar="الحرفي: حساب جديد">Artisan: new account</span>
+                  <span data-ar="المنطقة: القاهرة والجيزة">Area: Cairo &amp; Giza</span>
+                  <span data-ar="الحالة: قيد المراجعة">Status: under review</span>
+                </div>
+              </div>
+              <div class="card card-pad" style="box-shadow:none">
+                <div class="card-title sm" data-ar="الملف المهني">Trade file</div>
+                <div class="mt-3 flex flex-col gap-2 text-[12.5px] muted">
+                  <span data-ar="الفاتورة الأساسية: 150 جنيه">Base tariff: EGP 150</span>
+                  <span data-ar="العمولة: 15%">Commission: 15%</span>
+                  <span data-ar="الدفع: بعد تأكيد العميل">Payout: after customer confirmation</span>
+                </div>
+              </div>
+            </div>
+
+            <label class="check" style="font-size:11.5px;color:var(--muted-2)">
+              <input type="checkbox" name="TermsAccepted" value="true" required>
+              <span><span data-ar="أوافق على">I agree to the</span> <a href="/Home/Privacy" style="font-weight:600;color:var(--ink)" data-ar="شروط الحرفيين">Artisan Terms</a> <span data-ar="وسياسة العمولة 15%.">and the 15% commission policy.</span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="wizard-nav">
+          <button class="btn btn-soft" type="button" data-wizard-back><span class="ms">arrow_back</span><span data-ar="السابق">Back</span></button>
+          <div class="right">
+            <button class="btn btn-primary" type="button" data-wizard-next><span data-ar="التالي">Continue</span><span class="ms">arrow_forward</span></button>
+            <button class="btn btn-accent hide" type="submit" data-wizard-submit><span class="ms">verified_user</span><span data-ar="إرسال للتوثيق">Submit for verification</span></button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script src="/auth-assets/js/aid-amena.js"></script>
+</body>
+</html>
+
+

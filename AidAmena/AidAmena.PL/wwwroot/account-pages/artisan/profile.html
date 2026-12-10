@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artisan profile · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="artisan" data-title-en="Artisan profile · Aid Amena" data-title-ar="ملف الحرفي · إيد أمينة">
+
+<aside class="dock" aria-label="Artisan navigation">
+  <a href="/Artisan" aria-label="Dashboard" data-label="Dashboard" data-label-ar="اللوحة"><span class="ms">space_dashboard</span></a>
+  <a href="/Artisan/Available" aria-label="Available jobs" data-label="Available jobs" data-label-ar="طلبات متاحة"><span class="ms">work</span></a>
+  <a href="/Artisan/Jobs" aria-label="My jobs" data-label="My jobs" data-label-ar="شغلي"><span class="ms">assignment</span></a>
+  <a href="/Artisan/Earnings" aria-label="Earnings" data-label="Earnings" data-label-ar="الأرباح"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Artisan/Schedule" aria-label="Schedule" data-label="Schedule" data-label-ar="الجدول"><span class="ms">calendar_month</span></a>
+  <a href="/Artisan/Notifications" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Artisan/Profile" class="active" aria-current="page" aria-label="Profile" data-label="Profile" data-label-ar="ملفي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Artisan">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Artisan/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <a class="avatar-btn" href="/Artisan/Profile" aria-label="Your profile"><img src="/account-assets/img/a2.jpg" alt="Mahmoud avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="الملف العام · بيظهر للعملاء">Public profile · visible to customers</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="ملفك العام">Your public profile</h1>
+      <div class="head-actions">
+        <a class="btn btn-ghost" href="/Customer/Artisan"><span class="ms">visibility</span><span data-ar="معاينة كعميل">Preview as customer</span></a>
+        <button class="btn btn-primary" type="button" data-action="demo" data-toast-en="Profile saved (design preview)" data-toast-ar="تم حفظ الملف (معاينة تصميم)"><span class="ms">save</span><span data-ar="حفظ التغييرات">Save changes</span></button>
+      </div>
+    </div>
+
+    <section class="profile-hero" style="margin-bottom:18px">
+      <div class="profile-cover"></div>
+      <div class="profile-body">
+        <img class="avatar" src="/account-assets/img/a2.jpg" alt="Mahmoud El-Sayed">
+        <div class="meta">
+          <h1><span>Mahmoud El-Sayed</span><span class="ms">verified</span></h1>
+          <div class="sub">
+            <span data-ar="سباكة · مدينة نصر، القاهرة">Plumbing · Nasr City, Cairo</span>
+            <span class="stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span></span>
+            <span>4.9 · 184 <span data-ar="شغلانة">jobs</span></span>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <div class="toggle-wrap">
+            <span class="switch on" role="switch" aria-checked="true" tabindex="0" data-action="toggle-availability" data-label-target="#availabilityLabel" aria-label="Availability"></span>
+            <span id="availabilityLabel" data-ar="متاح · يستقبل طلبات">Online · accepting jobs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="split-wide">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <section class="card card-pad">
+          <h2 class="card-title sm" data-ar="عنك">About you</h2>
+          <form data-auth-form style="margin-top:12px">
+            <div class="field">
+              <label data-ar="نبذة قصيرة">Short bio</label>
+              <textarea style="min-height:120px" data-ar="سباك محترف بخبرة 12 سنة في القاهرة الكبرى. متخصص في تسريب المواسير، سخانات المياه، وتجديد شبكات المياه في الشقق القديمة." data-ar-ph="اكتب خبرتك والتخصصات اللي بتشتغل فيها…">Professional plumber with 12 years across Greater Cairo. Specialized in pipe leaks, water heaters and renewing water networks in older apartments.</textarea>
+            </div>
+            <div class="field-row" style="margin-top:12px">
+              <div class="field">
+                <label data-ar="التخصص">Trade</label>
+                <select>
+                  <option data-ar="سباكة" selected>Plumbing</option>
+                  <option data-ar="كهرباء">Electrical</option>
+                  <option data-ar="نجارة">Carpentry</option>
+                  <option data-ar="تكييف">AC &amp; Cooling</option>
+                  <option data-ar="دهانات">Painting</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-ar="سنين الخبرة">Years of experience</label>
+                <input type="number" value="12" min="0" max="60">
+              </div>
+            </div>
+            <div class="field-row" style="margin-top:12px">
+              <div class="field">
+                <label data-ar="سعر الأساس (EGP)">Base tariff (EGP)</label>
+                <input type="number" value="150" min="0">
+              </div>
+              <div class="field">
+                <label data-ar="منطقة العمل">Service area</label>
+                <select>
+                  <option data-ar="مدينة نصر والمعادي" selected>Nasr City &amp; Maadi</option>
+                  <option data-ar="القاهرة الكبرى">Greater Cairo</option>
+                  <option data-ar="الجيزة">Giza</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:14px">
+              <button class="btn btn-primary btn-sm" type="submit"><span class="ms">save</span><span data-ar="حفظ">Save</span></button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card-pad">
+          <div class="card-head" style="margin-bottom:12px">
+            <div>
+              <h2 class="card-title sm" data-ar="شغل سابق (بورتفوليو)">Past work gallery</h2>
+              <p class="card-sub" data-ar="صور بتظهر على ملفك العام — 6 صور كحد أقصى.">Photos shown on your public profile — up to 6.</p>
+            </div>
+            <span class="pill pill-soft"><span data-ar="3 صور">3 photos</span></span>
+          </div>
+          <div class="upload-grid">
+            <div class="upload-item"><img src="/account-assets/img/work-bathroom-repipe.jpg" alt="Bathroom renovation"><button class="upload-remove" type="button" aria-label="Remove"><span class="ms">close</span></button></div>
+            <div class="upload-item"><img src="/account-assets/img/work-kitchen-pipes.jpg" alt="Kitchen pipes"><button class="upload-remove" type="button" aria-label="Remove"><span class="ms">close</span></button></div>
+            <div class="upload-item"><img src="/account-assets/img/work-faucet-after.jpg" alt="Faucet upgrade"><button class="upload-remove" type="button" aria-label="Remove"><span class="ms">close</span></button></div>
+            <label class="upload-tile" data-upload>
+              <input type="file" accept="image/*" multiple>
+              <span class="ms">add_a_photo</span>
+              <span data-ar="أضف صورة">Add photo</span>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <h2 class="card-title sm" data-ar="حالة التوثيق">Verification</h2>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+            <div class="kyc-file"><span class="ms">badge</span><div><b data-ar="الرقم القومي">National ID</b><span data-ar="موثق · نوفمبر 2026">Verified · Nov 2026</span></div><span class="ms ok" style="color:var(--mint-deep)">check_circle</span></div>
+            <div class="kyc-file"><span class="ms">gavel</span><div><b data-ar="السجل الجنائي">Criminal record</b><span data-ar="سليم">Clear</span></div><span class="ms ok" style="color:var(--mint-deep)">check_circle</span></div>
+            <div class="kyc-file"><span class="ms">workspace_premium</span><div><b data-ar="رخصة النقابة">Trade licence</b><span data-ar="نقابة السباكين">Plumbers' guild</span></div><span class="ms ok" style="color:var(--mint-deep)">check_circle</span></div>
+          </div>
+          <div class="auth-note" style="margin-top:12px"><span class="ms">schedule</span><span data-ar="التوثيق بيتجدد كل ١٢ شهر — الجاي نوفمبر 2027.">Verification renews every 12 months — next due Nov 2027.</span></div>
+        </div>
+
+        <div class="card card-pad">
+          <h2 class="card-title sm" data-ar="أرقامك">Your numbers</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="التقييم">Rating</div><div class="v" style="font-size:20px">4.9</div></div>
+            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="شغلانات">Jobs</div><div class="v" style="font-size:20px">184</div></div>
+            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="عملاء متكررون">Repeat</div><div class="v" style="font-size:20px">62<small>%</small></div></div>
+            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="الرد">Response</div><div class="v" style="font-size:20px">4<small>m</small></div></div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <h2 class="card-title sm" data-ar="ساعات العمل">Working hours</h2>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:10px;font-size:12px;color:var(--muted-2)">
+            <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line-soft)"><span data-ar="السبت – الخميس">Sat – Thu</span><b style="color:var(--ink)">9:00 – 19:00</b></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line-soft)"><span data-ar="الجمعة">Friday</span><b style="color:var(--muted)" data-ar="مغلق">Closed</b></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0"><span data-ar="الطلبات العاجلة">Emergency calls</span><b style="color:var(--mint-deep)" data-ar="متاح">Available</b></div>
+          </div>
+          <button class="btn btn-ghost btn-block btn-sm" type="button" style="margin-top:12px" data-action="demo" data-toast-en="Edit working hours (design preview)" data-toast-ar="تعديل ساعات العمل (معاينة تصميم)"><span data-ar="تعديل الساعات">Edit hours</span></button>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+
