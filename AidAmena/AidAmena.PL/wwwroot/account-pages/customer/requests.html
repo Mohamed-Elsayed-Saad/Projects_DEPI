@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My requests · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="customer" data-title-en="My requests · Aid Amena" data-title-ar="طلباتي · إيد أمينة">
+
+<aside class="dock" aria-label="Customer navigation">
+  <a href="/Customer" aria-label="Home" data-label="Home" data-label-ar="الرئيسية"><span class="ms">home</span></a>
+  <a href="/Customer/Services" aria-label="Services" data-label="Services" data-label-ar="الخدمات"><span class="ms">grid_view</span></a>
+  <a href="/Customer/RequestNew" aria-label="New request" data-label="New request" data-label-ar="طلب جديد"><span class="ms">add_circle</span></a>
+  <a href="/Customer/Requests" class="active" aria-current="page" aria-label="My requests" data-label="My requests" data-label-ar="طلباتي"><span class="ms">assignment</span></a>
+  <a href="/Customer/Favorites" aria-label="Favorites" data-label="Favorites" data-label-ar="المفضلة"><span class="ms">favorite</span></a>
+  <a href="/Customer/Notifications" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Customer/Profile" aria-label="Profile" data-label="Profile" data-label-ar="حسابي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Customer">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Customer/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <a class="avatar-btn" href="/Customer/Profile" aria-label="Your profile"><img src="/account-assets/img/c1.jpg" alt="Nour avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="سجل الطلبات · 8 طلبات">Request history · 8 jobs</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="طلباتي">My requests</h1>
+      <div class="head-actions">
+        <a class="btn btn-ghost" href="/Customer/Services"><span class="ms">grid_view</span><span data-ar="تصفح الخدمات">Browse services</span></a>
+        <a class="btn btn-primary" href="/Customer/RequestNew"><span class="ms">add</span><span data-ar="طلب جديد">New request</span></a>
+      </div>
+    </div>
+
+    <div data-filter-area="requests">
+      <div class="card card-pad" style="padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="tabs">
+          <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span><span class="count" data-count="all">0</span></button>
+          <button type="button" data-filter="open"><span data-ar="مفتوح">Open</span><span class="count" data-count="open">0</span></button>
+          <button type="button" data-filter="progress"><span data-ar="جاري">In progress</span><span class="count" data-count="progress">0</span></button>
+          <button type="button" data-filter="completed"><span data-ar="مكتمل">Completed</span><span class="count" data-count="completed">0</span></button>
+          <button type="button" data-filter="cancelled"><span data-ar="ملغي">Cancelled</span><span class="count" data-count="cancelled">0</span></button>
+        </div>
+        <label class="search" style="margin-inline-start:auto;width:260px">
+          <span class="ms">search</span>
+          <input type="search" data-filter-search placeholder="Search requests…" data-ar-ph="ابحث في الطلبات…">
+        </label>
+      </div>
+
+      <div class="requests-list" style="margin-top:18px">
+
+        <a class="request-card" href="/Customer/Request" data-filter-item data-filter-value="progress">
+          <span class="req-icon amber"><span class="ms">water_drop</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تسريب حوض المطبخ">Kitchen sink leak</span><span class="pill pill-mint"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="الحرفي في الطريق">Artisan on the way</span></span></div>
+            <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2481</span><span>·</span><span data-ar="اليوم 6:30 م">Today 6:30 PM</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 320</b><span data-ar="محمي بالضمان">Escrow held</span></div>
+          <span class="ms" style="color:var(--muted)">chevron_right</span>
+        </a>
+
+        <a class="request-card" href="/Customer/Request" data-filter-item data-filter-value="open">
+          <span class="req-icon amber"><span class="ms">bolt</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تغيير لوحة كهرباء">Replace breaker panel</span><span class="pill pill-amber"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="5 عروض جديدة">5 new offers</span></span></div>
+            <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2474</span><span>·</span><span data-ar="العروض تنتهي خلال 22 ساعة">Offers close in 22h</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 850</b><span data-ar="تقدير أساسي">Base estimate</span></div>
+          <span class="ms" style="color:var(--muted)">chevron_right</span>
+        </a>
+
+        <a class="request-card" href="/Customer/Request" data-filter-item data-filter-value="open">
+          <span class="req-icon"><span class="ms">format_paint</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="دهان غرفة النوم">Bedroom repaint</span><span class="pill pill-amber"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="عرضين">2 offers</span></span></div>
+            <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2469</span><span>·</span><span data-ar="أمس">Yesterday</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 2,800</b><span data-ar="تقدير أساسي">Base estimate</span></div>
+          <span class="ms" style="color:var(--muted)">chevron_right</span>
+        </a>
+
+        <a class="request-card" href="/Customer/Request" data-filter-item data-filter-value="progress">
+          <span class="req-icon"><span class="ms">handyman</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تركيب رفوف المكتب">Office shelves fitting</span><span class="pill pill-mint"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="الحرفي بدأ الشغل">Artisan started</span></span></div>
+            <div class="req-meta"><span class="ms">location_on</span><span data-ar="الدقي، الجيزة">Dokki, Giza</span><span>·</span><span>#AM-2455</span><span>·</span><span data-ar="اليوم 11:00 ص">Today 11:00 AM</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 450</b><span data-ar="محمي بالضمان">Escrow held</span></div>
+          <span class="ms" style="color:var(--muted)">chevron_right</span>
+        </a>
+
+        <a class="request-card" href="/Customer/RequestCompleted" data-filter-item data-filter-value="completed">
+          <span class="req-icon soft"><span class="ms">faucet</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تغيير خلاط الحمام">Bathroom faucet replacement</span><span class="pill pill-amber"><span class="ms" style="font-size:12px">star</span><span data-ar="مكتمل · قيّم">Completed · rate now</span></span></div>
+            <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2402</span><span>·</span><span data-ar="12 نوفمبر">12 Nov</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 570</b><span data-ar="مدفوع">Paid</span></div>
+          <span class="ms" style="color:var(--muted)">chevron_right</span>
+        </a>
+
+        <a class="request-card" href="/Customer/RequestCompleted" data-filter-item data-filter-value="completed">
+          <span class="req-icon soft"><span class="ms">water_drop</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="إصلاح مواسير حوض المطبخ">Kitchen sink pipe repair</span><span class="pill pill-soft"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="مكتمل">Completed</span></span></div>
+            <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2367</span><span>·</span><span data-ar="3 نوفمبر">3 Nov</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 200</b><span data-ar="مدفوع">Paid</span></div>
+          <span class="ms" style="color:var(--muted)">chevron_right</span>
+        </a>
+
+        <a class="request-card" href="/Customer/Request" data-filter-item data-filter-value="cancelled">
+          <span class="req-icon coral"><span class="ms">close</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تركيب نجفة الصالة">Living-room chandelier</span><span class="pill pill-coral"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="ملغي">Cancelled</span></span></div>
+            <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2310</span><span>·</span><span data-ar="27 أكتوبر">27 Oct</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 0</b><span data-ar="اتلغى قبل القبول">Cancelled before acceptance</span></div>
+          <span class="ms" style="color:var(--muted)">chevron_right</span>
+        </a>
+
+        <a class="request-card" href="/Customer/Request" data-filter-item data-filter-value="completed">
+          <span class="req-icon soft"><span class="ms">cleaning_services</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تنظيف عميق بعد التشطيب">Post-renovation deep clean</span><span class="pill pill-soft"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="مكتمل">Completed</span></span></div>
+            <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2288</span><span>·</span><span data-ar="19 أكتوبر">19 Oct</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 950</b><span data-ar="مدفوع">Paid</span></div>
+          <span class="ms" style="color:var(--muted)">chevron_right</span>
+        </a>
+      </div>
+
+      <div class="empty-state" data-empty>
+        <span class="ic"><span class="ms">inbox</span></span>
+        <b data-ar="مفيش طلبات في القسم ده">No requests in this section</b>
+        <p data-ar="جرّب فلتر تاني أو ابدأ طلب جديد.">Try another filter or start a new request.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+

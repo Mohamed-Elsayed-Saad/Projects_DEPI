@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request #AM-2474 · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="customer" data-title-en="Request #AM-2474 · Aid Amena" data-title-ar="الطلب AM-2474 · إيد أمينة">
+
+<aside class="dock" aria-label="Customer navigation">
+  <a href="/Customer" aria-label="Home" data-label="Home" data-label-ar="الرئيسية"><span class="ms">home</span></a>
+  <a href="/Customer/Services" aria-label="Services" data-label="Services" data-label-ar="الخدمات"><span class="ms">grid_view</span></a>
+  <a href="/Customer/RequestNew" aria-label="New request" data-label="New request" data-label-ar="طلب جديد"><span class="ms">add_circle</span></a>
+  <a href="/Customer/Requests" class="active" aria-current="page" aria-label="My requests" data-label="My requests" data-label-ar="طلباتي"><span class="ms">assignment</span></a>
+  <a href="/Customer/Favorites" aria-label="Favorites" data-label="Favorites" data-label-ar="المفضلة"><span class="ms">favorite</span></a>
+  <a href="/Customer/Notifications" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Customer/Profile" aria-label="Profile" data-label="Profile" data-label-ar="حسابي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Customer">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Customer/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <a class="avatar-btn" href="/Customer/Profile" aria-label="Your profile"><img src="/account-assets/img/c1.jpg" alt="Nour avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <a class="sec-link" href="/Customer/Requests" style="margin-top:4px"><span class="ms">arrow_back</span><span data-ar="كل الطلبات">All requests</span></a>
+
+    <div class="page-head" style="margin-top:16px">
+      <div>
+        <h1 data-ar="تغيير لوحة كهرباء">Replace breaker panel</h1>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px">
+          <span class="status status-amber" id="requestStatus"><span class="dot"></span><span data-ar="مفتوح · 5 عروض">Open · 5 offers</span></span>
+          <span class="muted" style="font-size:12px">#AM-2474 · <span data-ar="اتنشر النهاردة 2:15 م">Posted today 2:15 PM</span></span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-ghost" type="button" data-open-modal="chatModal"><span class="ms">chat</span><span data-ar="محادثة">Chat</span></button>
+        <button class="btn btn-ghost" type="button" data-action="call"><span class="ms">call</span><span data-ar="اتصال">Call</span></button>
+        <button class="btn btn-ghost" type="button" data-open-modal="reportModal"><span class="ms">flag</span><span data-ar="إبلاغ عن مشكلة">Report</span></button>
+        <button class="btn btn-ghost" type="button" data-open-modal="cancelModal"><span class="ms">close</span><span data-ar="إلغاء الطلب">Cancel request</span></button>
+      </div>
+    </div>
+
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <section class="card card-pad">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title sm" data-ar="تفاصيل المشكلة">Job description</h2>
+              <p class="card-sub" data-ar="اللوحة القديمة بتفصل كتير وبتسخن.">The old panel trips constantly and gets hot.</p>
+            </div>
+            <span class="pill pill-soft"><span class="ms">bolt</span><span data-ar="كهرباء">Electrical</span></span>
+          </div>
+          <p style="margin-top:12px;font-size:13px;line-height:1.75;color:var(--muted-2)" data-ar="لوحة الكهرباء الرئيسية في الشقة قديمة وبقالها ٢٠ سنة. القواطع بتفصل كل ما نشغّل التكييف مع الغسالة، وبتحصل سخونة في السلك الرئيسي. محتاج لوحة جديدة بقواطع أوتوماتيك وتأريض سليم، وفحص كامل للدايرة.">The main panel in the apartment is 20 years old. Breakers trip whenever the AC and washing machine run together, and the main cable gets hot. I need a new panel with automatic breakers, proper grounding and a full circuit check.</p>
+
+          <div class="grid-4" style="margin-top:18px;gap:10px">
+            <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
+              <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الموقع">Location</div>
+              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="المعادي، القاهرة">Maadi, Cairo</div>
+            </div>
+            <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
+              <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الموعد">Schedule</div>
+              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="30 نوفمبر · مساءً">30 Nov · afternoon</div>
+            </div>
+            <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
+              <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الاستعجال">Urgency</div>
+              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="خلال ٤٨ ساعة">Within 48 hours</div>
+            </div>
+            <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
+              <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الأسعار">Offers</div>
+              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px">EGP 790 – 900</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <img src="/account-assets/img/work-panel-old.jpg" alt="Old distribution board" style="width:96px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">
+            <img src="/account-assets/img/work-panel-detail.jpg" alt="Burned breaker" style="width:96px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">
+            <img src="/account-assets/img/work-wall-before.jpg" alt="Panel wall location" style="width:96px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">
+          </div>
+        </section>
+
+        <section>
+          <div class="card-head" style="margin-bottom:12px">
+            <div>
+              <h2 class="card-title sm" data-ar="العروض الواصلة">Incoming offers</h2>
+              <p class="card-sub" data-ar="العروض بتنتهي خلال 22 ساعة — اقبل اللي يناسبك.">Offers close in 22 hours — accept the one that fits.</p>
+            </div>
+            <span class="pill pill-amber">5</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="offer-card" data-offer-name="Tarek Hassan" data-offer-price="EGP 790" data-offer-eta="Today · 2–3 hours" data-offer-eta-ar="النهاردة · 2–3 ساعات">
+              <img class="thumb" src="/account-assets/img/a3.jpg" alt="">
+              <div class="who">
+                <b>Tarek Hassan <span class="ms">verified</span></b>
+                <span data-ar="كهرباء · الدقي · 4.8★ · 121 شغلانة">Electrical · Dokki · 4.8★ · 121 jobs</span>
+                <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="pill pill-mint"><span class="ms">bolt</span><span data-ar="متاح النهاردة">Available today</span></span><span class="pill pill-outline"><span data-ar="ضمان 30 يوم">30-day warranty</span></span></div>
+              </div>
+              <div class="amount"><b>EGP 790</b><span data-ar="2–3 ساعات">2–3 hours</span></div>
+              <span class="pill pill-soft" data-offer-state data-ar="في الانتظار">Pending</span>
+              <button class="btn btn-primary btn-sm" type="button" data-action="accept-offer"><span data-ar="اقبل">Accept</span></button>
+            </div>
+
+            <div class="offer-card" data-offer-name="Kareem Fawzy" data-offer-price="EGP 840" data-offer-eta="Tomorrow morning · 2–3 hours" data-offer-eta-ar="بكرة الصبح · 2–3 ساعات">
+              <img class="thumb" src="/account-assets/img/d1.jpg" alt="">
+              <div class="who">
+                <b>Kareem Fawzy <span class="ms">verified</span></b>
+                <span data-ar="كهرباء · المعادي · 4.9★ · 208 شغلانة">Electrical · Maadi · 4.9★ · 208 jobs</span>
+                <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="pill pill-mint"><span class="ms">bolt</span><span data-ar="بكرة الصبح">Tomorrow morning</span></span><span class="pill pill-outline"><span data-ar="ضمان 60 يوم">60-day warranty</span></span></div>
+              </div>
+              <div class="amount"><b>EGP 840</b><span data-ar="2–3 ساعات">2–3 hours</span></div>
+              <span class="pill pill-soft" data-offer-state data-ar="في الانتظار">Pending</span>
+              <button class="btn btn-primary btn-sm" type="button" data-action="accept-offer"><span data-ar="اقبل">Accept</span></button>
+            </div>
+
+            <div class="offer-card" data-offer-name="Yasser Al-Fiqi" data-offer-price="EGP 900" data-offer-eta="Same day · 2–3 hours" data-offer-eta-ar="نفس اليوم · 2–3 ساعات">
+              <img class="thumb" src="/account-assets/img/a6.jpg" alt="">
+              <div class="who">
+                <b>Yasser Al-Fiqi <span class="ms">verified</span></b>
+                <span data-ar="كهرباء وتكييف · مدينة نصر · 4.7★ · 143 شغلانة">Electrical &amp; AC · Nasr City · 4.7★ · 143 jobs</span>
+                <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="pill pill-outline"><span class="ms">ac_unit</span><span data-ar="مختص لوحات">Panel specialist</span></span><span class="pill pill-outline"><span data-ar="ضمان 30 يوم">30-day warranty</span></span></div>
+              </div>
+              <div class="amount"><b>EGP 900</b><span data-ar="نفس اليوم">Same day</span></div>
+              <span class="pill pill-soft" data-offer-state data-ar="في الانتظار">Pending</span>
+              <button class="btn btn-primary btn-sm" type="button" data-action="accept-offer"><span data-ar="اقبل">Accept</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <h2 class="card-title sm" data-ar="ملخص الدفع">Payment summary</h2>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--muted-2)">
+            <div style="display:flex;justify-content:space-between"><span data-ar="السعر الأساسي">Base tariff</span><b class="tnum" style="color:var(--ink)">EGP 850</b></div>
+            <div style="display:flex;justify-content:space-between"><span data-ar="رسوم خدمة العميل">Customer service fee</span><b style="color:var(--mint-deep)" data-ar="مجانًا">Free</b></div>
+            <div style="display:flex;justify-content:space-between"><span data-ar="الضمان">Escrow protection</span><b style="color:var(--mint-deep)">100%</b></div>
+            <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline"><span style="color:var(--ink);font-weight:600" data-ar="الإجمالي المحتجز">Total held</span><b class="tnum" style="font-size:20px;color:var(--ink)">EGP 850</b></div>
+          </div>
+          <div class="auth-note" style="margin-top:12px">
+            <span class="ms">lock</span>
+            <span data-ar="المبلغ بيتحجز في الضمان وبيتحرر بعد تأكيدك إن الشغل تم.">The amount is held in escrow and released after you confirm the job is done.</span>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <h2 class="card-title sm" data-ar="خط سير الطلب">Request timeline</h2>
+          <div class="timeline" style="margin-top:16px">
+            <div class="tl-item done">
+              <span class="tl-dot"><span class="ms">check</span></span>
+              <div class="tl-body"><b data-ar="الطلب اتنشر">Request posted</b><span data-ar="النهاردة 2:15 م">Today 2:15 PM</span></div>
+            </div>
+            <div class="tl-item done">
+              <span class="tl-dot"><span class="ms">check</span></span>
+              <div class="tl-body"><b data-ar="تم إرسال 5 عروض">5 offers received</b><span data-ar="آخر عرض 3:05 م">Latest offer 3:05 PM</span></div>
+            </div>
+            <div class="tl-item active" data-tl-waiting>
+              <span class="tl-dot"><span class="ms">how_to_reg</span></span>
+              <div class="tl-body"><b data-ar="في انتظار اختيارك">Waiting for your choice</b><span data-ar="العروض تقفل بكرة 2:15 م">Offers close tomorrow 2:15 PM</span></div>
+            </div>
+            <div class="tl-item" data-tl-schedule>
+              <span class="tl-dot"><span class="ms">event_available</span></span>
+              <div class="tl-body"><b data-ar="الجدولة">Scheduling</b><span data-ar="بعد قبول العرض">After you accept</span></div>
+            </div>
+            <div class="tl-item">
+              <span class="tl-dot"><span class="ms">task_alt</span></span>
+              <div class="tl-body"><b data-ar="الإنجاز والتقييم">Completion &amp; review</b><span data-ar="بعد تأكيد الشغل">After you confirm</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="background:var(--mint-soft);border-color:#d9f6e6">
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <span class="ms" style="color:var(--mint-deep)">support_agent</span>
+            <div>
+              <b style="font-size:12.5px;color:var(--ink)" data-ar="محتاج مساعدة في الاختيار؟">Need help choosing?</b>
+              <p style="font-size:11px;line-height:1.6;color:var(--muted-2);margin-top:4px" data-ar="فريق الدعم يساعدك تقارن العروض على 16555.">Our team can compare the offers with you on 16555.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- Chat modal -->
+<div class="modal-backdrop" id="chatModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt">
+        <h2 data-ar="محادثة محمية">Secure chat</h2>
+        <p data-ar="تارق حسن · كهرباء · عرض EGP 790">Tarek Hassan · Electrical · EGP 790 offer</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="chat-list" id="chatList">
+        <div class="bubble"><span data-ar="مساء الخير، اللوحة في صور واضحة. هل السلك الرئيسي نحاس؟">Good evening — the panel is clear in your photos. Is the main cable copper?</span><span class="time">2:40 PM</span></div>
+        <div class="bubble me"><span data-ar="أيوه نحاس، ومحتاجة تتغير كلها.">Yes, copper — and it all needs replacing.</span><span class="time">2:44 PM</span></div>
+      </div>
+      <form class="chat-form" data-chat-form="#chatList">
+        <div class="input-pill"><span class="ms">chat</span><input type="text" placeholder="Write a message…" data-ar-ph="اكتب رسالتك…" aria-label="Message"></div>
+        <button class="btn btn-primary" type="submit" aria-label="Send"><span class="ms">send</span></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Report modal -->
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt">
+        <h2 data-ar="إبلاغ عن مشكلة">Report a problem</h2>
+        <p data-ar="فريق الدعم بيتابع كل بلاغ خلال 24 ساعة.">Support follows up on every report within 24 hours.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label data-ar="نوع المشكلة">What happened?</label>
+        <select>
+          <option data-ar="عرض غير مناسب">Inappropriate offer</option>
+          <option data-ar="تأخير في الرد">Slow response</option>
+          <option data-ar="طلب مكرر">Duplicate request</option>
+          <option data-ar="مشكلة تانية">Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-ar="التفاصيل">Details</label>
+        <textarea placeholder="Tell us what went wrong…" data-ar-ph="احكيلنا إيه اللي حصل…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-close-modal data-ar="إلغاء">Cancel</button>
+      <button class="btn btn-primary" type="button" data-action="submit-report"><span data-ar="ابعث البلاغ">Send report</span><span class="ms">send</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Accept offer modal -->
+<div class="modal-backdrop" id="acceptModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt">
+        <h2 data-ar="تأكيد العرض">Confirm this offer</h2>
+        <p data-ar="المبلغ بيتحجز في الضمان لحد ما تأكد إن الشغل تم.">The amount is held in escrow until you confirm the job is done.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="offer-card" style="margin:0">
+        <img class="thumb" src="/account-assets/img/a3.jpg" alt="" id="acceptAvatar">
+        <div class="who">
+          <b><span id="acceptName">Tarek Hassan</span> <span class="ms">verified</span></b>
+          <span id="acceptEta" data-ar="النهاردة · 2–3 ساعات">Today · 2–3 hours</span>
+        </div>
+        <div class="amount"><b id="acceptPrice">EGP 790</b><span data-ar="سعر ثابت">Fixed price</span></div>
+      </div>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--muted-2)">
+        <div style="display:flex;justify-content:space-between"><span data-ar="الإجمالي المحتجز">Total held in escrow</span><b class="tnum" style="color:var(--ink)">EGP 850</b></div>
+        <div style="display:flex;justify-content:space-between"><span data-ar="رسوم الإلغاء">Cancellation fee</span><b style="color:var(--mint-deep)" data-ar="مجانًا قبل بدء الشغل">Free before work starts</b></div>
+      </div>
+      <div class="auth-note" style="margin-top:12px">
+        <span class="ms">verified_user</span>
+        <span data-ar="الحرفي متوّثق بالرقم القومي والسجل الجنائي. الدفع بيتحرر بعد تأكيدك.">The artisan is national-ID and criminal-record verified. Payment is released only after you confirm.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-close-modal data-ar="لسه بفكر">Keep browsing</button>
+      <button class="btn btn-primary" type="button" data-action="confirm-offer"><span data-ar="أكد واحجز المبلغ">Confirm &amp; hold escrow</span><span class="ms">check</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel request modal -->
+<div class="modal-backdrop" id="cancelModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt">
+        <h2 data-ar="إلغاء الطلب">Cancel this request</h2>
+        <p data-ar="لسه مفيش مبلغ اتحجز — الإلغاء مجاني قبل قبول أي عرض.">Nothing has been charged yet — cancelling is free before you accept an offer.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label data-ar="سبب الإلغاء">Why are you cancelling?</label>
+        <select>
+          <option data-ar="غيرت رأيي">Change of plans</option>
+          <option data-ar="لقيت حرفي تاني">Found another artisan</option>
+          <option data-ar="العروض غالية">Offers are too expensive</option>
+          <option data-ar="طلب مكرر">Duplicate request</option>
+          <option data-ar="سبب تاني">Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-ar="تفاصيل إضافية (اختياري)">Anything else? (optional)</label>
+        <textarea placeholder="Tell us more…" data-ar-ph="اكتب تفاصيل إضافية…"></textarea>
+      </div>
+      <div class="auth-note">
+        <span class="ms">info</span>
+        <span data-ar="إلغاء الطلبات كتير بعد قبول العروض بيأثر على تقييم حسابك.">Frequently cancelling after accepting offers affects your account rating.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-close-modal data-ar="كمّل الطلب">Keep request</button>
+      <button class="btn btn-danger" type="button" data-action="cancel-request"><span data-ar="إلغاء الطلب">Cancel request</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+

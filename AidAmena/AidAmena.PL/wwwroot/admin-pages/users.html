@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users Management · Aid Amena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin-assets/css/base.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/admin-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-title-en="Users Management · Aid Amena" data-title-ar="إدارة المستخدمين · إيد أمينة">
+
+<aside class="dock" aria-label="Main navigation">
+  <a href="/Admin" aria-label="Dashboard" data-label="Dashboard" data-label-ar="نظرة عامة"><span class="ms">grid_view</span></a>
+  <a href="/Admin/Users" class="active" aria-current="page" aria-label="Users" data-label="Users" data-label-ar="المستخدمون"><span class="ms">group</span></a>
+  <a href="/Admin/Artisans" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون والتوثيق"><span class="ms">verified</span></a>
+  <a href="/Admin/Services" aria-label="Services" data-label="Services" data-label-ar="إدارة الخدمات"><span class="ms">build</span></a>
+  <a href="/Admin/Orders" aria-label="Orders" data-label="Orders" data-label-ar="متابعة الطلبات"><span class="ms">assignment</span></a>
+  <a href="/Admin/Payments" aria-label="Payments" data-label="Payments" data-label-ar="المدفوعات"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Admin/Reviews" aria-label="Reviews" data-label="Reviews" data-label-ar="إدارة التقييمات"><span class="ms">star</span></a>
+  <a href="/Admin/Complaints" aria-label="Complaints" data-label="Complaints" data-label-ar="الشكاوى"><span class="ms">announcement</span></a>
+  <a href="/Admin/Settings" aria-label="Settings" data-label="Settings" data-label-ar="الإعدادات"><span class="ms">settings</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Admin">
+      <img src="/admin-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Admin/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <button class="avatar-btn" type="button" data-action="toast" data-toast-en="Signed in as Admin" data-toast-ar="مسجل الدخول كأدمن"><img src="/admin-assets/img/admin-users-management.jpg" alt="Admin avatar"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026 • مركز عمليات القاهرة">Saturday, 28 November 2026 • Cairo Operations Center</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="إدارة المستخدمين">Users Management</h1>
+      <span class="pill pill-outline" style="height:34px;padding:0 14px"><span class="dot" style="background:#1FE57A"></span><span id="total-users">1,248</span> <span data-ar="إجمالي الحسابات">Total Accounts</span></span>
+      <div class="head-actions">
+        <button class="btn btn-soft" type="button" data-export="usersTable"><span class="ms">download</span><span data-ar="تصدير CSV">Export CSV</span></button>
+        <button class="btn btn-primary" type="button" data-open-modal="userModal"><span class="ms">person_add</span><span data-ar="إضافة مستخدم">Add New User</span></button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <section class="stat-row">
+      <article class="card stat">
+        <div class="stat-head">
+          <span class="icon-round"><span class="ms">group_add</span></span>
+          <span class="trend"><span class="ms">trending_up</span>+14.2%</span>
+        </div>
+        <div>
+          <div class="stat-value">1,248</div>
+          <div class="stat-label" data-ar="إجمالي المستخدمين المسجلين">Total Registered Users</div>
+        </div>
+        <div class="stat-foot">
+          <div class="muted" style="font-size:10.5px" data-ar="مقارنة بالشهر الماضي">vs last month</div>
+          <svg class="sparkline" viewBox="0 0 130 32" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 25 C 14 27, 25 19, 38 21 S 62 13, 76 17 S 100 9, 112 12 S 124 7, 130 8" fill="none" stroke="#1FE57A" stroke-width="2.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+      </article>
+
+      <article class="card stat">
+        <div class="stat-head">
+          <span class="icon-round"><span class="ms">person</span></span>
+          <span class="pill pill-soft">65.1%</span>
+        </div>
+        <div>
+          <div class="stat-value">812</div>
+          <div class="stat-label" data-ar="عملاء نشطون">Active Customers</div>
+        </div>
+        <div class="stat-foot">
+          <div class="muted" style="font-size:10.5px;margin-bottom:8px" data-ar="القاهرة والجيزة">Cairo &amp; Giza</div>
+          <div class="bar-line"><span style="width:65%"></span></div>
+        </div>
+      </article>
+
+      <article class="card stat">
+        <div class="stat-head">
+          <span class="icon-round mint"><span class="ms">verified_user</span></span>
+          <span class="trend"><span class="ms">verified</span><span data-ar="حرف موثقة">Verified Trades</span></span>
+        </div>
+        <div>
+          <div class="stat-value">436</div>
+          <div class="stat-label" data-ar="حرفيون مسجلون">Registered Artisans</div>
+        </div>
+        <div class="stat-foot">
+          <div class="muted" style="font-size:10.5px;margin-bottom:8px" data-ar="تغطية 35%">35% coverage</div>
+          <div class="bar-line"><span style="width:35%;background:#0D7A3E"></span></div>
+        </div>
+      </article>
+
+      <article class="card stat">
+        <div class="stat-head">
+          <span class="icon-round coral"><span class="ms">person_alert</span></span>
+          <span class="trend coral"><span class="ms">flag</span><span data-ar="طلب مراجعة">Review Req.</span></span>
+        </div>
+        <div>
+          <div class="stat-value">18</div>
+          <div class="stat-label" data-ar="موقوفون ومُعلّمون">Flagged &amp; Suspended</div>
+        </div>
+        <div class="stat-foot">
+          <div class="muted" style="font-size:10.5px;margin-bottom:8px" data-ar="نسبة تدقيق 1.4%">1.4% audit rate</div>
+          <div class="bar-line"><span style="width:10%;background:#F25C5C"></span></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- FILTERS + TABLE -->
+    <div data-filter-area id="usersArea">
+      <section class="card filter-bar users-filters section-gap">
+        <div class="row1">
+          <label class="search">
+            <span class="ms">search</span>
+            <input type="search" data-filter-search placeholder="Search by name, phone (+20), email, or @handle" data-ar-ph="ابحث بالاسم أو الهاتف (+20) أو البريد أو المعرّف...">
+          </label>
+          <div class="seg">
+            <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span> <span style="opacity:.55">(1,248)</span></button>
+            <button type="button" data-filter="customer"><span data-ar="العملاء">Customers</span> <span style="opacity:.55">(812)</span></button>
+            <button type="button" data-filter="artisan"><span data-ar="الحرفيون">Artisans</span> <span style="opacity:.55">(436)</span></button>
+          </div>
+          <div class="select">
+            <span class="ms">filter_list</span>
+            <select aria-label="Status filter">
+              <option data-ar="الحالة: الكل (1,248)">Status: All (1,248)</option>
+              <option data-ar="نشط (1,212)">Active (1,212)</option>
+              <option data-ar="موقوف (18)">Suspended (18)</option>
+              <option data-ar="بانتظار المراجعة (18)">Review pending (18)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="zone-pill"><span data-ar="المنطقة: كل المناطق">Zone: All Regions</span><span class="ms">location_on</span></div>
+        </div>
+      </section>
+
+      <section class="card section-gap" style="overflow:hidden">
+        <div class="table-wrap">
+          <table class="data" id="usersTable" style="min-width:1080px">
+            <thead>
+              <tr>
+                <th data-ar="المستخدم والموقع">User &amp; Location</th>
+                <th data-ar="بيانات التواصل">Contact Details</th>
+                <th data-ar="الدور / الحرفة">Role / Trade</th>
+                <th data-ar="تاريخ الانضمام والنشاط">Join Date &amp; Activity</th>
+                <th class="num" data-ar="الطلبات">Orders</th>
+                <th data-ar="الحالة">Status</th>
+                <th class="num" data-ar="الإجراء">Action</th>
+              </tr>
+            </thead>
+            <tbody id="users-body">
+
+              <tr data-filter-item data-filter-value="artisan">
+                <td>
+                  <div class="cell-user">
+                    <div class="avatar-ring">
+                      <img src="/admin-assets/img/u1.jpg" alt="Sara Hassan" class="thumb">
+                      <span class="badge"><span class="ms">check</span></span>
+                    </div>
+                    <div>
+                      <div class="name"><span data-ar="سارة حسن">Sara Hassan</span> <span class="verified"><span class="ms">verified</span><span data-ar="موثّق">Verified</span></span></div>
+                      <div class="sub"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div style="font-size:12.5px;font-weight:600">@sara.carpentry</div>
+                  <div style="font-size:11.5px;font-weight:600;margin-top:2px">+20 100 482 9132</div>
+                  <div class="muted" style="font-size:10.5px;margin-top:2px">sara.hassan@aidamena.eg</div>
+                </td>
+                <td><span class="pill pill-outline"><span class="ms" style="font-size:14px">handyman</span><span data-ar="حرفية (نجارة)">Artisan (Carpentry)</span></span></td>
+                <td><div style="font-size:12px;font-weight:600">08 Mar 2024</div><div class="mint" style="font-size:10.5px" data-ar="نشطة منذ 12 دقيقة">Active 12m ago</div></td>
+                <td class="num"><div class="strong" style="font-size:15px">112</div><div class="muted" style="font-size:9.5px" data-ar="مكتمل">completed</div></td>
+                <td><span class="status status-green" data-user-status><span class="dot"></span><span data-ar="نشط">Active</span></span></td>
+                <td class="num">
+                  <div style="display:flex;gap:6px;justify-content:flex-end">
+                    <button class="btn btn-xs btn-soft" type="button" data-action="view-user" data-ar="التفاصيل">Details</button>
+                    <button class="btn btn-xs btn-danger" type="button" data-action="suspend-user" data-ar="إيقاف">Suspend</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="artisan">
+                <td>
+                  <div class="cell-user">
+                    <div class="avatar-ring">
+                      <img src="/admin-assets/img/u2.jpg" alt="Mohamed Ali" class="thumb">
+                      <span class="badge coral"><span class="ms">close</span></span>
+                    </div>
+                    <div>
+                      <div class="name" data-ar="محمد علي">Mohamed Ali</div>
+                      <div class="sub"><span class="ms">location_on</span><span data-ar="الجيزة، الأهرام">Giza, Al-Ahram</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div style="font-size:12.5px;font-weight:600">@m.ali.plumbing</div>
+                  <div style="font-size:11.5px;font-weight:600;margin-top:2px">+20 114 779 0214</div>
+                  <div class="muted" style="font-size:10.5px;margin-top:2px">mohamed.plumber@gmail.com</div>
+                </td>
+                <td><span class="pill pill-outline"><span class="ms" style="font-size:14px">plumbing</span><span data-ar="حرفي (سباكة)">Artisan (Plumbing)</span></span></td>
+                <td><div style="font-size:12px;font-weight:600">14 Jan 2024</div><div class="coral" style="font-size:10.5px" data-ar="موقوف منذ 3 أيام">Suspended 3d ago</div></td>
+                <td class="num"><div class="strong" style="font-size:15px">59</div><div class="muted" style="font-size:9.5px" data-ar="مكتمل">completed</div></td>
+                <td><span class="status status-red" data-user-status><span class="dot"></span><span data-ar="موقوف">Suspended</span></span></td>
+                <td class="num"><div style="display:flex;justify-content:flex-end"><button class="btn btn-xs btn-accent" type="button" data-action="reactivate-user" data-ar="إعادة تفعيل">Reactivate</button></div></td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="customer">
+                <td>
+                  <div class="cell-user">
+                    <div class="avatar-ring"><img src="/admin-assets/img/u3.jpg" alt="Khaled Ibrahim" class="thumb"></div>
+                    <div>
+                      <div class="name" data-ar="خالد إبراهيم">Khaled Ibrahim</div>
+                      <div class="sub"><span class="ms">location_on</span><span data-ar="القاهرة الجديدة، التجمع الخامس">New Cairo, 5th Settlement</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div style="font-size:12.5px;font-weight:600">@khaled.ibrahim</div>
+                  <div style="font-size:11.5px;font-weight:600;margin-top:2px">+20 122 930 1883</div>
+                  <div class="muted" style="font-size:10.5px;margin-top:2px">k.ibrahim@fintech-cairo.com</div>
+                </td>
+                <td><span class="pill pill-outline"><span class="ms" style="font-size:14px">person</span><span data-ar="عميل">Customer</span></span></td>
+                <td><div style="font-size:12px;font-weight:600">19 May 2024</div><div class="mint" style="font-size:10.5px" data-ar="نشط أمس">Active yesterday</div></td>
+                <td class="num"><div class="strong" style="font-size:15px">19</div><div class="muted" style="font-size:9.5px" data-ar="طلب">orders</div></td>
+                <td><span class="status status-green" data-user-status><span class="dot"></span><span data-ar="نشط">Active</span></span></td>
+                <td class="num"><div style="display:flex;justify-content:flex-end"><button class="btn btn-xs btn-soft" type="button" data-action="view-user" data-ar="التفاصيل">Details</button></div></td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="customer">
+                <td>
+                  <div class="cell-user">
+                    <div class="avatar-ring"><img src="/admin-assets/img/u4.jpg" alt="Nada Tarek" class="thumb"></div>
+                    <div>
+                      <div class="name" data-ar="ندى طارق">Nada Tarek</div>
+                      <div class="sub"><span class="ms">location_on</span><span data-ar="مصر الجديدة، القاهرة">Heliopolis, Cairo</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div style="font-size:12.5px;font-weight:600">@nada.tarek</div>
+                  <div style="font-size:11.5px;font-weight:600;margin-top:2px">+20 102 384 1009</div>
+                  <div class="muted" style="font-size:10.5px;margin-top:2px">nada.tarek@yahoo.com</div>
+                </td>
+                <td><span class="pill pill-outline"><span class="ms" style="font-size:14px">person</span><span data-ar="عميل">Customer</span></span></td>
+                <td><div style="font-size:12px;font-weight:600">02 Aug 2024</div><div class="mint" style="font-size:10.5px" data-ar="نشطة منذ 3 ساعات">Active 3h ago</div></td>
+                <td class="num"><div class="strong" style="font-size:15px">8</div><div class="muted" style="font-size:9.5px" data-ar="طلب">orders</div></td>
+                <td><span class="status status-green" data-user-status><span class="dot"></span><span data-ar="نشط">Active</span></span></td>
+                <td class="num"><div style="display:flex;justify-content:flex-end"><button class="btn btn-xs btn-soft" type="button" data-action="view-user" data-ar="التفاصيل">Details</button></div></td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="artisan">
+                <td>
+                  <div class="cell-user">
+                    <div class="avatar-ring">
+                      <img src="/admin-assets/img/u5.jpg" alt="Mostafa Kamal" class="thumb">
+                      <span class="badge amber"><span class="ms">priority_high</span></span>
+                    </div>
+                    <div>
+                      <div class="name"><span data-ar="مصطفى كمال">Mostafa Kamal</span> <span class="verified amber"><span class="ms">error</span><span data-ar="مراجعة">Review</span></span></div>
+                      <div class="sub"><span class="ms">location_on</span><span data-ar="الدقي، الجيزة">Dokki, Giza</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div style="font-size:12.5px;font-weight:600">@mostafa.volt</div>
+                  <div style="font-size:11.5px;font-weight:600;margin-top:2px">+20 111 885 4321</div>
+                  <div class="muted" style="font-size:10.5px;margin-top:2px">volt.services@outlook.com</div>
+                </td>
+                <td><span class="pill pill-outline"><span class="ms" style="font-size:14px">electric_bolt</span><span data-ar="حرفي (كهرباء)">Artisan (Electrical)</span></span></td>
+                <td><div style="font-size:12px;font-weight:600">22 Nov 2023</div><div class="coral" style="font-size:10.5px" data-ar="موقوف منذ أسبوع">Suspended 1w ago</div></td>
+                <td class="num"><div class="strong" style="font-size:15px">76</div><div class="muted" style="font-size:9.5px" data-ar="مكتمل">completed</div></td>
+                <td><span class="status status-red" data-user-status><span class="dot"></span><span data-ar="موقوف">Suspended</span></span></td>
+                <td class="num"><div style="display:flex;justify-content:flex-end"><button class="btn btn-xs btn-soft" type="button" data-action="view-user" data-ar="ملف التدقيق">Audit File</button></div></td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="customer">
+                <td>
+                  <div class="cell-user">
+                    <div class="avatar-ring"><img src="/admin-assets/img/u6.jpg" alt="Youssef Nabil" class="thumb"></div>
+                    <div>
+                      <div class="name" data-ar="يوسف نبيل">Youssef Nabil</div>
+                      <div class="sub"><span class="ms">location_on</span><span data-ar="مصر الجديدة، القاهرة">Heliopolis, Cairo</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div style="font-size:12.5px;font-weight:600">@youssef.nabil</div>
+                  <div style="font-size:11.5px;font-weight:600;margin-top:2px">+20 106 119 2855</div>
+                  <div class="muted" style="font-size:10.5px;margin-top:2px">y.nabil@alex-ventures.com</div>
+                </td>
+                <td><span class="pill pill-outline"><span class="ms" style="font-size:14px">person</span><span data-ar="عميل">Customer</span></span></td>
+                <td><div style="font-size:12px;font-weight:600">11 Sep 2024</div><div class="mint" style="font-size:10.5px" data-ar="نشط منذ 45 دقيقة">Active 45m ago</div></td>
+                <td class="num"><div class="strong" style="font-size:15px">31</div><div class="muted" style="font-size:9.5px" data-ar="طلب">orders</div></td>
+                <td><span class="status status-green" data-user-status><span class="dot"></span><span data-ar="نشط">Active</span></span></td>
+                <td class="num"><div style="display:flex;justify-content:flex-end"><button class="btn btn-xs btn-soft" type="button" data-action="view-user" data-ar="التفاصيل">Details</button></div></td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span data-ar="عرض 1–6 من 1,248 حسابًا">Showing 1–6 of 1,248 accounts</span>
+          <div class="pager">
+            <button type="button" aria-label="Previous" data-action="toast" data-toast-en="Previous page" data-toast-ar="الصفحة السابقة"><span class="ms">chevron_left</span></button>
+            <button type="button" class="active">1</button>
+            <button type="button" data-action="toast" data-toast-en="Page 2" data-toast-ar="الصفحة 2">2</button>
+            <button type="button" data-action="toast" data-toast-en="Page 3" data-toast-ar="الصفحة 3">3</button>
+            <span class="gap">…</span>
+            <button type="button" data-action="toast" data-toast-en="Page 42" data-toast-ar="الصفحة 42">42</button>
+            <button type="button" aria-label="Next" data-action="toast" data-toast-en="Next page" data-toast-ar="الصفحة التالية"><span class="ms">chevron_right</span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ACTIVITY + TRUST -->
+    <section class="overview-lower section-gap">
+      <div class="card card-pad">
+        <div class="card-head" style="align-items:center;margin-bottom:16px">
+          <h2 class="card-title sm" style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:#1FE57A;width:9px;height:9px"></span><span data-ar="نشاط عمليات القاهرة المباشر">Live Cairo Operations Activity</span></h2>
+          <span class="muted" style="font-size:10.5px" data-ar="تمت المزامنة الآن">Synced just now</span>
+        </div>
+        <div class="activity">
+          <div class="activity-row">
+            <span class="ms">person_add</span>
+            <span><b>Mahmoud K.</b> <span data-ar="سُجّل كفني تكييف في مدينة نصر">registered as HVAC Technician in Nasr City</span></span>
+            <span class="time" data-ar="منذ 4 دقائق">4 min ago</span>
+          </div>
+          <div class="activity-row">
+            <span class="ms">verified_user</span>
+            <span data-ar="تم اعتماد الرقم القومي والسجل الجنائي لـ">National ID &amp; Criminal Record cleared for</span>
+            <span style="margin-inline-start:-6px"><b>Ahmed Refaat</b> <span class="muted" data-ar="(كهرباء)">(Electrician)</span></span>
+            <span class="time" data-ar="منذ 18 دقيقة">18 min ago</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card trust-card">
+        <div class="brandline"><img src="/admin-assets/img/logo.png" alt="Aid Amena"><span data-ar="مصفوفة الثقة لإيد أمينة">Aid Amena Trust Matrix</span></div>
+        <h3 data-ar="فحص صارم للحرفيين">Strict Artisan Screening</h3>
+        <p><span data-ar="يجب أن يجتاز كل حرفي في مصر التحقق الجنائي">All Egyptian trade artisans must pass criminal background verification</span> <span class="ar">(السجل الجنائي)</span> <span data-ar="واختبارات الحرفة المعتمدة قبل التفعيل.">and verified trade tests before activation.</span></p>
+        <div class="trust-foot">
+          <span class="rate"><span data-ar="نسبة التحقق 98.6%">98.6% Verification Rate</span></span>
+          <a class="link" href="#" data-action="toast" data-toast-en="Opening audit log…" data-toast-ar="جارٍ فتح سجل التدقيق…"><span data-ar="سجل التدقيق">Audit Log</span><span class="ms" style="font-size:16px">arrow_forward</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-backdrop" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt">
+        <h2 id="userModalTitle" data-ar="إنشاء حساب جديد">Create New Account</h2>
+        <p data-ar="أضف عميلًا أو حرفيًا إلى سجل إيد أمينة. سيستلم دعوة عبر الرسائل النصية.">Add a customer or artisan to the Aid Amena registry. An SMS invite will be sent.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <form id="add-user-form">
+      <div class="modal-body">
+        <div class="field">
+          <label for="new-name" data-ar="الاسم بالكامل">Full name</label>
+          <input id="new-name" name="name" required placeholder="e.g. Salma Adel" data-ar-ph="مثال: سلمى عادل">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="new-phone" data-ar="رقم الهاتف">Phone number</label>
+            <input id="new-phone" name="phone" required placeholder="+20 10X XXX XXXX" data-ar-ph="+20 10X XXX XXXX">
+          </div>
+          <div class="field">
+            <label for="new-email" data-ar="البريد الإلكتروني">Email</label>
+            <input id="new-email" name="email" type="email" placeholder="name@example.com">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="new-role" data-ar="الدور">Role</label>
+            <select id="new-role" name="role">
+              <option value="Customer" data-ar="عميل">Customer</option>
+              <option value="Artisan" data-ar="حرفي">Artisan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="new-zone" data-ar="المنطقة">Zone</label>
+            <select id="new-zone" name="zone">
+              <option data-ar="القاهرة">Cairo</option>
+              <option data-ar="الجيزة">Giza</option>
+              <option data-ar="القليوبية">Qalyubia</option>
+              <option data-ar="القاهرة الجديدة">New Cairo</option>
+              <option data-ar="المنصورة">Mansoura</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-note"><span class="ms">info</span><span data-ar="سيتم إرسال كود تحقق عبر SMS إلى رقم الهاتف.">An SMS verification code will be sent to the phone number.</span></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-soft" type="button" data-close-modal data-ar="إلغاء">Cancel</button>
+        <button class="btn btn-primary" type="submit"><span class="ms">person_add</span><span data-ar="إنشاء الحساب">Create Account</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/admin-assets/js/aid-amena.js"></script>
+</body>
+</html>

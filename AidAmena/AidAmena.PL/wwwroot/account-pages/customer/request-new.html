@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New request · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="customer" data-title-en="New request · Aid Amena" data-title-ar="طلب جديد · إيد أمينة">
+
+<aside class="dock" aria-label="Customer navigation">
+  <a href="/Customer" aria-label="Home" data-label="Home" data-label-ar="الرئيسية"><span class="ms">home</span></a>
+  <a href="/Customer/Services" aria-label="Services" data-label="Services" data-label-ar="الخدمات"><span class="ms">grid_view</span></a>
+  <a href="/Customer/RequestNew" class="active" aria-current="page" aria-label="New request" data-label="New request" data-label-ar="طلب جديد"><span class="ms">add_circle</span></a>
+  <a href="/Customer/Requests" aria-label="My requests" data-label="My requests" data-label-ar="طلباتي"><span class="ms">assignment</span></a>
+  <a href="/Customer/Favorites" aria-label="Favorites" data-label="Favorites" data-label-ar="المفضلة"><span class="ms">favorite</span></a>
+  <a href="/Customer/Notifications" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Customer/Profile" aria-label="Profile" data-label="Profile" data-label-ar="حسابي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Customer">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Customer/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <a class="avatar-btn" href="/Customer/Profile" aria-label="Your profile"><img src="/account-assets/img/c1.jpg" alt="Nour avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="طلب جديد · 3 خطوات">New request · 3 steps</span></div>
+
+    <div class="page-head" style="margin-bottom:18px">
+      <h1 data-ar="وصّف المشكلة وهنوصلك حرفي">Describe the job, we'll send a verified artisan</h1>
+    </div>
+
+    <form data-auth-form data-redirect="/Customer/Requests" data-wizard>
+      <div class="wizard">
+        <aside class="wizard-aside">
+          <h3 data-ar="طلبك">Your request</h3>
+          <p data-ar="خطوتين وهتوصلك عروض من حرفيين متحققين.">Two steps and verified offers start arriving.</p>
+
+          <div style="margin-top:10px">
+            <div class="wstep active" data-wstep="1"><b>1</b><div><div class="t" data-ar="وصف المشكلة">Describe the job</div><div class="d" data-ar="التصنيف والصور">Trade &amp; photos</div></div></div>
+            <div class="wstep" data-wstep="2"><b>2</b><div><div class="t" data-ar="العنوان والموعد">Where &amp; when</div><div class="d" data-ar="المكان والوقت المناسب">Address &amp; time slot</div></div></div>
+            <div class="wstep" data-wstep="3"><b>3</b><div><div class="t" data-ar="مراجعة وإرسال">Review &amp; send</div><div class="d" data-ar="تأكيد الطلب">Confirm the request</div></div></div>
+          </div>
+
+          <div style="margin-top:18px;padding:16px;border-radius:18px;background:var(--mint-soft);border:1px solid #d9f6e6">
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mint-deep)" data-ar="السعر الأساسي التقديري">Estimated base tariff</div>
+            <div style="font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-top:4px">EGP 320</div>
+            <div style="font-size:11px;color:var(--muted-2);line-height:1.55;margin-top:4px" data-ar="نهائي بعد معاينة الحرفي — الدفع محفوظ في الضمان.">Final after the artisan inspects — payment held in escrow.</div>
+          </div>
+
+          <div class="auth-note" style="margin-top:14px">
+            <span class="ms">support_agent</span>
+            <span data-ar="محتاج مساعدة؟ اتصل بـ 16555 أو راسل support@aidamena.com.">Need help? Call 16555 or email support@aidamena.com.</span>
+          </div>
+        </aside>
+
+        <div class="wizard-body">
+          <div class="wizard-progress"><span data-wizard-progress style="width:0%"></span></div>
+
+          <section class="wpane" data-wpane="1">
+            <h2 data-ar="وصّف المشكلة">Describe the job</h2>
+            <p class="sub" data-ar="كل ما توضح أكتر، العروض تيجي أدق.">The clearer you are, the more accurate the offers.</p>
+
+            <div class="wform">
+              <div class="field">
+                <label for="reqCategory" data-ar="التصنيف">Service category</label>
+                <select id="reqCategory" name="category" required>
+                  <option value="" data-ar="اختار التصنيف">Choose a category</option>
+                  <option value="plumbing" data-ar="سباكة">Plumbing</option>
+                  <option value="electrical" data-ar="كهرباء">Electrical</option>
+                  <option value="carpentry" data-ar="نجارة">Carpentry</option>
+                  <option value="ac" data-ar="تكييف وتبريد">AC &amp; Cooling</option>
+                  <option value="painting" data-ar="دهانات وديكور">Painting &amp; Decor</option>
+                  <option value="cleaning" data-ar="تنظيف منازل">Home Cleaning</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="reqTitle" data-ar="عنوان مختصر">Short title</label>
+                <input id="reqTitle" name="title" type="text" required placeholder="e.g. Kitchen sink leak" data-ar-ph="مثال: تسريب في حوض المطبخ">
+              </div>
+
+              <div class="field">
+                <label for="reqDesc" data-ar="تفاصيل المشكلة">What's happening?</label>
+                <textarea id="reqDesc" name="description" required placeholder="When did it start? What have you tried? Anything the artisan should bring?" data-ar-ph="بدأت إمتى؟ جرّبت إيه؟ محتاج الحرفي يجيب حاجة معاه؟"></textarea>
+              </div>
+
+              <div class="field">
+                <label data-ar="مدى الاستعجال">How urgent is it?</label>
+                <div class="seg" role="radiogroup" aria-label="Urgency" style="align-self:flex-start">
+                  <button type="button" class="active"><span class="ms">bolt</span><span data-ar="النهاردة">Today</span></button>
+                  <button type="button"><span class="ms">schedule</span><span data-ar="خلال ٤٨ ساعة">Within 48h</span></button>
+                  <button type="button"><span class="ms">event</span><span data-ar="مرن">Flexible</span></button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label data-ar="صور المشكلة (اختياري)">Photos of the issue (optional)</label>
+                <div class="upload-grid" data-upload-grid>
+                  <label class="upload-tile" data-upload>
+                    <input type="file" accept="image/*" multiple>
+                    <span class="ms">add_a_photo</span>
+                    <span data-ar="أضف صورة">Add photo</span>
+                  </label>
+                  <label class="upload-tile" data-upload>
+                    <input type="file" accept="image/*" multiple>
+                    <span class="ms">add_a_photo</span>
+                    <span data-ar="أضف صورة">Add photo</span>
+                  </label>
+                  <label class="upload-tile" data-upload>
+                    <input type="file" accept="image/*" multiple>
+                    <span class="ms">add_a_photo</span>
+                    <span data-ar="أضف صورة">Add photo</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="wizard-nav">
+              <span></span>
+              <div class="right">
+                <button class="btn btn-primary" type="button" data-wizard-next><span data-ar="التالي">Next</span><span class="ms">arrow_forward</span></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="wpane hide" data-wpane="2">
+            <h2 data-ar="المكان والموعد">Where &amp; when</h2>
+            <p class="sub" data-ar="الحرفيين بيشوفوا العنوان التقريبي بس في الأول.">Artisans only see an approximate area until you accept an offer.</p>
+
+            <div class="wform">
+              <div class="field">
+                <label for="reqAddress" data-ar="العنوان بالتفصيل">Full address</label>
+                <textarea id="reqAddress" name="address" required placeholder="Street, building, floor, apartment" data-ar-ph="الشارع، رقم العمارة، الدور، الشقة"></textarea>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="reqCity" data-ar="المحافظة">Governorate</label>
+                  <select id="reqCity" name="city" required>
+                    <option value="" data-ar="اختار المحافظة">Choose</option>
+                    <option data-ar="القاهرة">Cairo</option>
+                    <option data-ar="الجيزة">Giza</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="reqArea" data-ar="المنطقة">Area / district</label>
+                  <select id="reqArea" name="area">
+                    <option data-ar="المعادي">Maadi</option>
+                    <option data-ar="مدينة نصر">Nasr City</option>
+                    <option data-ar="الدقي">Dokki</option>
+                    <option data-ar="المهندسين">Mohandessin</option>
+                    <option data-ar="شبرا">Shubra</option>
+                    <option data-ar="6 أكتوبر">6th of October</option>
+                    <option data-ar="الشيخ زايد">Sheikh Zayed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="reqDate" data-ar="التاريخ المفضل">Preferred date</label>
+                  <input id="reqDate" name="date" type="date" required>
+                </div>
+                <div class="field">
+                  <label for="reqTime" data-ar="الفترة">Time window</label>
+                  <select id="reqTime" name="time">
+                    <option data-ar="9 ص – 12 م">9 AM – 12 PM</option>
+                    <option data-ar="12 م – 4 م">12 PM – 4 PM</option>
+                    <option data-ar="4 م – 8 م">4 PM – 8 PM</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="reqNotes" data-ar="ملاحظات للوصول (اختياري)">Access notes (optional)</label>
+                <input id="reqNotes" name="notes" type="text" placeholder="Gate code, landmarks, pets…" data-ar-ph="كود البوابة، علامة مميزة، حيوانات أليفة…">
+              </div>
+            </div>
+
+            <div class="wizard-nav">
+              <button class="btn btn-ghost" type="button" data-wizard-back><span class="ms">arrow_back</span><span data-ar="رجوع">Back</span></button>
+              <div class="right">
+                <button class="btn btn-primary" type="button" data-wizard-next><span data-ar="التالي">Next</span><span class="ms">arrow_forward</span></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="wpane hide" data-wpane="3">
+            <h2 data-ar="راجع طلبك">Review your request</h2>
+            <p class="sub" data-ar="بعد الإرسال هيوصلك عروض من ٣ لـ ٥ حرفيين في منطقتك.">After sending, 3–5 artisans in your area will send offers.</p>
+
+            <div class="wform">
+              <div class="card card-pad" style="box-shadow:none">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <span class="icon-round"><span class="ms">water_drop</span></span>
+                  <div><b style="font-size:14px;color:var(--ink)" data-ar="تسريب في حوض المطبخ">Kitchen sink leak</b><div class="muted" style="font-size:11px" data-ar="سباكة · النهاردة · المعادي، القاهرة">Plumbing · Today · Maadi, Cairo</div></div>
+                  <span class="pill pill-mint" style="margin-inline-start:auto">EGP 320</span>
+                </div>
+                <p style="margin-top:12px;font-size:12px;line-height:1.6;color:var(--muted-2)" data-ar="الميه بتسيل من تحت الحوض من امبارح. جربت أربط الوصلة بس لسه بتنقط. محتاج الحرفي يجيب جلدة وسيلكون.">Water has been dripping under the sink since yesterday. I tightened the coupling but it still leaks. The artisan may need a gasket and silicone.</p>
+              </div>
+
+              <div class="auth-note">
+                <span class="ms">lock</span>
+                <span data-ar="دفعتك بتتحفظ في الضمان وبتتحرر للحرفي بعد ما تأكد إن الشغل تم.">Your payment is held in escrow and released to the artisan only after you confirm the job is done.</span>
+              </div>
+
+              <label class="check" style="font-size:12.5px;color:var(--muted-2)">
+                <input type="checkbox" required>
+                <span data-ar="أوافق على الشروط وأفهم إن السعر النهائي بعد المعاينة.">I agree to the terms and understand the final price follows the on-site inspection.</span>
+              </label>
+            </div>
+
+            <div class="wizard-nav">
+              <button class="btn btn-ghost" type="button" data-wizard-back><span class="ms">arrow_back</span><span data-ar="رجوع">Back</span></button>
+              <div class="right">
+                <button class="btn btn-primary hide" type="submit" data-wizard-submit><span data-ar="ابعث الطلب">Send request</span><span class="ms">send</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+

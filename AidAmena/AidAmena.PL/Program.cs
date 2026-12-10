@@ -19,6 +19,16 @@ namespace AidAmena.PL
             // Database
             builder.Services.AddScoped<AidAmenaDbContext>();
 
+            // Prototype authentication (temporary in-memory account store)
+            builder.Services.AddSingleton<IAuthService, AuthService>();
+            builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromHours(8);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+
             // Governorate
             builder.Services.AddScoped<IGovernorateRepo, GovernorateRepo>();
             builder.Services.AddScoped<IGovernorateService, GovernorateService>();
@@ -50,6 +60,7 @@ namespace AidAmena.PL
 
             app.UseHttpsRedirection();
             app.UseRouting();
+            app.UseSession();
 
             app.UseAuthorization();
 

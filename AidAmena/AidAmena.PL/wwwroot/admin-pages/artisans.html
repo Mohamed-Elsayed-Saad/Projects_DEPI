@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artisan Verification · Aid Amena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin-assets/css/base.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/admin-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-title-en="Artisan Verification · Aid Amena" data-title-ar="توثيق الحرفيين · إيد أمينة">
+
+<aside class="dock" aria-label="Main navigation">
+  <a href="/Admin" aria-label="Dashboard" data-label="Dashboard" data-label-ar="نظرة عامة"><span class="ms">grid_view</span></a>
+  <a href="/Admin/Users" aria-label="Users" data-label="Users" data-label-ar="المستخدمون"><span class="ms">group</span></a>
+  <a href="/Admin/Artisans" class="active" aria-current="page" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون والتوثيق"><span class="ms">verified</span></a>
+  <a href="/Admin/Services" aria-label="Services" data-label="Services" data-label-ar="إدارة الخدمات"><span class="ms">build</span></a>
+  <a href="/Admin/Orders" aria-label="Orders" data-label="Orders" data-label-ar="متابعة الطلبات"><span class="ms">assignment</span></a>
+  <a href="/Admin/Payments" aria-label="Payments" data-label="Payments" data-label-ar="المدفوعات"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Admin/Reviews" aria-label="Reviews" data-label="Reviews" data-label-ar="إدارة التقييمات"><span class="ms">star</span></a>
+  <a href="/Admin/Complaints" aria-label="Complaints" data-label="Complaints" data-label-ar="الشكاوى"><span class="ms">announcement</span></a>
+  <a href="/Admin/Settings" aria-label="Settings" data-label="Settings" data-label-ar="الإعدادات"><span class="ms">settings</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Admin">
+      <img src="/admin-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Admin/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <button class="avatar-btn" type="button" data-action="toast" data-toast-en="Signed in as Admin" data-toast-ar="مسجل الدخول كأدمن"><img src="/admin-assets/img/admin-artisans-verification.jpg" alt="Admin avatar"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="قائمة توثيق الحرفيين">Artisan Verification Queue</h1>
+      <span class="ekyc-pill"><span class="dot" style="background:#1FE57A;width:8px;height:8px"></span><span data-ar="تغذية التحقق الإلكتروني">E-KYC Feed</span></span>
+      <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="21 – 28 نوفمبر 2026">Nov 21 – Nov 28, 2026</span></span>
+      </div>
+    </div>
+
+    <div data-filter-area id="artisanArea">
+      <section class="card artisan-filters">
+        <div class="filters-left">
+          <div class="seg">
+            <button type="button" class="active" data-filter="pending"><span data-ar="قيد التوثيق">Pending Verification</span> <span class="n">6</span></button>
+            <button type="button" data-filter="approved"><span data-ar="تمت الموافقة">Approved</span> <span class="n">124</span></button>
+            <button type="button" data-filter="rejected"><span data-ar="مرفوض">Rejected</span> <span class="n">8</span></button>
+          </div>
+        </div>
+        <div class="filters-right">
+          <label class="search">
+            <span class="ms">search</span>
+            <input type="search" data-filter-search placeholder="Search by name, ID or phone…" data-ar-ph="ابحث بالاسم أو الرقم القومي أو الهاتف...">
+          </label>
+          <div class="select">
+            <select aria-label="City filter">
+              <option data-ar="كل المدن (مصر)">All Cities (Egypt)</option>
+              <option data-ar="القاهرة">Cairo</option>
+              <option data-ar="الجيزة">Giza</option>
+              <option data-ar="القليوبية">Qalyubia</option>
+            </select>
+          </div>
+          <div class="filter-row2">
+            <div class="select">
+              <select aria-label="Trade filter">
+                <option data-ar="كل الحرف (الكل)">All Trades (All)</option>
+                <option data-ar="سباكة">Plumbing</option>
+                <option data-ar="تكييف">AC Tech</option>
+                <option data-ar="كهرباء">Electrical</option>
+                <option data-ar="نجارة">Carpentry</option>
+                <option data-ar="دهانات">Painting</option>
+              </select>
+            </div>
+            <button class="refresh-btn" type="button" aria-label="Refresh queue" data-action="toast" data-toast-en="Verification queue refreshed" data-toast-ar="تم تحديث قائمة التوثيق"><span class="ms">refresh</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="artisan-grid">
+
+        <!-- 1 -->
+        <article class="card artisan-card" data-filter-item data-filter-value="pending">
+          <div class="artisan-top">
+            <div class="avatar-ring"><img src="/admin-assets/img/a1.jpg" alt="Mahmoud Abdel Rahman" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+            <div class="who">
+              <h3 class="artisan-name" data-ar="محمود عبد الرحمن">Mahmoud Abdel Rahman</h3>
+              <div class="artisan-meta"><span class="ms">location_on</span><span data-ar="القاهرة، مدينة نصر">Cairo, Nasr City</span><span class="sep"></span><span><b data-ar="8">8</b> <span data-ar="سنوات خبرة">yrs exp</span></span></div>
+            </div>
+            <div class="artisan-stats">
+              <span class="pill pill-mint" data-ar="جديد">NEW</span>
+              <span class="rating"><span class="ms">star</span>4.9</span>
+            </div>
+          </div>
+          <div class="trade-line">
+            <span class="trade-chip" data-ar="سباك">Plumber</span>
+            <span class="trade-id">#AID-9824</span>
+            <span class="time-pill"><span class="ms">schedule</span><span data-ar="منذ 28 دقيقة">28m ago</span></span>
+          </div>
+          <div class="docs">
+            <div class="docs-title"><span data-ar="المستندات المرفوعة">UPLOADED ID DOCUMENTS</span><span class="docs-status"><span class="ms">verified</span><span data-ar="مطابقة OCR (99.2%)">OCR Matched (99.2%)</span></span></div>
+            <div class="doc-pair">
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a1f.jpg" data-doc-alt="Front ID — Mahmoud"><img src="/admin-assets/img/a1f.jpg" alt="Front ID"><span data-ar="الوجه الأمامي">FRONT ID</span></button>
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a1b.jpg" data-doc-alt="Back ID — Mahmoud"><img src="/admin-assets/img/a1b.jpg" alt="Back ID"><span data-ar="الوجه الخلفي">BACK ID</span></button>
+            </div>
+            <div class="doc-meta"><span>ID: 29508140103982</span><span class="exp"><span data-ar="تنتهي 2031">Expires: 2031</span></span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-reject" type="button" data-action="reject-artisan"><span class="ms">close</span><span data-ar="رفض">Reject</span></button>
+            <button class="btn btn-primary" type="button" data-action="approve-artisan"><span class="ms">verified</span><span data-ar="اعتماد الحرفي">Approve Artisan</span></button>
+          </div>
+        </article>
+
+        <!-- 2 -->
+        <article class="card artisan-card" data-filter-item data-filter-value="pending">
+          <div class="artisan-top">
+            <div class="avatar-ring"><img src="/admin-assets/img/a2.jpg" alt="Tarek Hassan" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+            <div class="who">
+              <h3 class="artisan-name" data-ar="طارق حسن">Tarek Hassan</h3>
+              <div class="artisan-meta"><span class="ms">location_on</span><span data-ar="الجيزة، الدقي">Giza, Dokki</span><span class="sep"></span><span><b data-ar="5">5</b> <span data-ar="سنوات خبرة">yrs exp</span></span></div>
+            </div>
+            <div class="artisan-stats">
+              <span class="pill pill-mint" data-ar="جديد">NEW</span>
+              <span class="rating"><span class="ms">star</span>4.8</span>
+            </div>
+          </div>
+          <div class="trade-line">
+            <span class="trade-chip" data-ar="فني تكييف">AC Tech</span>
+            <span class="trade-id">#AID-9821</span>
+            <span class="time-pill"><span class="ms">schedule</span><span data-ar="منذ ساعة">1h ago</span></span>
+          </div>
+          <div class="docs">
+            <div class="docs-title"><span data-ar="المستندات المرفوعة">UPLOADED ID DOCUMENTS</span><span class="docs-status"><span class="ms">gpp_good</span><span data-ar="السجل الجنائي: نظيف">Criminal Record: Clear</span></span></div>
+            <div class="doc-pair">
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a2f.jpg" data-doc-alt="Front ID — Tarek"><img src="/admin-assets/img/a2f.jpg" alt="Front ID"><span data-ar="الوجه الأمامي">FRONT ID</span></button>
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a2b.jpg" data-doc-alt="Back ID — Tarek"><img src="/admin-assets/img/a2b.jpg" alt="Back ID"><span data-ar="الوجه الخلفي">BACK ID</span></button>
+            </div>
+            <div class="doc-meta"><span>ID: 28912040102143</span><span class="exp"><span data-ar="تنتهي 2029">Expires: 2029</span></span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-reject" type="button" data-action="reject-artisan"><span class="ms">close</span><span data-ar="رفض">Reject</span></button>
+            <button class="btn btn-primary" type="button" data-action="approve-artisan"><span class="ms">verified</span><span data-ar="اعتماد الحرفي">Approve Artisan</span></button>
+          </div>
+        </article>
+
+        <!-- 3 -->
+        <article class="card artisan-card" data-filter-item data-filter-value="pending">
+          <div class="artisan-top">
+            <div class="avatar-ring"><img src="/admin-assets/img/a3.jpg" alt="Karim El-Sayed" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+            <div class="who">
+              <h3 class="artisan-name" data-ar="كريم السيد">Karim El-Sayed</h3>
+              <div class="artisan-meta"><span class="ms">location_on</span><span data-ar="القاهرة، مصر الجديدة">Cairo, Heliopolis</span><span class="sep"></span><span><b data-ar="6">6</b> <span data-ar="سنوات خبرة">yrs exp</span></span></div>
+            </div>
+            <div class="artisan-stats">
+              <span class="pill pill-mint" data-ar="جديد">NEW</span>
+              <span class="rating"><span class="ms">star</span>4.7</span>
+            </div>
+          </div>
+          <div class="trade-line">
+            <span class="trade-chip" data-ar="كهربائي">Electrician</span>
+            <span class="trade-id">#AID-9818</span>
+            <span class="time-pill"><span class="ms">schedule</span><span data-ar="منذ ساعتين">2h ago</span></span>
+          </div>
+          <div class="docs">
+            <div class="docs-title"><span data-ar="المستندات المرفوعة">UPLOADED ID DOCUMENTS</span><span class="docs-status"><span class="ms">badge</span><span data-ar="كارنيه النقابة مرفق">Union Card Attached</span></span></div>
+            <div class="doc-pair">
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a3f.jpg" data-doc-alt="Front ID — Karim"><img src="/admin-assets/img/a3f.jpg" alt="Front ID"><span data-ar="الوجه الأمامي">FRONT ID</span></button>
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a3b.jpg" data-doc-alt="Back ID — Karim"><img src="/admin-assets/img/a3b.jpg" alt="Back ID"><span data-ar="الوجه الخلفي">BACK ID</span></button>
+            </div>
+            <div class="doc-meta"><span>ID: 29304190104721</span><span class="exp"><span data-ar="تنتهي 2030">Expires: 2030</span></span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-reject" type="button" data-action="reject-artisan"><span class="ms">close</span><span data-ar="رفض">Reject</span></button>
+            <button class="btn btn-primary" type="button" data-action="approve-artisan"><span class="ms">verified</span><span data-ar="اعتماد الحرفي">Approve Artisan</span></button>
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="card artisan-card" data-filter-item data-filter-value="pending">
+          <div class="artisan-top">
+            <div class="avatar-ring"><img src="/admin-assets/img/a4.jpg" alt="Ahmed Mostafa" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+            <div class="who">
+              <h3 class="artisan-name" data-ar="أحمد مصطفى">Ahmed Mostafa</h3>
+              <div class="artisan-meta"><span class="ms">location_on</span><span data-ar="القاهرة، المعادي">Cairo, Maadi</span><span class="sep"></span><span><b data-ar="12">12</b> <span data-ar="سنة خبرة">yrs exp</span></span></div>
+            </div>
+            <div class="artisan-stats">
+              <span class="pill pill-mint" data-ar="جديد">NEW</span>
+              <span class="rating"><span class="ms">star</span>5.0</span>
+            </div>
+          </div>
+          <div class="trade-line">
+            <span class="trade-chip" data-ar="نجار">Carpenter</span>
+            <span class="trade-id">#AID-9807</span>
+            <span class="time-pill"><span class="ms">schedule</span><span data-ar="منذ 3 ساعات">3h ago</span></span>
+          </div>
+          <div class="docs">
+            <div class="docs-title"><span data-ar="المستندات المرفوعة">UPLOADED ID DOCUMENTS</span><span class="docs-status"><span class="ms">workspace_premium</span><span data-ar="صك ورشة موثّق">Verified Workshop Deed</span></span></div>
+            <div class="doc-pair">
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a4f.jpg" data-doc-alt="Front ID — Ahmed"><img src="/admin-assets/img/a4f.jpg" alt="Front ID"><span data-ar="الوجه الأمامي">FRONT ID</span></button>
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a4b.jpg" data-doc-alt="Back ID — Ahmed"><img src="/admin-assets/img/a4b.jpg" alt="Back ID"><span data-ar="الوجه الخلفي">BACK ID</span></button>
+            </div>
+            <div class="doc-meta"><span>ID: 28105020101905</span><span class="exp"><span data-ar="تنتهي 2028">Expires: 2028</span></span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-reject" type="button" data-action="reject-artisan"><span class="ms">close</span><span data-ar="رفض">Reject</span></button>
+            <button class="btn btn-primary" type="button" data-action="approve-artisan"><span class="ms">verified</span><span data-ar="اعتماد الحرفي">Approve Artisan</span></button>
+          </div>
+        </article>
+
+        <!-- 5 -->
+        <article class="card artisan-card" data-filter-item data-filter-value="pending">
+          <div class="artisan-top">
+            <div class="avatar-ring"><img src="/admin-assets/img/a5.jpg" alt="Yasser Al-Fiqi" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+            <div class="who">
+              <h3 class="artisan-name" data-ar="ياسر الفقي">Yasser Al-Fiqi</h3>
+              <div class="artisan-meta"><span class="ms">location_on</span><span data-ar="القاهرة، مدينة نصر">Cairo, Nasr City</span><span class="sep"></span><span><b data-ar="9">9</b> <span data-ar="سنوات خبرة">yrs exp</span></span></div>
+            </div>
+            <div class="artisan-stats">
+              <span class="pill pill-mint" data-ar="جديد">NEW</span>
+              <span class="rating"><span class="ms">star</span>4.9</span>
+            </div>
+          </div>
+          <div class="trade-line">
+            <span class="trade-chip" data-ar="دهان">Painter</span>
+            <span class="trade-id">#AID-9799</span>
+            <span class="time-pill"><span class="ms">schedule</span><span data-ar="منذ 5 ساعات">5h ago</span></span>
+          </div>
+          <div class="docs">
+            <div class="docs-title"><span data-ar="المستندات المرفوعة">UPLOADED ID DOCUMENTS</span><span class="docs-status"><span class="ms">fingerprint</span><span data-ar="تحقق بيومتري">Biometric Verified</span></span></div>
+            <div class="doc-pair">
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a5f.jpg" data-doc-alt="Front ID — Yasser"><img src="/admin-assets/img/a5f.jpg" alt="Front ID"><span data-ar="الوجه الأمامي">FRONT ID</span></button>
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a5b.jpg" data-doc-alt="Back ID — Yasser"><img src="/admin-assets/img/a5b.jpg" alt="Back ID"><span data-ar="الوجه الخلفي">BACK ID</span></button>
+            </div>
+            <div class="doc-meta"><span>ID: 28709110103218</span><span class="exp"><span data-ar="تنتهي 2029">Expires: 2029</span></span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-reject" type="button" data-action="reject-artisan"><span class="ms">close</span><span data-ar="رفض">Reject</span></button>
+            <button class="btn btn-primary" type="button" data-action="approve-artisan"><span class="ms">verified</span><span data-ar="اعتماد الحرفي">Approve Artisan</span></button>
+          </div>
+        </article>
+
+        <!-- 6 -->
+        <article class="card artisan-card" data-filter-item data-filter-value="pending">
+          <div class="artisan-top">
+            <div class="avatar-ring"><img src="/admin-assets/img/a6.jpg" alt="Hany Sherif" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+            <div class="who">
+              <h3 class="artisan-name" data-ar="هاني شريف">Hany Sherif</h3>
+              <div class="artisan-meta"><span class="ms">location_on</span><span data-ar="الجيزة، الهرم">Giza, Haram</span><span class="sep"></span><span><b data-ar="4">4</b> <span data-ar="سنوات خبرة">yrs exp</span></span></div>
+            </div>
+            <div class="artisan-stats">
+              <span class="pill pill-mint" data-ar="جديد">NEW</span>
+              <span class="rating"><span class="ms">star</span>4.6</span>
+            </div>
+          </div>
+          <div class="trade-line">
+            <span class="trade-chip" data-ar="سباك">Plumber</span>
+            <span class="trade-id">#AID-9791</span>
+            <span class="time-pill"><span class="ms">schedule</span><span data-ar="منذ 6 ساعات">6h ago</span></span>
+          </div>
+          <div class="docs">
+            <div class="docs-title"><span data-ar="المستندات المرفوعة">UPLOADED ID DOCUMENTS</span><span class="docs-status"><span class="ms">phone_iphone</span><span data-ar="تطابق الهاتف مؤكد">Phone Match Confirmed</span></span></div>
+            <div class="doc-pair">
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a6f.jpg" data-doc-alt="Front ID — Hany"><img src="/admin-assets/img/a6f.jpg" alt="Front ID"><span data-ar="الوجه الأمامي">FRONT ID</span></button>
+              <button class="doc" type="button" data-action="open-doc" data-doc="assets/img/a6b.jpg" data-doc-alt="Back ID — Hany"><img src="/admin-assets/img/a6b.jpg" alt="Back ID"><span data-ar="الوجه الخلفي">BACK ID</span></button>
+            </div>
+            <div class="doc-meta"><span>ID: 29402150106198</span><span class="exp"><span data-ar="تنتهي 2032">Expires: 2032</span></span></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-reject" type="button" data-action="reject-artisan"><span class="ms">close</span><span data-ar="رفض">Reject</span></button>
+            <button class="btn btn-primary" type="button" data-action="approve-artisan"><span class="ms">verified</span><span data-ar="اعتماد الحرفي">Approve Artisan</span></button>
+          </div>
+        </article>
+
+      </section>
+
+      <div class="card empty-state" data-empty>
+        <span class="ms">inbox</span>
+        <b data-ar="لا يوجد حرفيون في هذه القائمة">No artisans in this queue</b>
+        <span data-ar="جرّب تبويبًا آخر أو حدّث القائمة">Try another tab or refresh the queue.</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="icon-btn close" type="button" data-action="close-lightbox" aria-label="Close"><span class="ms">close</span></button>
+  <img id="lightbox-img" src="" alt="Document preview">
+</div>
+
+<script src="/admin-assets/js/aid-amena.js"></script>
+</body>
+</html>
