@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders &amp; Dispatch · Aid Amena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin-assets/css/base.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/admin-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-title-en="Orders &amp; Dispatch · Aid Amena" data-title-ar="الطلبات والإسناد · إيد أمينة">
+
+<aside class="dock" aria-label="Main navigation">
+  <a href="/Admin" aria-label="Dashboard" data-label="Dashboard" data-label-ar="نظرة عامة"><span class="ms">grid_view</span></a>
+  <a href="/Admin/Users" aria-label="Users" data-label="Users" data-label-ar="المستخدمون"><span class="ms">group</span></a>
+  <a href="/Admin/Artisans" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون والتوثيق"><span class="ms">verified</span></a>
+  <a href="/Admin/Services" aria-label="Services" data-label="Services" data-label-ar="إدارة الخدمات"><span class="ms">build</span></a>
+  <a href="/Admin/Orders" class="active" aria-current="page" aria-label="Orders" data-label="Orders" data-label-ar="متابعة الطلبات"><span class="ms">assignment</span></a>
+  <a href="/Admin/Payments" aria-label="Payments" data-label="Payments" data-label-ar="المدفوعات"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Admin/Reviews" aria-label="Reviews" data-label="Reviews" data-label-ar="إدارة التقييمات"><span class="ms">star</span></a>
+  <a href="/Admin/Complaints" aria-label="Complaints" data-label="Complaints" data-label-ar="الشكاوى"><span class="ms">announcement</span></a>
+  <a href="/Admin/Settings" aria-label="Settings" data-label="Settings" data-label-ar="الإعدادات"><span class="ms">settings</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Admin">
+      <img src="/admin-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Admin/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <button class="avatar-btn" type="button" data-action="toast" data-toast-en="Signed in as Admin" data-toast-ar="مسجل الدخول كأدمن"><img src="/admin-assets/img/admin-orders-tracking.jpg" alt="Admin avatar"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="تتبع الطلبات والإسناد">Orders &amp; Dispatch Tracking</h1>
+      <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="21 – 28 نوفمبر 2026">Nov 21 – Nov 28, 2026</span></span>
+      </div>
+    </div>
+
+    <div data-filter-area="orders" id="ordersArea">
+      <section class="card filter-bar" style="padding:12px 14px;gap:10px">
+        <label class="search" style="flex:0 1 420px">
+          <span class="ms">search</span>
+          <input type="search" data-filter-search placeholder="Search by Order ID (#ORD-…), customer, phone…" data-ar-ph="ابحث برقم الطلب (#ORD-…) أو العميل أو الهاتف...">
+          <kbd>⌘K</kbd>
+        </label>
+        <div class="toolbar-line" style="margin:0;flex:1;justify-content:flex-end">
+          <div class="tabs-wrap">
+            <button type="button" class="active" data-filter="all"><span data-ar="كل الطلبات">All Orders</span> <span class="count">48</span></button>
+            <button type="button" data-filter="offers"><span data-ar="عروض معلّقة">Pending Offers</span></button>
+            <button type="button" data-filter="progress"><span data-ar="قيد التنفيذ">In Progress</span></button>
+            <button type="button" data-filter="payment"><span data-ar="بانتظار الدفع">Pending Payment</span></button>
+            <button type="button" data-filter="completed"><span data-ar="مكتملة">Completed</span></button>
+            <button type="button" data-filter="cancelled"><span data-ar="ملغاة">Cancelled</span></button>
+          </div>
+        </div>
+      </section>
+
+      <div class="orders-layout section-gap">
+        <div>
+          <section class="card ledger">
+            <div class="ledger-head">
+              <div class="ledger-title"><span data-ar="السجل التشغيلي">Operational Ledger</span><span class="pill pill-mint" data-ar="مزامنة تلقائية">Auto-synced</span></div>
+              <span class="velocity"><span data-ar="سرعة الإسناد">Dispatch Velocity</span>
+                <svg viewBox="0 0 70 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16 C 10 17, 16 8, 26 11 S 42 5, 52 8 S 64 2, 70 3" fill="none" stroke="#1FE57A" stroke-width="2" stroke-linecap="round"></path></svg>
+              </span>
+            </div>
+            <div class="table-wrap">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th data-ar="مرجع الطلب">Order Reference</th>
+                    <th data-ar="الخدمة والإلحاح">Service &amp; Urgency</th>
+                    <th data-ar="العميل / الموقع">Customer / Location</th>
+                    <th data-ar="الحرفي">Artisan</th>
+                    <th data-ar="الحالة">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-selected" data-order="ORD-4821" data-filter-item data-filter-value="progress"
+                      data-title="AC Repair &amp; Freon R410A" data-title-ar="إصلاح تكييف وفريون R410A"
+                      data-sub="Dual Split Inverter • Master Bedroom" data-sub-ar="سبليت دبل إنفرتر • غرفة النوم الرئيسية"
+                      data-tech="Tamer El-Masry" data-loc="Degla, Maadi, St. 199"
+                      data-photo="assets/img/d4.jpg" data-status-label="In Progress">
+                    <td>
+                      <div class="strong">#ORD-4821</div>
+                      <div class="urgency"><span class="urgent-tag" data-ar="عاجل">Urgent</span> <span data-ar="منذ 12 دقيقة • المعادي">12 mins ago • Maadi</span></div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px" data-ar="إصلاح تكييف وفريون">AC Repair &amp; Freon</div>
+                      <div class="urgency" data-ar="سبليت دبل إنفرتر 2.25 حصان">Dual Split Inverter 2.25 HP</div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px">Tamer El-Masry</div>
+                      <div class="urgency" data-ar="شارع الدجلة 199، شقة 4ب">Degla St. 199, Apt 4B</div>
+                    </td>
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar-ring"><img src="/admin-assets/img/d4.jpg" alt="Kareem Fawzy" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+                        <div>
+                          <div class="name" style="font-size:12.5px">Kareem Fawzy</div>
+                          <div class="sub" data-ar="فني تكييف أول">Master HVAC</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="status status-green"><span class="dot"></span><span data-ar="قيد التنفيذ">In Progress</span></span></td>
+                  </tr>
+
+                  <tr data-order="ORD-4820" data-filter-item data-filter-value="offers"
+                      data-title="Main Water Leak Fix" data-title-ar="إصلاح تسريب المياه الرئيسي"
+                      data-sub="Bathroom pipe bursting • Zamalek" data-sub-ar="انفجار مواسير الحمام • الزمالك"
+                      data-tech="Unassigned" data-loc="26 Brazil St., 3rd Fl."
+                      data-photo="assets/img/a6.jpg" data-status-label="Pending Offers">
+                    <td>
+                      <div class="strong">#ORD-4820</div>
+                      <div class="urgency"><span class="normal-tag" data-ar="عادي">Normal</span> <span data-ar="منذ 28 دقيقة • الزمالك">28 mins ago • Zamalek</span></div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px" data-ar="إصلاح تسريب المياه">Main Water Leak Fix</div>
+                      <div class="urgency" data-ar="مواسير حمام مكسورة">Bathroom pipe bursting</div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px">Nouran Shalaby</div>
+                      <div class="urgency" data-ar="شارع البرازيل 26، الدور الثالث">26 Brazil St., 3rd Fl.</div>
+                    </td>
+                    <td>
+                      <div class="bids-pill"><span class="ms" style="font-size:16px">photo_library</span><span><b>3 Bids</b><span data-ar="تم استلامها">Received</span></span></div>
+                    </td>
+                    <td><span class="status status-amber"><span class="dot"></span><span data-ar="عروض معلّقة">Pending Offers</span></span></td>
+                  </tr>
+
+                  <tr data-order="ORD-4819" data-filter-item data-filter-value="payment"
+                      data-title="Breaker Panel Upgrade" data-title-ar="ترقية لوحة القواطع"
+                      data-sub="Schneider 36-Way replacement" data-sub-ar="استبدال شنايدر 36 خط"
+                      data-tech="Mohamed Saber" data-loc="South Academy, Villa 12"
+                      data-photo="assets/img/a3.jpg" data-status-label="Pending Payment">
+                    <td>
+                      <div class="strong">#ORD-4819</div>
+                      <div class="urgency"><span class="normal-tag" data-ar="عادي">Normal</span> <span data-ar="منذ ساعة • القاهرة الجديدة">1 hr ago • New Cairo</span></div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px" data-ar="ترقية لوحة القواطع">Breaker Panel Upgrade</div>
+                      <div class="urgency" data-ar="استبدال 36 خط شنايدر">Schneider 36-Way replacement</div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px">Hassan Zaki</div>
+                      <div class="urgency" data-ar="ساوث أكاديمي، فيلا 12">South Academy, Villa 12</div>
+                    </td>
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar-ring"><img src="/admin-assets/img/a3.jpg" alt="Mohamed Saber" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+                        <div>
+                          <div class="name" style="font-size:12.5px">Mohamed Saber</div>
+                          <div class="sub" data-ar="كهربائي درجة أولى">Grade-A Elec</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="status status-amber"><span class="dot"></span><span data-ar="بانتظار الدفع">Pending Payment</span></span></td>
+                  </tr>
+
+                  <tr data-order="ORD-4818" data-filter-item data-filter-value="completed"
+                      data-title="Door Lock &amp; Hinges" data-title-ar="قفل الأبواب والمفصلات"
+                      data-sub="Armored Italian deadbolt" data-sub-ar="قفل إيطالي مدرع"
+                      data-tech="Sayed Al-Naggar" data-loc="Beirut St., Bldg 41"
+                      data-photo="assets/img/a1.jpg" data-status-label="Completed">
+                    <td>
+                      <div class="strong">#ORD-4818</div>
+                      <div class="urgency"><span class="normal-tag" data-ar="عادي">Normal</span> <span data-ar="منذ 3 ساعات • مصر الجديدة">3 hrs ago • Heliopolis</span></div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px" data-ar="قفل الأبواب والمفصلات">Door Lock &amp; Hinges</div>
+                      <div class="urgency" data-ar="قفل أمان إيطالي مدرع">Armored Italian deadbolt</div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px">Dalia Soliman</div>
+                      <div class="urgency" data-ar="شارع بيروت، مبنى 41">Beirut St., Bldg 41</div>
+                    </td>
+                    <td>
+                      <div class="cell-user">
+                        <div class="avatar-ring"><img src="/admin-assets/img/a1.jpg" alt="Sayed Al-Naggar" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+                        <div>
+                          <div class="name" style="font-size:12.5px">Sayed Al-Naggar</div>
+                          <div class="sub" data-ar="نجار أول">Master Joiner</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="pill pill-outline" style="background:#f2f4f2"><span class="ms" style="font-size:14px;color:#0d7a3e">check_circle</span><span data-ar="مكتملة">Completed</span></span></td>
+                  </tr>
+
+                  <tr data-order="ORD-4817" data-filter-item data-filter-value="cancelled"
+                      data-title="Ceiling Repair" data-title-ar="إصلاح السقف"
+                      data-sub="Water damage touchup • Dokki" data-sub-ar="معالجة آثار تسريب • الدقي"
+                      data-tech="Unassigned" data-loc="Mossadak St."
+                      data-photo="assets/img/d2.jpg" data-status-label="Cancelled">
+                    <td>
+                      <div class="strong">#ORD-4817</div>
+                      <div class="urgency"><span class="normal-tag" data-ar="عادي">Normal</span> <span data-ar="أمس • الدقي">Yesterday • Dokki</span></div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px" data-ar="إصلاح السقف">Ceiling Repair</div>
+                      <div class="urgency" data-ar="ترميم آثار تسريب">Water damage touchup</div>
+                    </td>
+                    <td>
+                      <div class="strong" style="font-size:12.5px">Sherif Badawi</div>
+                      <div class="urgency" data-ar="شارع مصدق">Mossadak St.</div>
+                    </td>
+                    <td><div class="urgency" style="font-style:italic" data-ar="لم يتم قبول أي عرض">No match accepted</div></td>
+                    <td><span class="status status-red"><span class="dot"></span><span data-ar="ملغاة">Cancelled</span></span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span data-ar="عرض 1–5 من 48 مأمورية نشطة">Showing 1–5 of 48 active missions</span>
+              <div class="pager">
+                <button type="button" aria-label="Previous" data-action="toast" data-toast-en="Previous page" data-toast-ar="الصفحة السابقة"><span class="ms">chevron_left</span></button>
+                <button type="button" class="active">1</button>
+                <button type="button" data-action="toast" data-toast-en="Page 2" data-toast-ar="الصفحة 2">2</button>
+                <button type="button" data-action="toast" data-toast-en="Page 3" data-toast-ar="الصفحة 3">3</button>
+                <button type="button" aria-label="Next" data-action="toast" data-toast-en="Next page" data-toast-ar="الصفحة التالية"><span class="ms">chevron_right</span></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="mini-stats">
+            <article class="card mini-stat">
+              <div class="txt">
+                <div class="k" data-ar="متوسط زمن المطابقة">Average Match Time</div>
+                <div class="v">4.2 min</div>
+                <div class="d"><span class="mint" data-ar="↓ أسرع بـ 1.4 دقيقة اليوم">↓ 1.4 min faster today</span></div>
+              </div>
+              <span class="icon-round mint"><span class="ms">timer</span></span>
+            </article>
+            <article class="card mini-stat">
+              <div class="txt">
+                <div class="k" data-ar="حل الحالات العاجلة">Urgent Resolution</div>
+                <div class="v">96.8%</div>
+                <div class="d"><span data-ar="الهدف > 95% — محقق">Target &gt; 95% met</span></div>
+              </div>
+              <span class="icon-round"><span class="ms">shield</span></span>
+            </article>
+            <article class="card mini-stat">
+              <div class="txt">
+                <div class="k" data-ar="حماية الضمان">Escrow Protection</div>
+                <div class="v">EGP 84.5k</div>
+                <div class="d"><span data-ar="معدل نزاعات صفري">Zero dispute rate</span></div>
+              </div>
+              <span class="icon-round mint"><span class="ms">lock</span></span>
+            </article>
+          </section>
+        </div>
+
+        <aside>
+          <section class="card side-card is-highlight">
+            <div class="side-top">
+              <div>
+                <span class="pill pill-coral" data-ar="إسناد عاجل">Urgent Dispatch</span>
+                <div class="id" id="side-order-id" style="margin-top:6px">#ORD-4821</div>
+                <span class="status status-green" id="side-order-status" style="margin-top:6px"><span class="dot"></span><span data-ar="قيد التنفيذ">In Progress</span></span>
+              </div>
+              <button class="icon-btn" type="button" data-action="toast" data-toast-en="Dispatch options" data-toast-ar="خيارات الإسناد" aria-label="Options"><span class="ms">hub</span></button>
+            </div>
+            <div>
+              <h2 class="side-title" id="side-order-title" data-ar="AC Repair &amp; Freon R410A">AC Repair &amp; Freon R410A</h2>
+              <div class="side-sub" id="side-order-sub" data-ar="سبليت دبل إنفرتر • غرفة النوم الرئيسية">Dual Split Inverter • Master Bedroom</div>
+            </div>
+
+            <div class="tech-row">
+              <div class="avatar-ring"><img src="/admin-assets/img/d4.jpg" id="side-tech-photo" alt="Technician" class="thumb" style="width:44px;height:44px"></div>
+              <div class="txt">
+                <div class="nm" id="side-tech-name">Tamer El-Masry</div>
+                <div class="loc"><span class="ms">location_on</span><span id="side-tech-loc" data-ar="الدجلة، المعادي، شارع 199">Degla, Maadi, St. 199</span></div>
+              </div>
+              <div class="tech-actions">
+                <button class="icon-btn" type="button" data-action="call-tech" aria-label="Call"><span class="ms">call</span></button>
+                <button class="icon-btn" type="button" data-action="toast" data-toast-en="Technician profile" data-toast-ar="ملف الفني" aria-label="Profile"><span class="ms">chevron_right</span></button>
+              </div>
+            </div>
+
+            <div class="timeline-title"><span data-ar="الجدول الزمني للتنفيذ">Execution Timeline</span><span class="step"><span class="dot" style="background:#1FE57A"></span><span data-ar="الخطوة 4 من 5">Step 4 of 5</span></span></div>
+            <div class="timeline">
+              <div class="tl-item done">
+                <span class="bullet"><span class="ms">check</span></span>
+                <div class="t"><span data-ar="تم إنشاء الطلب">Request Created</span> <span class="muted" style="font-size:10px">(طلب)</span></div>
+                <div class="d" data-ar="اليوم، 10:14 ص • تطبيق الموبايل">Today, 10:14 AM • Mobile App</div>
+              </div>
+              <div class="tl-item done">
+                <span class="bullet"><span class="ms">check</span></span>
+                <div class="t"><span data-ar="تم تقديم العروض">Offers Submitted</span> <span class="muted" style="font-size:10px">(عرض)</span></div>
+                <div class="d" data-ar="استجاب 3 فنيين موثّقين">3 certified technicians responded</div>
+              </div>
+              <div class="tl-item done">
+                <span class="bullet"><span class="ms">check</span></span>
+                <div class="t"><span data-ar="تم تأكيد العميل">Customer Confirmed</span> <span class="muted" style="font-size:10px">(تأكيد)</span></div>
+                <div class="d" data-ar="تم حجز 450 جنيهًا في الضمان">EGP 450 Escrow Authorized</div>
+              </div>
+              <div class="tl-item active">
+                <span class="bullet"></span>
+                <div class="t"><span data-ar="قيد التنفيذ في الموقع">In Progress On Site</span> <span class="muted" style="font-size:10px">(تنفيذ)</span></div>
+                <div class="d" data-ar="وصل الفني منذ 12 دقيقة">Technician arrived 12m ago</div>
+              </div>
+              <div class="tl-item pending">
+                <span class="bullet"></span>
+                <div class="t"><span data-ar="مكتمل ومدفوع">Completed &amp; Paid</span> <span class="muted" style="font-size:10px">(تم)</span></div>
+                <div class="d" data-ar="في انتظار كود التسليم الرقمي">Awaiting digital handover code</div>
+              </div>
+            </div>
+
+            <div class="bids-head"><span data-ar="عروض الحرفيين (3 مقدمة)">Artisan Bids (3 Submitted)</span><span data-ar="انتهى التقديم">Bidding Closed</span></div>
+            <div class="bid selected">
+              <div class="avatar-ring"><img src="/admin-assets/img/d4.jpg" alt="Kareem Fawzy" class="thumb"><span class="badge"><span class="ms">check</span></span></div>
+              <div class="who">
+                <div class="nm">Kareem Fawzy <span class="tag-selected" data-ar="مختار">SELECTED</span></div>
+                <div class="stars"><span class="ms">star</span>4.9 (184 jobs)</div>
+              </div>
+              <div class="amt"><b>EGP 450</b><span class="mint" data-ar="الأقل والأسرع">Lowest &amp; Fast</span></div>
+            </div>
+            <div class="bid">
+              <div class="avatar-ring"><img src="/admin-assets/img/d4.jpg" alt="Ashraf Mansour" class="thumb"></div>
+              <div class="who">
+                <div class="nm">Ashraf Mansour</div>
+                <div class="stars"><span class="ms">star</span>4.8 (92 jobs)</div>
+              </div>
+              <div class="amt"><b>EGP 490</b><span data-ar="بديل">Alternative</span></div>
+            </div>
+            <div class="bid">
+              <div class="avatar-ring"><img src="/admin-assets/img/d5.jpg" alt="Mostafa Raafat" class="thumb"></div>
+              <div class="who">
+                <div class="nm">Mostafa Raafat</div>
+                <div class="stars"><span class="ms">star</span>4.7 (64 jobs)</div>
+              </div>
+              <div class="amt"><b>EGP 520</b><span data-ar="بديل">Alternative</span></div>
+            </div>
+
+            <div class="dispatch-row">
+              <button class="btn btn-primary" type="button" data-action="manage-dispatch" data-ar="إدارة الإسناد">Manage Dispatch</button>
+              <button class="icon-btn" type="button" data-action="toast" data-toast-en="Escalated to dispatch lead" data-toast-ar="تم التصعيد لقائد الإسناد" aria-label="Flag"><span class="ms">flag</span></button>
+            </div>
+          </section>
+
+          <section class="card map-card">
+            <div class="map-head">
+              <span class="lead"><span class="dot" style="background:#1FE57A"></span><span data-ar="تليمتري النقل المباشر">Live Transit Telemetry</span></span>
+              <span class="sig" data-ar="الإشارة 99.4%">Signal 99.4%</span>
+            </div>
+            <div class="map">
+              <div class="bottom">
+                <span class="l"><span class="ms">location_on</span><span data-ar="الفني عند موقع العميل">Artisan at customer premise</span></span>
+                <span class="gps" data-ar="GPS مثبت">GPS LOCKED</span>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/admin-assets/js/aid-amena.js"></script>
+</body>
+</html>

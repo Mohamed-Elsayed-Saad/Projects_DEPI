@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payments &amp; Commissions · Aid Amena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin-assets/css/base.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/admin-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-title-en="Payments &amp; Commissions · Aid Amena" data-title-ar="المدفوعات والعمولات · إيد أمينة">
+
+<aside class="dock" aria-label="Main navigation">
+  <a href="/Admin" aria-label="Dashboard" data-label="Dashboard" data-label-ar="نظرة عامة"><span class="ms">grid_view</span></a>
+  <a href="/Admin/Users" aria-label="Users" data-label="Users" data-label-ar="المستخدمون"><span class="ms">group</span></a>
+  <a href="/Admin/Artisans" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون والتوثيق"><span class="ms">verified</span></a>
+  <a href="/Admin/Services" aria-label="Services" data-label="Services" data-label-ar="إدارة الخدمات"><span class="ms">build</span></a>
+  <a href="/Admin/Orders" aria-label="Orders" data-label="Orders" data-label-ar="متابعة الطلبات"><span class="ms">assignment</span></a>
+  <a href="/Admin/Payments" class="active" aria-current="page" aria-label="Payments" data-label="Payments" data-label-ar="المدفوعات"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Admin/Reviews" aria-label="Reviews" data-label="Reviews" data-label-ar="إدارة التقييمات"><span class="ms">star</span></a>
+  <a href="/Admin/Complaints" aria-label="Complaints" data-label="Complaints" data-label-ar="الشكاوى"><span class="ms">announcement</span></a>
+  <a href="/Admin/Settings" aria-label="Settings" data-label="Settings" data-label-ar="الإعدادات"><span class="ms">settings</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Admin">
+      <img src="/admin-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Admin/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <button class="avatar-btn" type="button" data-action="toast" data-toast-en="Signed in as Admin" data-toast-ar="مسجل الدخول كأدمن"><img src="/admin-assets/img/admin-payments-commissions.jpg" alt="Admin avatar"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="المدفوعات والعمولات">Payments &amp; Commissions</h1>
+      <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="1 – 30 نوفمبر 2026">Nov 1, 2026 – Nov 30, 2026</span></span>
+      </div>
+    </div>
+
+    <section class="money-row">
+      <article class="card money-card">
+        <div class="money-head">
+          <span class="label"><span class="icon-round"><span class="ms">receipt_long</span></span><span><span data-ar="إجمالي المدفوعات">Total Payments</span><small data-ar="إجمالي الحجم">Gross Volume</small></span></span>
+          <button class="icon-btn" type="button" data-action="toast" data-toast-en="Volume details are admin-only" data-toast-ar="تفاصيل الحجم للمشرفين فقط" aria-label="View"><span class="ms">visibility</span></button>
+        </div>
+        <div class="money-value"><span class="cur">EGP</span>425,800</div>
+        <div class="money-foot">
+          <span class="pill pill-mint" style="font-size:10.5px"><span class="ms" style="font-size:13px">trending_up</span><span data-ar="+12.4% مقارنة بالشهر الماضي">+12.4% vs last month</span></span>
+          <svg class="mini-spark" viewBox="0 0 110 30" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 23 C 14 24, 24 17, 36 19 S 58 11, 70 14 S 96 4, 110 6" fill="none" stroke="#1FE57A" stroke-width="2.4" stroke-linecap="round"></path>
+          </svg>
+        </div>
+      </article>
+
+      <article class="card money-card">
+        <div class="money-head">
+          <span class="label"><span class="icon-round"><span class="ms">percent</span></span><span><span data-ar="عمولة المنصة (15%)">Platform Commission (15%)</span><small data-ar="العائد المحتفظ به">Retained Yield</small></span></span>
+          <button class="icon-btn" type="button" data-action="toast" data-toast-en="Commission breakdown" data-toast-ar="تفصيل العمولة" aria-label="View"><span class="ms">visibility</span></button>
+        </div>
+        <div class="money-value"><span class="cur">EGP</span>63,870</div>
+        <div class="money-foot">
+          <span class="pill pill-outline" style="font-size:10.5px"><span class="ms" style="font-size:13px">lock</span><span data-ar="نسبة ثابتة 15%">15% Fixed Take Rate</span></span>
+          <span class="take-rate" aria-hidden="true"><i></i></span>
+        </div>
+      </article>
+
+      <article class="card money-card">
+        <div class="money-head">
+          <span class="label"><span class="icon-round"><span class="ms">account_balance</span></span><span><span data-ar="صافي مستحقات الحرفيين (85%)">Net Owed to Artisans (85%)</span><small data-ar="المدفوعات الصادرة">Disbursements</small></span></span>
+          <button class="icon-btn" type="button" data-action="toast" data-toast-en="Payout schedule" data-toast-ar="جدول الصرف" aria-label="View"><span class="ms">visibility</span></button>
+        </div>
+        <div class="money-value"><span class="cur">EGP</span>361,930</div>
+        <div class="money-foot">
+          <span class="pill pill-mint" style="font-size:10.5px"><span class="ms" style="font-size:13px">check_circle</span><span data-ar="صافي الصرف 85%">85% Net Payout</span></span>
+          <span class="ring-note"><span class="ring"></span><b style="color:var(--mint-deep)">85.0%</b></span>
+        </div>
+      </article>
+    </section>
+
+    <div data-filter-area="payments" id="paymentsArea">
+      <div class="toolbar-line" style="justify-content:space-between">
+        <div class="seg">
+          <button type="button" class="active" data-filter="all"><span data-ar="كل المعاملات">All Transactions</span> <span style="font-weight:600;opacity:.6">1,842</span></button>
+          <button type="button" data-filter="paid"><span class="dot dot-mint"></span><span data-ar="مدفوعة">Paid</span></button>
+          <button type="button" data-filter="pending"><span class="dot dot-amber"></span><span data-ar="معلّقة">Pending</span></button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label class="search" style="min-width:300px">
+            <span class="ms">search</span>
+            <input type="search" data-filter-search placeholder="Search by ID, Artisan, or Method…" data-ar-ph="ابحث بالرقم أو الحرفي أو طريقة الدفع...">
+          </label>
+          <button class="btn btn-primary" type="button" data-export="paymentsTable"><span class="ms">download</span><span data-ar="تصدير CSV">Export CSV</span></button>
+        </div>
+      </div>
+
+      <section class="card" style="overflow:hidden">
+        <div class="table-wrap">
+          <table class="data" id="paymentsTable" style="min-width:1100px">
+            <thead>
+              <tr>
+                <th data-ar="المعاملة / الطلب">Transaction / Order</th>
+                <th data-ar="الحرفي">Artisan</th>
+                <th data-ar="طريقة الدفع">Payment Method</th>
+                <th class="num" data-ar="إجمالي المبلغ">Total Amount</th>
+                <th class="num" data-ar="العمولة (15%)">Commission (15%)</th>
+                <th class="num" data-ar="صافي الصرف (85%)">Net Payout (85%)</th>
+                <th data-ar="الحالة">Status</th>
+                <th class="num" data-ar="التاريخ والوقت">Date &amp; Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-filter-item data-filter-value="paid">
+                <td>
+                  <div class="strong" style="font-size:12.5px">#TXN-9012</div>
+                  <div class="muted" style="font-size:10px;margin-top:2px" data-ar="مرجع: #ORD-4821">Ref: #ORD-4821</div>
+                </td>
+                <td>
+                  <div class="cell-user">
+                    <img src="/admin-assets/img/p1.jpg" alt="Tarek El-Kabbani" class="thumb" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
+                    <div>
+                      <div class="name" style="font-size:13px" data-ar="طارق القباني">Tarek El-Kabbani</div>
+                      <div class="sub" data-ar="سباك أول • رقم: #ART-104">Master Plumber • ID: #ART-104</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="method vodafone"><span class="dot"></span><span data-ar="فودافون كاش">Vodafone Cash</span></span></td>
+                <td class="num"><div class="amount-cell"><small>EGP</small>1,200.00</div></td>
+                <td class="num"><div class="amount-cell" style="font-weight:500;color:var(--muted-2);font-size:12px">EGP 180.00</div></td>
+                <td class="num"><div class="amount-cell mint-amount"><small style="color:var(--mint-deep)">EGP</small>1,020.00</div></td>
+                <td><span class="status status-green"><span class="dot"></span><span data-ar="مدفوعة">Paid</span></span></td>
+                <td class="num"><div class="date-cell">28 Nov 2026<br>14:24<br><span class="muted" style="font-size:9px">GMT+2</span></div></td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="paid">
+                <td>
+                  <div class="strong" style="font-size:12.5px">#TXN-9013</div>
+                  <div class="muted" style="font-size:10px;margin-top:2px" data-ar="مرجع: #ORD-4822">Ref: #ORD-4822</div>
+                </td>
+                <td>
+                  <div class="cell-user">
+                    <img src="/admin-assets/img/p2.jpg" alt="Hassan Mansour" class="thumb" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
+                    <div>
+                      <div class="name" style="font-size:13px">Hassan Mansour</div>
+                      <div class="sub" data-ar="كهربائي • رقم: #ART-218">Electrician • ID: #ART-218</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="method instapay"><span class="dot"></span><span data-ar="إنستاباي">InstaPay</span></span></td>
+                <td class="num"><div class="amount-cell"><small>EGP</small>2,450.00</div></td>
+                <td class="num"><div class="amount-cell" style="font-weight:500;color:var(--muted-2);font-size:12px">EGP 367.50</div></td>
+                <td class="num"><div class="amount-cell mint-amount"><small style="color:var(--mint-deep)">EGP</small>2,082.50</div></td>
+                <td><span class="status status-green"><span class="dot"></span><span data-ar="مدفوعة">Paid</span></span></td>
+                <td class="num"><div class="date-cell">28 Nov 2026<br>12:10<br><span class="muted" style="font-size:9px">GMT+2</span></div></td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="pending">
+                <td>
+                  <div class="strong" style="font-size:12.5px">#TXN-9014</div>
+                  <div class="muted" style="font-size:10px;margin-top:2px" data-ar="مرجع: #ORD-4825">Ref: #ORD-4825</div>
+                </td>
+                <td>
+                  <div class="cell-user">
+                    <img src="/admin-assets/img/p3.jpg" alt="Mahmoud Salama" class="thumb" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
+                    <div>
+                      <div class="name" style="font-size:13px">Mahmoud Salama</div>
+                      <div class="sub" data-ar="أعمال خشبية مخصصة • رقم: #ART-089">Custom Woodwork • ID: #ART-089</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="method cod"><span class="ms">payments</span><span data-ar="الدفع عند الاستلام">Cash on Delivery</span></span></td>
+                <td class="num"><div class="amount-cell"><small>EGP</small>850.00</div></td>
+                <td class="num"><div class="amount-cell" style="font-weight:500;color:var(--muted-2);font-size:12px">EGP 127.50</div></td>
+                <td class="num"><div class="amount-cell"><small>EGP</small>722.50</div></td>
+                <td><span class="status status-amber"><span class="dot"></span><span data-ar="معلّقة">Pending</span></span></td>
+                <td class="num"><div class="date-cell">27 Nov 2026<br>18:45<br><span class="muted" style="font-size:9px">GMT+2</span></div></td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="paid">
+                <td>
+                  <div class="strong" style="font-size:12.5px">#TXN-9015</div>
+                  <div class="muted" style="font-size:10px;margin-top:2px" data-ar="مرجع: #ORD-4828">Ref: #ORD-4828</div>
+                </td>
+                <td>
+                  <div class="cell-user">
+                    <span class="initials" style="width:44px;height:44px">SA</span>
+                    <div>
+                      <div class="name" style="font-size:13px">Samira Abdel-Aziz</div>
+                      <div class="sub" data-ar="أخصائية تكييف • رقم: #ART-312">HVAC Specialist • ID: #ART-312</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="method vodafone"><span class="dot"></span><span data-ar="فودافون كاش">Vodafone Cash</span></span></td>
+                <td class="num"><div class="amount-cell"><small>EGP</small>3,100.00</div></td>
+                <td class="num"><div class="amount-cell" style="font-weight:500;color:var(--muted-2);font-size:12px">EGP 465.00</div></td>
+                <td class="num"><div class="amount-cell mint-amount"><small style="color:var(--mint-deep)">EGP</small>2,635.00</div></td>
+                <td><span class="status status-green"><span class="dot"></span><span data-ar="مدفوعة">Paid</span></span></td>
+                <td class="num"><div class="date-cell">27 Nov 2026<br>11:02<br><span class="muted" style="font-size:9px">GMT+2</span></div></td>
+              </tr>
+
+              <tr data-filter-item data-filter-value="pending">
+                <td>
+                  <div class="strong" style="font-size:12.5px">#TXN-9016</div>
+                  <div class="muted" style="font-size:10px;margin-top:2px" data-ar="مرجع: #ORD-4831">Ref: #ORD-4831</div>
+                </td>
+                <td>
+                  <div class="cell-user">
+                    <span class="initials" style="width:44px;height:44px">YF</span>
+                    <div>
+                      <div class="name" style="font-size:13px">Youssef Farouk</div>
+                      <div class="sub" data-ar="بنّاء تشطيبات • رقم: #ART-155">Finishing Mason • ID: #ART-155</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="method instapay"><span class="dot"></span><span data-ar="إنستاباي">InstaPay</span></span></td>
+                <td class="num"><div class="amount-cell"><small>EGP</small>5,600.00</div></td>
+                <td class="num"><div class="amount-cell" style="font-weight:500;color:var(--muted-2);font-size:12px">EGP 840.00</div></td>
+                <td class="num"><div class="amount-cell"><small>EGP</small>4,760.00</div></td>
+                <td><span class="status status-amber"><span class="dot"></span><span data-ar="معلّقة">Pending</span></span></td>
+                <td class="num"><div class="date-cell">26 Nov 2026<br>20:15<br><span class="muted" style="font-size:9px">GMT+2</span></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span data-ar="عرض 5 من 1,842 تسوية في القاهرة والجيزة">Showing 5 of 1,842 settlements across Cairo &amp; Giza</span>
+          <div class="pager">
+            <button type="button" aria-label="Previous" data-action="toast" data-toast-en="Previous page" data-toast-ar="الصفحة السابقة"><span class="ms">chevron_left</span></button>
+            <button type="button" class="active">1</button>
+            <button type="button" data-action="toast" data-toast-en="Page 2" data-toast-ar="الصفحة 2">2</button>
+            <button type="button" data-action="toast" data-toast-en="Page 3" data-toast-ar="الصفحة 3">3</button>
+            <span class="gap">…</span>
+            <button type="button" aria-label="Next" data-action="toast" data-toast-en="Next page" data-toast-ar="الصفحة التالية"><span class="ms">chevron_right</span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="/admin-assets/js/aid-amena.js"></script>
+</body>
+</html>

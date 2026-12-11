@@ -1,4 +1,5 @@
-
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 namespace AidAmena.DAL.Entities
 {
     public class Review

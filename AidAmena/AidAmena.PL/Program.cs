@@ -42,6 +42,16 @@ namespace AidAmena.PL
             builder.Services.AddScoped<IFileService, FileService>();
 
 
+            // Prototype authentication (temporary in-memory account store)
+            builder.Services.AddSingleton<IAuthService, AuthService>();
+            builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromHours(8);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+
             // Governorate
             builder.Services.AddScoped<IGovernorateRepo, GovernorateRepo>();
             builder.Services.AddScoped<IGovernorateService, GovernorateService>();
@@ -74,6 +84,7 @@ namespace AidAmena.PL
             app.UseHttpsRedirection();
             app.UseStaticFiles();   // keep it: uploaded files live in wwwroot/uploads
             app.UseRouting();
+            app.UseSession();
 
             app.UseAuthorization();
 

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Available jobs · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="artisan" data-title-en="Available jobs · Aid Amena" data-title-ar="طلبات متاحة · إيد أمينة">
+
+<aside class="dock" aria-label="Artisan navigation">
+  <a href="/Artisan" aria-label="Dashboard" data-label="Dashboard" data-label-ar="اللوحة"><span class="ms">space_dashboard</span></a>
+  <a href="/Artisan/Available" class="active" aria-current="page" aria-label="Available jobs" data-label="Available jobs" data-label-ar="طلبات متاحة"><span class="ms">work</span></a>
+  <a href="/Artisan/Jobs" aria-label="My jobs" data-label="My jobs" data-label-ar="شغلي"><span class="ms">assignment</span></a>
+  <a href="/Artisan/Earnings" aria-label="Earnings" data-label="Earnings" data-label-ar="الأرباح"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Artisan/Schedule" aria-label="Schedule" data-label="Schedule" data-label-ar="الجدول"><span class="ms">calendar_month</span></a>
+  <a href="/Artisan/Notifications" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Artisan/Profile" aria-label="Profile" data-label="Profile" data-label-ar="ملفي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Artisan">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Artisan/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <a class="avatar-btn" href="/Artisan/Profile" aria-label="Your profile"><img src="/account-assets/img/a2.jpg" alt="Mahmoud avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="12 طلب في نطاق 5 كم">12 requests within 5 km</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="طلبات متاحة قريبة منك">Available jobs near you</h1>
+      <div class="head-actions">
+        <div class="toggle-wrap">
+          <span class="switch on" role="switch" aria-checked="true" tabindex="0" data-action="toggle-availability" data-label-target="#availabilityLabel" aria-label="Availability"></span>
+          <span id="availabilityLabel" data-ar="متاح · يستقبل طلبات">Online · accepting jobs</span>
+        </div>
+      </div>
+    </div>
+
+    <div data-filter-area="available">
+      <div class="card card-pad" style="padding:14px 18px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <label class="search" style="flex:1;min-width:240px">
+            <span class="ms">search</span>
+            <input type="search" data-filter-search placeholder="Search requests…" data-ar-ph="ابحث في الطلبات…">
+          </label>
+          <span class="pill pill-mint"><span class="ms">payments</span><span data-ar="متوسط الطلب EGP 480">Avg. job EGP 480</span></span>
+        </div>
+        <div class="tabs" style="margin-top:14px">
+          <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span><span class="count" data-count="all">0</span></button>
+          <button type="button" data-filter="plumbing"><span data-ar="سباكة">Plumbing</span><span class="count" data-count="plumbing">0</span></button>
+          <button type="button" data-filter="electrical"><span data-ar="كهرباء">Electrical</span><span class="count" data-count="electrical">0</span></button>
+          <button type="button" data-filter="carpentry"><span data-ar="نجارة">Carpentry</span><span class="count" data-count="carpentry">0</span></button>
+          <button type="button" data-filter="ac"><span data-ar="تكييف">AC</span><span class="count" data-count="ac">0</span></button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
+
+        <article class="card card-pad" id="artisanRequestCard" data-filter-item data-filter-value="electrical">
+          <div class="card-head">
+            <div>
+              <div class="req-title" style="font-size:16px"><span data-ar="تغيير لوحة كهرباء">Replace breaker panel</span><span class="pill pill-soft"><span class="ms">bolt</span><span data-ar="كهرباء">Electrical</span></span></div>
+              <p class="card-sub" data-ar="المعادي · 3.2 كم · النهاردة مساءً">Maadi · 3.2 km · today afternoon</p>
+            </div>
+            <span class="status status-amber" data-request-state><span class="dot"></span><span data-ar="مفتوح">Open</span></span>
+          </div>
+          <p style="margin-top:12px;font-size:12.5px;line-height:1.7;color:var(--muted-2)" data-ar="لوحة قديمة بتفصل مع التكييف والغسالة، والسلك الرئيسي بيسخن. مطلوب لوحة جديدة بقواطع أوتوماتيك وتأريض سليم، وفحص كامل للدايرة.">Old panel trips with the AC and washing machine, and the main cable gets hot. Needs a new panel with automatic breakers, proper grounding and a full circuit check.</p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+            <span class="pill pill-soft"><span class="ms">sell</span><span data-ar="أساسي EGP 850">Base EGP 850</span></span>
+            <span class="pill pill-soft"><span class="ms">schedule</span><span data-ar="خلال ٤٨ ساعة">Within 48h</span></span>
+            <span class="pill pill-outline"><span class="ms">photo_camera</span><span data-ar="3 صور">3 photos</span></span>
+            <div style="margin-inline-start:auto;display:flex;gap:8px">
+              <button class="btn btn-sm btn-ghost" type="button" data-action="demo" data-toast-en="Request hidden from your feed (design preview)" data-toast-ar="تم إخفاء الطلب (معاينة تصميم)" data-ar="تجاهل">Decline</button>
+              <button class="btn btn-sm btn-primary" type="button" data-open-modal="offerModal"><span class="ms">send</span><span data-ar="ابعت عرض">Send offer</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card-pad" data-filter-item data-filter-value="plumbing">
+          <div class="card-head">
+            <div>
+              <div class="req-title" style="font-size:16px"><span data-ar="تسريب حوض المطبخ">Kitchen sink leak</span><span class="pill pill-soft"><span class="ms">water_drop</span><span data-ar="سباكة">Plumbing</span></span></div>
+              <p class="card-sub" data-ar="المعادي · 2.1 كم · النهاردة 6:30 م">Maadi · 2.1 km · today 6:30 PM</p>
+            </div>
+            <span class="status status-green"><span class="dot"></span><span data-ar="عاجل">Urgent</span></span>
+          </div>
+          <p style="margin-top:12px;font-size:12.5px;line-height:1.7;color:var(--muted-2)" data-ar="الميه بتسيل من تحت الحوض من امبارح. العميل جرب يربط الوصلة بس لسه بتنقط، ومحتاج جلدة وسيلكون.">Water has been dripping under the sink since yesterday. The customer tightened the coupling but it still leaks — needs a gasket and silicone.</p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+            <span class="pill pill-soft"><span class="ms">sell</span><span data-ar="أساسي EGP 320">Base EGP 320</span></span>
+            <span class="pill pill-soft"><span class="ms">schedule</span><span data-ar="النهاردة">Today</span></span>
+            <div style="margin-inline-start:auto;display:flex;gap:8px">
+              <button class="btn btn-sm btn-ghost" type="button" data-action="demo" data-toast-en="Request hidden from your feed (design preview)" data-toast-ar="تم إخفاء الطلب (معاينة تصميم)" data-ar="تجاهل">Decline</button>
+              <button class="btn btn-sm btn-primary" type="button" data-open-modal="offerModal"><span class="ms">send</span><span data-ar="ابعت عرض">Send offer</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card-pad" data-filter-item data-filter-value="carpentry">
+          <div class="card-head">
+            <div>
+              <div class="req-title" style="font-size:16px"><span data-ar="تركيب رفوف المكتب">Office shelves fitting</span><span class="pill pill-soft"><span class="ms">handyman</span><span data-ar="نجارة">Carpentry</span></span></div>
+              <p class="card-sub" data-ar="الدقي · 6.4 كم · بكرة الصبح">Dokki · 6.4 km · tomorrow morning</p>
+            </div>
+            <span class="status status-amber"><span class="dot"></span><span data-ar="مفتوح">Open</span></span>
+          </div>
+          <p style="margin-top:12px;font-size:12.5px;line-height:1.7;color:var(--muted-2)" data-ar="٤ رفوف خشب على الحيطة في مكتب صغير. العميل معاه الرفوف والمفصلات ومحتاج تركيب وضبط مستوي.">Four wooden shelves on the wall of a small office. The customer has the shelves and brackets and needs them fitted and levelled.</p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+            <span class="pill pill-soft"><span class="ms">sell</span><span data-ar="أساسي EGP 450">Base EGP 450</span></span>
+            <span class="pill pill-soft"><span class="ms">schedule</span><span data-ar="بكرة">Tomorrow</span></span>
+            <span class="pill pill-outline"><span class="ms">photo_camera</span><span data-ar="صورتين">2 photos</span></span>
+            <div style="margin-inline-start:auto;display:flex;gap:8px">
+              <button class="btn btn-sm btn-ghost" type="button" data-action="demo" data-toast-en="Request hidden from your feed (design preview)" data-toast-ar="تم إخفاء الطلب (معاينة تصميم)" data-ar="تجاهل">Decline</button>
+              <button class="btn btn-sm btn-primary" type="button" data-open-modal="offerModal"><span class="ms">send</span><span data-ar="ابعت عرض">Send offer</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card-pad" data-filter-item data-filter-value="ac">
+          <div class="card-head">
+            <div>
+              <div class="req-title" style="font-size:16px"><span data-ar="تنظيف تكييف سبليت">Split AC deep clean</span><span class="pill pill-soft"><span class="ms">ac_unit</span><span data-ar="تكييف">AC</span></span></div>
+              <p class="card-sub" data-ar="مدينة نصر · 7.8 كم · 30 نوفمبر">Nasr City · 7.8 km · 30 Nov</p>
+            </div>
+            <span class="status status-amber"><span class="dot"></span><span data-ar="مفتوح">Open</span></span>
+          </div>
+          <p style="margin-top:12px;font-size:12.5px;line-height:1.7;color:var(--muted-2)" data-ar="تكييف 1.5 حصان مش بينضف من سنتين، والتكييف ضعيف. مطلوب غسيل فلاتر وكويل وفحص الفريون.">A 1.5 HP unit hasn't been cleaned in two years and cools poorly. Needs filter and coil washing plus a refrigerant check.</p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">
+            <span class="pill pill-soft"><span class="ms">sell</span><span data-ar="أساسي EGP 450">Base EGP 450</span></span>
+            <span class="pill pill-soft"><span class="ms">schedule</span><span data-ar="30 نوفمبر">30 Nov</span></span>
+            <div style="margin-inline-start:auto;display:flex;gap:8px">
+              <button class="btn btn-sm btn-ghost" type="button" data-action="demo" data-toast-en="Request hidden from your feed (design preview)" data-toast-ar="تم إخفاء الطلب (معاينة تصميم)" data-ar="تجاهل">Decline</button>
+              <button class="btn btn-sm btn-primary" type="button" data-open-modal="offerModal"><span class="ms">send</span><span data-ar="ابعت عرض">Send offer</span></button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty-state" data-empty>
+        <span class="ic"><span class="ms">work_off</span></span>
+        <b data-ar="مفيش طلبات في التخصص ده">No requests in this trade</b>
+        <p data-ar="جرّب فلتر تاني — الطلبات بتتحدث كل دقيقة.">Try another filter — new requests land every minute.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Offer modal -->
+<div class="modal-backdrop" id="offerModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt">
+        <h2 data-ar="ابعت عرضك">Send your offer</h2>
+        <p data-ar="لعرض العميل — السعر النهائي بعد المعاينة.">Visible to the customer — final price follows inspection.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field">
+          <label data-ar="قيمة العرض (EGP)">Offer amount (EGP)</label>
+          <input type="number" name="rate" min="0" required placeholder="790">
+        </div>
+        <div class="field">
+          <label data-ar="مدة التنفيذ">Estimated duration</label>
+          <select>
+            <option data-ar="ساعة">1 hour</option>
+            <option data-ar="2–3 ساعات">2–3 hours</option>
+            <option data-ar="نص يوم">Half day</option>
+            <option data-ar="يوم كامل">Full day</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label data-ar="ميعاد الزيارة">When can you visit?</label>
+        <select>
+          <option data-ar="النهاردة">Today</option>
+          <option data-ar="بكرة الصبح">Tomorrow morning</option>
+          <option data-ar="بكرة بعد الضهر">Tomorrow afternoon</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-ar="ملاحظة للعميل (اختياري)">Note to the customer (optional)</label>
+        <textarea placeholder="What's included, parts, warranty…" data-ar-ph="إيه اللي داخل في السعر، قطع الغيار، الضمان…"></textarea>
+      </div>
+      <div class="auth-note">
+        <span class="ms">info</span>
+        <span data-ar="عمولة المنصة 15% بتتخصم من قيمة الشغلانة بعد الإنجاز.">The platform's 15% commission is deducted from the job value after completion.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-close-modal data-ar="إلغاء">Cancel</button>
+      <button class="btn btn-primary" type="button" data-action="submit-offer"><span data-ar="ابعت العرض">Send offer</span><span class="ms">send</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+
