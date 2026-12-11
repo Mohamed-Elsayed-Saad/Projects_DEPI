@@ -16,5 +16,8 @@ namespace AidAmena.DAL.Repo.Abstraction
         (bool, string?, Certificate?) GetById(int certificateId);
 
         (bool, string?) Delete(int certificateId);
+
+        (bool, string?, List<Certificate>?) GetByArtisanId(string artisanId);
+
     }
 }

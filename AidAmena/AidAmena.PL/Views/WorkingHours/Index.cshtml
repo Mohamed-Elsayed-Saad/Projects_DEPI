@@ -1,0 +1,55 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model List<ArtisanWorkingHourViewModel>
+@{
+    ViewData["Title"] = "My Working Hours";
+}
+
+<h2>My Working Hours</h2>
+
+@if (TempData["Success"] != null)
+{
+    <p style="color:green">@TempData["Success"]</p>
+}
+@if (TempData["Error"] != null)
+{
+    <p style="color:red">@TempData["Error"]</p>
+}
+
+<a asp-action="Add">Add working hour</a>
+
+@if (!Model.Any())
+{
+    <p>You have not set your working hours yet.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Day</th>
+                <th>From</th>
+                <th>To</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var w in Model)
+            {
+                <tr>
+                    <td>@w.Day</td>
+                    <td>@w.FromTime.ToString("hh\\:mm tt")</td>
+                    <td>@w.ToTime.ToString("hh\\:mm tt")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@w.Id">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@w.Id" method="post" style="display:inline"
+                              onsubmit="return confirm('Delete this working hour?');">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Artisan" asp-action="MyProfile">Back to profile</a>

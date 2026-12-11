@@ -1,0 +1,59 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model PagedResult<ArtisanListItemVM>
+@{
+    ViewData["Title"] = "Artisans";
+    var filter = ViewBag.Filter as ArtisanFilterVM ?? new ArtisanFilterVM();
+}
+
+<h2>Artisans</h2>
+
+@if (TempData["Error"] != null)
+{
+    <p style="color:red">@TempData["Error"]</p>
+}
+
+<form method="get" asp-action="Index">
+    <label>Min rating</label>
+    <input type="number" name="MinRating" step="0.5" min="0" max="5" value="@filter.MinRating" />
+
+    <label>
+        <input type="checkbox" name="OnlyAvailable" value="true" @(filter.OnlyAvailable ? "checked" : "") />
+        Available only
+    </label>
+
+    <button type="submit">Search</button>
+</form>
+
+<hr />
+
+@if (!Model.Items.Any())
+{
+    <p>No artisans found.</p>
+}
+
+@foreach (var a in Model.Items)
+{
+    <div>
+        <h3>@a.Name</h3>
+        <p>Profession: @a.Profession</p>
+        <p>Rating: @a.AvgRating | Experience: @a.ExperienceYears years | Completed jobs: @a.CompletedJobs</p>
+        <p>Status: @a.AvailabilityStatus</p>
+        <a asp-action="Details" asp-route-id="@a.Id">View profile</a>
+    </div>
+    <hr />
+}
+
+@if (Model.TotalPages > 1)
+{
+    <div>
+        @for (var i = 1; i <= Model.TotalPages; i++)
+        {
+            <a asp-action="Index"
+               asp-route-Page="@i"
+               asp-route-MinRating="@filter.MinRating"
+               asp-route-OnlyAvailable="@filter.OnlyAvailable"
+               asp-route-CityId="@filter.CityId"
+               asp-route-SubCategoryId="@filter.SubCategoryId">@i</a>
+        }
+    </div>
+}

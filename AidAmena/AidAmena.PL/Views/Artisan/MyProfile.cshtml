@@ -1,0 +1,26 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model ArtisanProfileVM
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<h2>My Profile</h2>
+
+@if (TempData["Success"] != null)
+{
+    <p style="color:green">@TempData["Success"]</p>
+}
+
+<p>Profession: @Model.Profession</p>
+<p>Experience: @Model.ExperienceYears years</p>
+<p>Verification: @Model.VerificationStatus</p>
+<p>Availability: @Model.AvailabilityStatus</p>
+<p>Balance: @Model.Balance</p>
+<p>Rating: @Model.AvgRating | Completed jobs: @Model.CompletedJobs</p>
+
+<a asp-action="Edit">Edit profile</a>
+<a asp-action="ManageSpecializations">Manage specializations</a>
+<a asp-action="ManageServiceAreas">Manage service areas</a>
+<a asp-controller="Certificate" asp-action="Index">My certificates</a>
+<a asp-controller="WorkingHours" asp-action="Index">My working hours</a>
+<a asp-controller="Portfolio" asp-action="Index">My portfolio</a>

@@ -1,7 +1,7 @@
 ﻿
 namespace AidAmena.DAL.Entities
 {
-    public class ArtisanWorkingHour
+    public class ArtisanWorkingHour : AdminConfigration
     {
         
         public int Id { get; set; }
@@ -16,9 +16,9 @@ namespace AidAmena.DAL.Entities
         public TimeOnly ToTime { get; set; }
 
         // Foreign Key
-        public string? ArtisanID { get; set; }
+        public string ArtisanId { get; set; }
 
-        [ForeignKey("Artisans")]
-        public List<Artisan>? Artisans { get; set; }
+        [ForeignKey(nameof(ArtisanId))]
+        public Artisan Artisan { get; set; }
     }
 }

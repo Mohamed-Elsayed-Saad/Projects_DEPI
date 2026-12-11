@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
+
 namespace AidAmena.DAL.Entities
 {
     public class Artisan : AdminConfigration
@@ -14,8 +16,11 @@ namespace AidAmena.DAL.Entities
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.UnderReview;
 
         public AvailabilityStatus AvailabilityStatus { get; set; }// حاله العاميل متاح ولا لا 
+        [Precision(18, 2)]
 
         public decimal Balance { get; set; }// الرصيد 
+        [Precision(18, 2)]
+
 
         public decimal AvgRating {  get; set; }
 
@@ -39,12 +44,9 @@ namespace AidAmena.DAL.Entities
         public string UserId { get; set; }
         public User User { get; set; }
 
-        
-        [ForeignKey("VerifiedBy")]
-        public int? VerifiedByAdminId { get; set; }
-        public Admin VerifiedBy { get; set; }
-
-     
+        [ForeignKey(nameof(VerifiedBy))]
+        public string? VerifiedByAdminId { get; set; }
+        public Admin? VerifiedBy { get; set; }
         public List<City> ServedCities { get; set; } = new();
 
        

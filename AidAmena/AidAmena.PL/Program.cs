@@ -4,6 +4,7 @@ using AidAmena.BLL.Services;
 using AidAmena.DAL.Database;
 using AidAmena.DAL.Repo.Abstraction;
 using AidAmena.DAL.Repo.Implemention;
+using Microsoft.EntityFrameworkCore;
 
 namespace AidAmena.PL
 {
@@ -18,6 +19,28 @@ namespace AidAmena.PL
 
             // Database
             builder.Services.AddScoped<AidAmenaDbContext>();
+            builder.Services.AddDbContext<AidAmenaDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            // Artisan
+            builder.Services.AddScoped<IArtisanRepo, ArtisanRepo>();
+            builder.Services.AddScoped<IArtisanService, ArtisanService>();
+
+            // Certificate
+            builder.Services .AddScoped<ICertificateRepo, CertificateRepo>();
+            builder.Services.AddScoped<ICertificateService, CertificateService>();
+
+            // PortfolioItem
+            builder.Services.AddScoped<IPortfolioItemRepo, PortfolioItemRepo>();
+            builder.Services.AddScoped<IPortfolioItemService, PortfolioItemService>();
+            //builder.Services.AddScoped<IPortfolioService, PortfolioService>();
+
+            // ArtisanWorkingHour
+            builder.Services.AddScoped<IArtisanWorkingHourRepo, ArtisanWorkingHourRepo>();
+            builder.Services.AddScoped<IWorkingHourService, WorkingHourService>();
+
+            // FileService
+            builder.Services.AddScoped<IFileService, FileService>();
+
 
             // Governorate
             builder.Services.AddScoped<IGovernorateRepo, GovernorateRepo>();
@@ -49,6 +72,7 @@ namespace AidAmena.PL
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();   // keep it: uploaded files live in wwwroot/uploads
             app.UseRouting();
 
             app.UseAuthorization();

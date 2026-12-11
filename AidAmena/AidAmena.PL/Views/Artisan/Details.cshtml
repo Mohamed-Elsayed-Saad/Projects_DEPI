@@ -1,0 +1,49 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model ArtisanDetailsVM
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<h2>@Model.Name</h2>
+<p>@Model.Profession | @Model.ExperienceYears years of experience</p>
+<p>Rating: @Model.AvgRating | Completed jobs: @Model.CompletedJobs | Status: @Model.AvailabilityStatus</p>
+
+<h4>Specializations</h4>
+<ul>
+    @foreach (var s in Model.SubCategories)
+    {
+        <li>@s</li>
+    }
+</ul>
+
+<h4>Service areas</h4>
+<ul>
+    @foreach (var c in Model.ServedCities)
+    {
+        <li>@c</li>
+    }
+</ul>
+
+<h4>Working hours</h4>
+<ul>
+    @foreach (var w in Model.WorkingHours)
+    {
+        <li>@w</li>
+    }
+</ul>
+
+<h4>Certificates</h4>
+<ul>
+    @foreach (var c in Model.Certificates)
+    {
+        <li>@c</li>
+    }
+</ul>
+
+<h4>Portfolio</h4>
+@foreach (var img in Model.PortfolioImages)
+{
+    <img src="@img" width="200" alt="Portfolio image" />
+}
+
+<p><a asp-action="Index">Back to list</a></p>

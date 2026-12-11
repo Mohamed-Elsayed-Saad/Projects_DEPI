@@ -1,0 +1,36 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model ArtisanWorkingHourViewModel
+@{
+    ViewData["Title"] = "Add Working Hour";
+}
+
+<h2>Add Working Hour</h2>
+
+<form asp-action="Add" method="post">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+
+    <div>
+        <label asp-for="Day"></label>
+        <select asp-for="Day" asp-items="Html.GetEnumSelectList<DayOfWeek>()"></select>
+        <span asp-validation-for="Day" style="color:red"></span>
+    </div>
+
+    <div>
+        <label asp-for="FromTime"></label>
+        <input asp-for="FromTime" type="time" />
+        <span asp-validation-for="FromTime" style="color:red"></span>
+    </div>
+
+    <div>
+        <label asp-for="ToTime"></label>
+        <input asp-for="ToTime" type="time" />
+        <span asp-validation-for="ToTime" style="color:red"></span>
+    </div>
+
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,21 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model ManageServiceAreasVM
+@{
+    ViewData["Title"] = "Manage Service Areas";
+}
+
+<h2>Manage Service Areas</h2>
+
+<form asp-action="ManageServiceAreas" method="post">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+
+    <p>Hold Ctrl (Cmd on Mac) to select more than one.</p>
+
+    <select asp-for="SelectedCityIds"
+            asp-items="Model.AvailableCities"
+            multiple size="10"></select>
+
+    <br />
+    <button type="submit">Save</button>
+    <a asp-action="MyProfile">Cancel</a>
+</form>
