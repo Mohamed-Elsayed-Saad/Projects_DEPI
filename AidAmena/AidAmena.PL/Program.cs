@@ -20,7 +20,7 @@ namespace AidAmena.PL
             // Database
             builder.Services.AddScoped<AidAmenaDbContext>();
             builder.Services.AddDbContext<AidAmenaDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
             // Artisan
             builder.Services.AddScoped<IArtisanRepo, ArtisanRepo>();
             builder.Services.AddScoped<IArtisanService, ArtisanService>();

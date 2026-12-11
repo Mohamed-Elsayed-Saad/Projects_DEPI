@@ -234,16 +234,3 @@ namespace AidAmena.PL.Controllers
 
     }
 
-
-
-////=======
-//using Microsoft.AspNetCore.Antiforgery;
-//using Microsoft.AspNetCore.Mvc;
-//using System.Text.Encodings.Web;
-
-//namespace AidAmena.PL.Controllers;
-
-//public sealed class ArtisanController : Controller
-//{
-//   
-//}
