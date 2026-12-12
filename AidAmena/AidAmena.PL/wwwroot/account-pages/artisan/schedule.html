@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="artisan" data-title-en="Schedule · Aid Amena" data-title-ar="الجدول · إيد أمينة">
+
+<aside class="dock" aria-label="Artisan navigation">
+  <a href="/Artisan" aria-label="Dashboard" data-label="Dashboard" data-label-ar="اللوحة"><span class="ms">space_dashboard</span></a>
+  <a href="/Artisan/Available" aria-label="Available jobs" data-label="Available jobs" data-label-ar="طلبات متاحة"><span class="ms">work</span></a>
+  <a href="/Artisan/Jobs" aria-label="My jobs" data-label="My jobs" data-label-ar="شغلي"><span class="ms">assignment</span></a>
+  <a href="/Artisan/Earnings" aria-label="Earnings" data-label="Earnings" data-label-ar="الأرباح"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Artisan/Schedule" class="active" aria-current="page" aria-label="Schedule" data-label="Schedule" data-label-ar="الجدول"><span class="ms">calendar_month</span></a>
+  <a href="/Artisan/Notifications" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Artisan/Profile" aria-label="Profile" data-label="Profile" data-label-ar="ملفي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Artisan">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Artisan/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <a class="avatar-btn" href="/Artisan/Profile" aria-label="Your profile"><img src="/account-assets/img/a2.jpg" alt="Mahmoud avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="23 – 29 نوفمبر 2026">23 – 29 November 2026</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="جدولك">Your schedule</h1>
+      <div class="head-actions">
+        <button class="btn btn-ghost" type="button" data-action="demo" data-toast-en="Previous week (design preview)" data-toast-ar="الأسبوع السابق (معاينة تصميم)" aria-label="Previous week"><span class="ms">chevron_left</span></button>
+        <span class="date-pill"><span class="ms">calendar_month</span><span data-ar="23 – 29 نوفمبر">23 – 29 Nov</span></span>
+        <button class="btn btn-ghost" type="button" data-action="demo" data-toast-en="Next week (design preview)" data-toast-ar="الأسبوع الجاي (معاينة تصميم)" aria-label="Next week"><span class="ms">chevron_right</span></button>
+        <button class="btn btn-primary" type="button" data-action="demo" data-toast-en="Block time off (design preview)" data-toast-ar="حجب وقت إجازة (معاينة تصميم)"><span class="ms">event_busy</span><span data-ar="وقت إجازة">Time off</span></button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:18px">
+      <div class="stat-mini"><div class="k" data-ar="شغل النهاردة">Today</div><div class="v">3 <small data-ar="شغلانات">jobs</small></div></div>
+      <div class="stat-mini"><div class="k" data-ar="شغل الأسبوع">This week</div><div class="v">9 <small data-ar="شغلانات">jobs</small></div></div>
+      <div class="stat-mini"><div class="k" data-ar="أرباح الأسبوع">Week earnings</div><div class="v">3,150 <small>EGP</small></div></div>
+      <div class="stat-mini"><div class="k" data-ar="وقت فاضي">Free slots</div><div class="v">4 <small data-ar="فترات">slots</small></div></div>
+    </div>
+
+    <div class="card card-pad">
+      <div class="cal-grid">
+        <div class="cal-day">
+          <div class="d"><span data-ar="الاتنين">Mon</span><span>23</span></div>
+          <div class="cal-event" data-ar="9:00 ص · تركيب رفوف">9:00 AM · Shelves</div>
+          <div class="cal-event soft" data-ar="4:00 م · معاينة">4:00 PM · Survey</div>
+        </div>
+        <div class="cal-day">
+          <div class="d"><span data-ar="التلات">Tue</span><span>24</span></div>
+          <div class="cal-event amber" data-ar="11:00 ص · تسريب">11:00 AM · Leak</div>
+          <div class="cal-event" data-ar="3:00 م · خلاط">3:00 PM · Faucet</div>
+        </div>
+        <div class="cal-day">
+          <div class="d"><span data-ar="الأربع">Wed</span><span>25</span></div>
+          <div class="cal-event soft" data-ar="1:00 م · تحويل">1:00 PM · Payout</div>
+        </div>
+        <div class="cal-day">
+          <div class="d"><span data-ar="الخميس">Thu</span><span>26</span></div>
+          <div class="cal-event" data-ar="10:00 ص · سخان">10:00 AM · Heater</div>
+          <div class="cal-event amber" data-ar="6:30 م · تسليك">6:30 PM · Drain</div>
+        </div>
+        <div class="cal-day">
+          <div class="d"><span data-ar="الجمعة">Fri</span><span>27</span></div>
+          <div class="cal-event soft" data-ar="يوم راحة">Day off</div>
+        </div>
+        <div class="cal-day today">
+          <div class="d" style="color:var(--mint-deep)"><span data-ar="السبت">Sat</span><span>28</span></div>
+          <div class="cal-event" data-ar="11:00 ص · رفوف">11:00 AM · Shelves</div>
+          <div class="cal-event amber" data-ar="6:30 م · تسريب">6:30 PM · Leak</div>
+          <div class="cal-event soft" data-ar="8:00 م · تقييم">8:00 PM · Review</div>
+        </div>
+        <div class="cal-day">
+          <div class="d"><span data-ar="الحد">Sun</span><span>29</span></div>
+          <div class="cal-event" data-ar="9:00 ص · سخان">9:00 AM · Heater</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft);font-size:10.5px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:3px;background:var(--mint-soft);border:1px solid #c9f2dc"></span><span data-ar="شغل مؤكد">Confirmed job</span></span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:3px;background:var(--amber-soft);border:1px solid #f3e2bf"></span><span data-ar="عاجل">Urgent</span></span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:3px;background:var(--soft);border:1px solid var(--line)"></span><span data-ar="معاينة / إداري">Survey / admin</span></span>
+      </div>
+    </div>
+
+    <section style="margin-top:22px">
+      <div class="card-head" style="margin-bottom:12px">
+        <div>
+          <h2 class="card-title sm" data-ar="الشغل القادم">Upcoming jobs</h2>
+          <p class="card-sub" data-ar="أقرب ٣ شغلانات مؤكدة">Next three confirmed jobs</p>
+        </div>
+        <a class="sec-link" href="/Artisan/Jobs"><span data-ar="كل الشغل">All jobs</span><span class="ms">arrow_forward</span></a>
+      </div>
+      <div class="requests-list">
+        <a class="request-card" href="/Artisan/Job">
+          <span class="req-icon"><span class="ms">shelves</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تركيب رفوف المكتب">Office shelves fitting</span><span class="pill pill-mint"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="جاري">Active</span></span></div>
+            <div class="req-meta"><span class="ms">schedule</span><span data-ar="السبت 11:00 ص">Sat 11:00 AM</span><span>·</span><span data-ar="الدقي">Dokki</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 450</b><span data-ar="صافي EGP 382.50">Net EGP 382.50</span></div>
+        </a>
+        <a class="request-card" href="/Artisan/Job">
+          <span class="req-icon amber"><span class="ms">water_drop</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تسريب حوض المطبخ">Kitchen sink leak</span><span class="pill pill-mint"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="السبت 6:30 م">Sat 6:30 PM</span></span></div>
+            <div class="req-meta"><span class="ms">schedule</span><span data-ar="السبت 6:30 م">Sat 6:30 PM</span><span>·</span><span data-ar="المعادي">Maadi</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 320</b><span data-ar="صافي EGP 272">Net EGP 272</span></div>
+        </a>
+        <a class="request-card" href="/Artisan/Job">
+          <span class="req-icon soft"><span class="ms">water_heater</span></span>
+          <div class="req-body">
+            <div class="req-title"><span data-ar="تركيب سخان مياه">Water heater install</span><span class="pill pill-soft"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="مجدول">Scheduled</span></span></div>
+            <div class="req-meta"><span class="ms">schedule</span><span data-ar="الحد 9:00 ص">Sun 9:00 AM</span><span>·</span><span data-ar="مدينة نصر">Nasr City</span></div>
+          </div>
+          <div class="req-amount"><b>EGP 350</b><span data-ar="صافي EGP 297.50">Net EGP 297.50</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,42 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model ArtisanEditVM
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<h2>Edit Profile</h2>
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+
+    <div>
+        <label asp-for="NationalId"></label>
+        <input asp-for="NationalId" />
+        <span asp-validation-for="NationalId" style="color:red"></span>
+    </div>
+
+    <div>
+        <label asp-for="Profession"></label>
+        <input asp-for="Profession" />
+        <span asp-validation-for="Profession" style="color:red"></span>
+    </div>
+
+    <div>
+        <label asp-for="ExperienceYears"></label>
+        <input asp-for="ExperienceYears" />
+        <span asp-validation-for="ExperienceYears" style="color:red"></span>
+    </div>
+
+    <div>
+        <label asp-for="AvailabilityStatus"></label>
+        <select asp-for="AvailabilityStatus"
+                asp-items="Html.GetEnumSelectList<AidAmena.DAL.Enum.AvailabilityStatus>()"></select>
+    </div>
+
+    <button type="submit">Save</button>
+    <a asp-action="MyProfile">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

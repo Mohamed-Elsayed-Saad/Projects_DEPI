@@ -8,6 +8,7 @@ namespace AidAmena.DAL.Entities
         public string Name { get; set; }
         public string Phone { get; set; }
         public string Email { get; set; }
+        public string PasswordHash { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
        public string Role { get; set; }
         public string Stauts { get; set; }

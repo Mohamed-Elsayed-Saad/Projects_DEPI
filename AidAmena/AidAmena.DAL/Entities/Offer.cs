@@ -24,7 +24,7 @@ namespace AidAmena.DAL.Entities
         public int ServiceRequestId { get; set; }
         public ServiceRequest ServiceRequest { get; set; }
 
-        public int ArtisanId { get; set; }
+        public string ArtisanId { get; set; }
         public Artisan Artisan { get; set; }
 
         #endregion

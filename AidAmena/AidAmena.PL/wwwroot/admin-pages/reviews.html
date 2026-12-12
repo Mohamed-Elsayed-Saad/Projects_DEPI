@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviews Management · Aid Amena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin-assets/css/base.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/admin-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-title-en="Reviews Management · Aid Amena" data-title-ar="إدارة التقييمات · إيد أمينة">
+
+<aside class="dock" aria-label="Main navigation">
+  <a href="/Admin" aria-label="Dashboard" data-label="Dashboard" data-label-ar="نظرة عامة"><span class="ms">grid_view</span></a>
+  <a href="/Admin/Users" aria-label="Users" data-label="Users" data-label-ar="المستخدمون"><span class="ms">group</span></a>
+  <a href="/Admin/Artisans" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون والتوثيق"><span class="ms">verified</span></a>
+  <a href="/Admin/Services" aria-label="Services" data-label="Services" data-label-ar="إدارة الخدمات"><span class="ms">build</span></a>
+  <a href="/Admin/Orders" aria-label="Orders" data-label="Orders" data-label-ar="متابعة الطلبات"><span class="ms">assignment</span></a>
+  <a href="/Admin/Payments" aria-label="Payments" data-label="Payments" data-label-ar="المدفوعات"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Admin/Reviews" class="active" aria-current="page" aria-label="Reviews" data-label="Reviews" data-label-ar="إدارة التقييمات"><span class="ms">star</span></a>
+  <a href="/Admin/Complaints" aria-label="Complaints" data-label="Complaints" data-label-ar="الشكاوى"><span class="ms">announcement</span></a>
+  <a href="/Admin/Settings" aria-label="Settings" data-label="Settings" data-label-ar="الإعدادات"><span class="ms">settings</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Admin">
+      <img src="/admin-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Admin/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <button class="avatar-btn" type="button" data-action="toast" data-toast-en="Signed in as Admin" data-toast-ar="مسجل الدخول كأدمن"><img src="/admin-assets/img/admin-reviews-management.jpg" alt="Admin avatar"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="إدارة التقييمات">Reviews Management</h1>
+      <div class="head-actions">
+        <button class="icon-btn" type="button" data-action="focus-search" aria-label="Search"><span class="ms">search</span></button>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Filter options" data-toast-ar="خيارات التصفية" aria-label="Filters"><span class="ms">tune</span></button>
+        <span class="date-pill"><span class="ms">calendar_today</span><span data-ar="آخر 30 يومًا">Last 30 Days</span><span class="ms" style="font-size:16px">expand_more</span></span>
+      </div>
+    </div>
+
+    <section class="card reviews-hero">
+      <div class="rep-left">
+        <span class="pill pill-mint" style="align-self:flex-start"><span class="ms" style="font-size:14px">verified</span><span data-ar="سمعة خدمة موثّقة">Verified Service Reputation</span></span>
+        <div class="rep-score"><strong>4.7</strong><span>/ 5.0</span></div>
+        <div class="stars">
+          <span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star_half</span>
+          <span class="pct">96.8%</span>
+        </div>
+        <p class="rep-copy" data-ar="استنادًا إلى 1,248 تقييمًا موثّقًا من طلبات رعاية وإصلاح مكتملة.">Based on 1,248 verified reviews from completed welfare &amp; repair orders.</p>
+        <span class="rep-chip"><span class="ms">trending_up</span><span data-ar="+4.2% في مؤشر الرضا العام هذا الشهر">+4.2% overall satisfaction index this month</span></span>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-head"><span data-ar="تحليل الدرجات">Score Breakdown</span><small data-ar="1,248 إجمالي التقييمات">1,248 Total Submissions</small></div>
+        <div class="bar-row"><span class="lab">5 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:78%"></span></span><b>78%</b></div>
+        <div class="bar-row"><span class="lab">4 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:14%"></span></span><b>14%</b></div>
+        <div class="bar-row"><span class="lab">3 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:5%"></span></span><b>5%</b></div>
+        <div class="bar-row"><span class="lab">2 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:2%"></span></span><b>2%</b></div>
+        <div class="bar-row"><span class="lab">1 <span class="ms" style="font-size:11px;color:var(--mint-deep)">star</span></span><span class="track"><span style="width:1%"></span></span><b>1%</b></div>
+      </div>
+    </section>
+
+    <div data-filter-area="reviews" id="reviewArea">
+      <div class="review-toolbar">
+        <div class="seg">
+          <button type="button" class="active" data-filter="published"><span data-ar="منشورة">Published</span> <span class="n">(1,214)</span></button>
+          <button type="button" data-filter="hidden"><span data-ar="مخفية">Hidden</span> <span class="n">(34)</span></button>
+        </div>
+        <label class="search" style="margin-inline-start:auto">
+          <span class="ms">search</span>
+          <input type="search" data-filter-search placeholder="Search customer, artisan, or comment keywords…" data-ar-ph="ابحث عن عميل أو حرفي أو كلمات في التعليق...">
+        </label>
+        <button class="icon-btn" type="button" data-action="toast" data-toast-en="Sort: newest first" data-toast-ar="الترتيب: الأحدث أولًا" aria-label="Sort"><span class="ms">sort</span></button>
+      </div>
+
+      <section class="review-grid">
+
+        <article class="card review-card" data-filter-item data-filter-value="published">
+          <div class="review-head">
+            <div class="avatar-ring"><img src="/admin-assets/img/r1.jpg" alt="Khaled El-Shazly" class="thumb"></div>
+            <div class="who">
+              <div class="nm">Khaled El-Shazly</div>
+              <div class="dt">24 Nov 2026 • 02:40 PM</div>
+            </div>
+            <span class="pill pill-mint" data-review-state><span data-ar="منشور">Live</span></span>
+          </div>
+          <div class="review-stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><b>5.0</b></div>
+          <p class="review-text" data-ar="&quot;خدمة احترافية استثنائية! وصل فني السباكة في الموعد المحدد بالضبط، وحدد تسريب المواسير المخفي بدقة عالية، وحافظ على نظافة المكان طوال فترة الإصلاح.&quot;">&ldquo;Exceptional professional service! The plumbing technician arrived strictly on schedule, diagnosed the hidden pipe leakage with high precision, and maintained immaculate cleanliness throughout the repair.&rdquo;</p>
+          <div class="review-meta">
+            <span class="tech"><span class="ms">plumbing</span><span data-ar="محمود السيد">Mahmoud El-Sayed</span></span>
+            <span class="trade" data-ar="سباكة">Plumbing</span>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-soft" type="button" data-action="hide-review"><span class="ms">visibility_off</span><span data-ar="إخفاء التقييم">Hide Review</span></button>
+          </div>
+        </article>
+
+        <article class="card review-card" data-filter-item data-filter-value="published">
+          <div class="review-head">
+            <div class="avatar-ring"><img src="/admin-assets/img/r2.jpg" alt="Noura Fahmy" class="thumb"></div>
+            <div class="who">
+              <div class="nm">Noura Fahmy</div>
+              <div class="dt">23 Nov 2026 • 11:15 AM</div>
+            </div>
+            <span class="pill pill-mint" data-review-state><span data-ar="منشور">Live</span></span>
+          </div>
+          <div class="review-stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><b>5.0</b></div>
+          <p class="review-text" data-ar="&quot;راضية جدًا عن إصلاح الكهرباء. قام طارق بإعادة الأسلاك بأمان، وشرح إجراءات السلامة بشفافية، وأنجز كل شيء في غضون ساعة. أنصح به بشدة!&quot;">&ldquo;Extremely satisfied with the electrical overhaul. Tariq provided safe rewiring, explained the safety measures transparently, and completed everything within an hour. Highly recommended!&rdquo;</p>
+          <div class="review-meta">
+            <span class="tech"><span class="ms">electric_bolt</span><span data-ar="طارق حسن">Tarek Hassan</span></span>
+            <span class="trade" data-ar="كهرباء">Electrical</span>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-soft" type="button" data-action="hide-review"><span class="ms">visibility_off</span><span data-ar="إخفاء التقييم">Hide Review</span></button>
+          </div>
+        </article>
+
+        <article class="card review-card" data-filter-item data-filter-value="published">
+          <div class="review-head">
+            <div class="avatar-ring"><img src="/admin-assets/img/r3.jpg" alt="Abdullah Kamel" class="thumb"></div>
+            <div class="who">
+              <div class="nm">Abdullah Kamel</div>
+              <div class="dt">22 Nov 2026 • 04:55 PM</div>
+            </div>
+            <span class="pill pill-mint" data-review-state><span data-ar="منشور">Live</span></span>
+          </div>
+          <div class="review-stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><b>5.0</b></div>
+          <p class="review-text" data-ar="&quot;انبهرت بمهارة النجارة! صنع أحمد تعزيزات لخزانة مخصصة بسلاسة تامة. كان دقيقًا ومحترمًا وترك الغرفة نظيفة تمامًا بعد الانتهاء.&quot;">&ldquo;Impressed by the carpentry mastery! Ahmed crafted custom cabinet reinforcements seamlessly. Punctual, respectful, and left the room spotless after completion.&rdquo;</p>
+          <div class="review-meta">
+            <span class="tech"><span class="ms">handyman</span><span data-ar="أحمد مصطفى">Ahmed Mostafa</span></span>
+            <span class="trade" data-ar="نجارة">Carpentry</span>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-soft" type="button" data-action="hide-review"><span class="ms">visibility_off</span><span data-ar="إخفاء التقييم">Hide Review</span></button>
+          </div>
+        </article>
+
+        <article class="card review-card" data-filter-item data-filter-value="published">
+          <div class="review-head">
+            <div class="avatar-ring"><img src="/admin-assets/img/r4.jpg" alt="Reem El-Gendy" class="thumb"></div>
+            <div class="who">
+              <div class="nm">Reem El-Gendy</div>
+              <div class="dt">21 Nov 2026 • 09:30 AM</div>
+            </div>
+            <span class="pill pill-mint" data-review-state><span data-ar="منشور">Live</span></span>
+          </div>
+          <div class="review-stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><b>5.0</b></div>
+          <p class="review-text" data-ar="&quot;تمت صيانة التكييف بسلاسة. عادت كفاءة التبريد إلى 100% وقدّم الفني إيصال ضمان رسمي.&quot;">&ldquo;Air conditioner maintenance was executed seamlessly. The cooling efficiency is back to 100% and the artisan provided an official warranty receipt.&rdquo;</p>
+          <div class="review-meta">
+            <span class="tech"><span class="ms">ac_unit</span><span data-ar="ياسر الفقي">Yasser Al-Fiqi</span></span>
+            <span class="trade" data-ar="تكييف وتبريد">AC &amp; Cooling</span>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-soft" type="button" data-action="hide-review"><span class="ms">visibility_off</span><span data-ar="إخفاء التقييم">Hide Review</span></button>
+          </div>
+        </article>
+
+        <article class="card review-card" data-filter-item data-filter-value="published">
+          <div class="review-head">
+            <div class="avatar-ring"><img src="/admin-assets/img/r5.jpg" alt="Fady Nabil" class="thumb"></div>
+            <div class="who">
+              <div class="nm">Fady Nabil</div>
+              <div class="dt">20 Nov 2026 • 06:12 PM</div>
+            </div>
+            <span class="pill pill-mint" data-review-state><span data-ar="منشور">Live</span></span>
+          </div>
+          <div class="review-stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><b>5.0</b></div>
+          <p class="review-text" data-ar="&quot;ضمان إيد أمينة الموثّق يمنح راحة البال. وصل الحرفي مستعدًا بجميع قطع الغيار المطلوبة وأنجز دهان الشقة بالكامل بلا أي عيوب.&quot;">&ldquo;Aid Amena&rsquo;s verified warranty gives peace of mind. The artisan arrived prepared with all required spare parts and completed the full apartment repaint flawlessly.&rdquo;</p>
+          <div class="review-meta">
+            <span class="tech"><span class="ms">format_paint</span><span data-ar="حسام كمال">Hossam Kamal</span></span>
+            <span class="trade" data-ar="دهانات وديكور">Painting &amp; Decor</span>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-soft" type="button" data-action="hide-review"><span class="ms">visibility_off</span><span data-ar="إخفاء التقييم">Hide Review</span></button>
+          </div>
+        </article>
+
+      </section>
+
+      <div class="card empty-state" data-empty>
+        <span class="ms">visibility_off</span>
+        <b data-ar="لا توجد تقييمات هنا">No reviews here</b>
+        <span data-ar="كل التقييمات في هذه القائمة منشورة حاليًا.">All reviews in this list are currently published.</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/admin-assets/js/aid-amena.js"></script>
+</body>
+</html>

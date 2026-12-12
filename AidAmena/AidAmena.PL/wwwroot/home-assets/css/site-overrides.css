@@ -1,0 +1,15 @@
+.menu-toggle{display:none;border:1px solid var(--line);background:#fff;border-radius:12px;width:42px;height:42px;padding:11px;cursor:pointer;color:var(--ink)}
+.menu-toggle span{display:block;height:2px;background:currentColor;margin:4px 0;border-radius:2px;transition:transform .2s,opacity .2s}
+.home-feedback{display:none;margin:0;padding:8px 12px;color:var(--brand);font-size:13px;font-weight:600}
+.home-feedback.is-visible{display:block}
+.cat-card.is-highlighted{outline:3px solid var(--lime);outline-offset:3px}
+@media(max-width:900px){
+  .pubnav{position:relative;flex-wrap:wrap;border-radius:24px;padding:8px 12px}
+  .menu-toggle{display:block;order:2;margin-inline-start:auto}
+  .nav-actions{order:3}
+  .pubnav .links{display:none;order:4;flex:0 0 100%;padding:12px 8px 6px;border-top:1px solid var(--line);flex-direction:column;gap:12px}
+  .pubnav-wrap.nav-open .links{display:flex}
+  .menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(6px) rotate(45deg)}
+  .menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-6px) rotate(-45deg)}
+}

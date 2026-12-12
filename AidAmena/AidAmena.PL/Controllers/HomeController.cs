@@ -1,4 +1,5 @@
 using AidAmena.PL.Models;
+using AidAmena.PL.Models.ViewModels.Home;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -8,7 +9,13 @@ namespace AidAmena.PL.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            return View(new HomePageViewModel
+            {
+                CustomerLoginUrl = Url.Action("CustomerLogin", "Auth") ?? "/Auth/CustomerLogin",
+                CustomerRegisterUrl = Url.Action("CustomerRegister", "Auth") ?? "/Auth/CustomerRegister",
+                ArtisanLoginUrl = Url.Action("ArtisanLogin", "Auth") ?? "/Auth/ArtisanLogin",
+                ArtisanRegisterUrl = Url.Action("ArtisanRegister", "Auth") ?? "/Auth/ArtisanRegister"
+            });
         }
 
         public IActionResult Privacy()

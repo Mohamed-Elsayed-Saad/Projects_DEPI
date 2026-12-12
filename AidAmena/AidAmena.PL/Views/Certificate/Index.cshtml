@@ -1,0 +1,39 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model List<CertificateViewModel>
+@{
+    ViewData["Title"] = "My Certificates";
+}
+
+<h2>My Certificates</h2>
+
+@if (TempData["Success"] != null)
+{
+    <p style="color:green">@TempData["Success"]</p>
+}
+@if (TempData["Error"] != null)
+{
+    <p style="color:red">@TempData["Error"]</p>
+}
+
+<a asp-action="Create">Add certificate</a>
+
+@if (!Model.Any())
+{
+    <p>You have not added any certificates yet.</p>
+}
+
+@foreach (var c in Model)
+{
+    <div>
+        <h4>@c.CertificateName</h4>
+        <a href="@c.FileUrl" target="_blank">View file</a>
+
+        <form asp-action="Delete" asp-route-id="@c.Id" method="post"
+              onsubmit="return confirm('Delete this certificate?');">
+            <button type="submit">Delete</button>
+        </form>
+    </div>
+    <hr />
+}
+
+<a asp-controller="Artisan" asp-action="MyProfile">Back to profile</a>

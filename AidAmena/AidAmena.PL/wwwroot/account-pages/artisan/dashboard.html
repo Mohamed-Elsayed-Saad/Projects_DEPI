@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artisan dashboard · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="artisan" data-title-en="Artisan dashboard · Aid Amena" data-title-ar="لوحة الحرفي · إيد أمينة">
+
+<aside class="dock" aria-label="Artisan navigation">
+  <a href="/Artisan" class="active" aria-current="page" aria-label="Dashboard" data-label="Dashboard" data-label-ar="اللوحة"><span class="ms">space_dashboard</span></a>
+  <a href="/Artisan/Available" aria-label="Available jobs" data-label="Available jobs" data-label-ar="طلبات متاحة"><span class="ms">work</span></a>
+  <a href="/Artisan/Jobs" aria-label="My jobs" data-label="My jobs" data-label-ar="شغلي"><span class="ms">assignment</span></a>
+  <a href="/Artisan/Earnings" aria-label="Earnings" data-label="Earnings" data-label-ar="الأرباح"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Artisan/Schedule" aria-label="Schedule" data-label="Schedule" data-label-ar="الجدول"><span class="ms">calendar_month</span></a>
+  <a href="/Artisan/Notifications" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Artisan/Profile" aria-label="Profile" data-label="Profile" data-label-ar="ملفي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Artisan">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Artisan/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <a class="avatar-btn" href="/Artisan/Profile" aria-label="Your profile"><img src="/account-assets/img/a2.jpg" alt="Mahmoud avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026 · القاهرة">Saturday, 28 November 2026 · Cairo</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="أهلًا محمود">Welcome back, Mahmoud</h1>
+      <div class="head-actions">
+        <div class="toggle-wrap">
+          <span class="switch on" role="switch" aria-checked="true" tabindex="0" data-action="toggle-availability" data-label-target="#availabilityLabel" aria-label="Availability"></span>
+          <span id="availabilityLabel" data-ar="متاح · يستقبل طلبات">Online · accepting jobs</span>
+        </div>
+        <a class="btn btn-ghost" href="/Artisan/Available"><span class="ms">work</span><span data-ar="الطلبات المتاحة">Available jobs</span></a>
+      </div>
+    </div>
+
+    <section class="kpi-row" aria-label="Your numbers">
+      <article class="card kpi">
+        <div class="kpi-top">
+          <span class="icon-round"><span class="ms">account_balance_wallet</span></span>
+          <span class="trend"><span class="ms">trending_up</span>+EGP 1,240</span>
+        </div>
+        <div class="kpi-label" data-ar="الرصيد المتاح">Available balance</div>
+        <div class="kpi-value"><span class="cur">EGP</span>8,420</div>
+        <div class="kpi-foot" data-ar="بيتحول بعد كل شغلانة">Settles after each job</div>
+      </article>
+
+      <article class="card kpi">
+        <div class="kpi-top">
+          <span class="icon-round"><span class="ms">task_alt</span></span>
+          <span class="trend"><span class="ms">bolt</span><span data-ar="+2 النهاردة">+2 today</span></span>
+        </div>
+        <div class="kpi-label" data-ar="شغلانات الأسبوع">Jobs this week</div>
+        <div class="kpi-value">9</div>
+        <div class="kpi-foot" data-ar="3 لسه متجدولة">3 still scheduled</div>
+      </article>
+
+      <article class="card kpi">
+        <div class="kpi-top">
+          <span class="icon-round amber"><span class="ms">star</span></span>
+          <span class="trend amber" data-ar="أعلى 5%">Top 5%</span>
+        </div>
+        <div class="kpi-label" data-ar="التقييم">Rating</div>
+        <div class="kpi-value">4.9</div>
+        <div class="kpi-foot" data-ar="من 184 تقييم">From 184 reviews</div>
+      </article>
+
+      <article class="card kpi">
+        <div class="kpi-top">
+          <span class="icon-round"><span class="ms">how_to_reg</span></span>
+          <span class="trend" data-ar="مستقر">Steady</span>
+        </div>
+        <div class="kpi-label" data-ar="قبول العروض">Acceptance rate</div>
+        <div class="kpi-value">96<small style="font-size:18px">%</small></div>
+        <div class="kpi-foot" data-ar="آخر ٣٠ يوم">Last 30 days</div>
+      </article>
+    </section>
+
+    <div class="split-wide" style="margin-top:22px">
+      <div style="display:flex;flex-direction:column;gap:18px">
+
+        <article class="card card-pad" id="artisanRequestCard">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow" style="margin:0 0 6px"><span class="dot"></span><span data-ar="طلب جديد قريب منك">New request near you</span></div>
+              <h2 class="card-title" data-ar="تغيير لوحة كهرباء">Replace breaker panel</h2>
+              <p class="card-sub" data-ar="المعادي · 3.2 كم منك · النهاردة مساءً">Maadi · 3.2 km away · today afternoon</p>
+            </div>
+            <span class="status status-amber" data-request-state><span class="dot"></span><span data-ar="مفتوح">Open</span></span>
+          </div>
+          <p style="margin-top:12px;font-size:12.5px;line-height:1.7;color:var(--muted-2)" data-ar="لوحة قديمة بتفصل مع التكييف والغسالة، والسلك الرئيسي بيسخن. مطلوب لوحة جديدة بقواطع أوتوماتيك وتأريض سليم.">Old panel trips with the AC and washing machine, and the main cable gets hot. Needs a new panel with automatic breakers and proper grounding.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <span class="pill pill-soft"><span class="ms">sell</span><span data-ar="السعر الأساسي EGP 850">Base tariff EGP 850</span></span>
+            <span class="pill pill-soft"><span class="ms">schedule</span><span data-ar="خلال ٤٨ ساعة">Within 48 hours</span></span>
+            <span class="pill pill-outline"><span class="ms">photo_camera</span><span data-ar="3 صور">3 photos</span></span>
+          </div>
+          <div class="row" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+            <button class="btn btn-primary" type="button" data-open-modal="offerModal"><span class="ms">send</span><span data-ar="ابعت عرض">Send offer</span></button>
+            <button class="btn btn-ghost" type="button" data-action="demo" data-toast-en="Request hidden from your feed (design preview)" data-toast-ar="تم إخفاء الطلب من قائمتك (معاينة تصميم)" data-ar="تجاهل">Decline</button>
+            <a class="btn btn-ghost" href="/Artisan/Available"><span data-ar="كل الطلبات">All requests</span><span class="ms">arrow_forward</span></a>
+          </div>
+        </article>
+
+        <section>
+          <div class="card-head" style="margin-bottom:12px">
+            <div>
+              <h2 class="card-title sm" data-ar="جدول النهاردة">Today's schedule</h2>
+              <p class="card-sub" data-ar="٣ شغلانات — أولهم 11:00 ص">3 jobs — first at 11:00 AM</p>
+            </div>
+            <a class="sec-link" href="/Artisan/Schedule"><span data-ar="الجدول">Schedule</span><span class="ms">arrow_forward</span></a>
+          </div>
+          <div class="requests-list">
+            <a class="request-card" href="/Artisan/Job">
+              <span class="req-icon"><span class="ms">shelves</span></span>
+              <div class="req-body">
+                <div class="req-title"><span data-ar="تركيب رفوف المكتب">Office shelves fitting</span><span class="pill pill-mint"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="بدأت">Started</span></span></div>
+                <div class="req-meta"><span class="ms">schedule</span><span>11:00 AM</span><span>·</span><span data-ar="الدقي">Dokki</span><span>·</span><span data-ar="نور ع.">Nour A.</span></div>
+              </div>
+              <div class="req-amount"><b>EGP 450</b><span data-ar="في الضمان">Escrow</span></div>
+            </a>
+            <a class="request-card" href="/Artisan/Job">
+              <span class="req-icon amber"><span class="ms">water_drop</span></span>
+              <div class="req-body">
+                <div class="req-title"><span data-ar="تسريب حوض المطبخ">Kitchen sink leak</span><span class="pill pill-amber"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="6:30 م">6:30 PM</span></span></div>
+                <div class="req-meta"><span class="ms">schedule</span><span>6:30 PM</span><span>·</span><span data-ar="المعادي">Maadi</span><span>·</span><span data-ar="سارة ح.">Sara H.</span></div>
+              </div>
+              <div class="req-amount"><b>EGP 320</b><span data-ar="في الضمان">Escrow</span></div>
+            </a>
+            <a class="request-card" href="/Artisan/Job">
+              <span class="req-icon soft"><span class="ms">water_heater</span></span>
+              <div class="req-body">
+                <div class="req-title"><span data-ar="تركيب سخان مياه">Water heater install</span><span class="pill pill-soft"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="بكرة 9 ص">Tomorrow 9 AM</span></span></div>
+                <div class="req-meta"><span class="ms">schedule</span><span data-ar="بكرة">Tomorrow</span><span>·</span><span data-ar="مدينة نصر">Nasr City</span><span>·</span><span data-ar="عمر س.">Omar S.</span></div>
+              </div>
+              <div class="req-amount"><b>EGP 350</b><span data-ar="مجدول">Scheduled</span></div>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:18px">
+        <div class="wallet-card">
+          <div class="k" data-ar="محفظتك">Your wallet</div>
+          <div class="v"><small>EGP</small> 8,420</div>
+          <div class="wallet-meta">
+            <div><b>EGP 1,200</b><span data-ar="قيد التسوية">Clearing</span></div>
+            <div><b>EGP 6,780</b><span data-ar="هذا الشهر">This month</span></div>
+            <div><b>EGP 2,150</b><span data-ar="آخر تحويل">Last payout</span></div>
+          </div>
+          <div class="row">
+            <button class="btn btn-accent btn-sm" type="button" data-action="demo" data-toast-en="Payout to your InstaPay account (design preview)" data-toast-ar="تحويل لحساب إنستاباي (معاينة تصميم)"><span class="ms">payments</span><span data-ar="اسحب">Withdraw</span></button>
+            <a class="btn btn-ghost btn-sm" href="/Artisan/Earnings"><span data-ar="كل الحركات">All transactions</span></a>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <h2 class="card-title sm" data-ar="أداؤك">Your performance</h2>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:13px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted-2)"><span data-ar="نسبة الإنجاز">Completion</span><b style="color:var(--ink)">98%</b></div>
+              <div style="height:6px;border-radius:999px;background:var(--line-soft);margin-top:6px"><div style="width:98%;height:100%;border-radius:999px;background:var(--mint)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted-2)"><span data-ar="قبول العروض">Acceptance</span><b style="color:var(--ink)">96%</b></div>
+              <div style="height:6px;border-radius:999px;background:var(--line-soft);margin-top:6px"><div style="width:96%;height:100%;border-radius:999px;background:var(--mint)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted-2)"><span data-ar="الرد خلال ساعة">Reply within an hour</span><b style="color:var(--ink)">91%</b></div>
+              <div style="height:6px;border-radius:999px;background:var(--line-soft);margin-top:6px"><div style="width:91%;height:100%;border-radius:999px;background:var(--amber)"></div></div>
+            </div>
+          </div>
+          <div class="auth-note" style="margin-top:14px"><span class="ms">workspace_premium</span><span data-ar="حرفي موثوق — أولوية في توزيع الطلبات.">Verified pro — priority in request dispatch.</span></div>
+        </div>
+
+        <div class="card card-pad">
+          <h2 class="card-title sm" data-ar="حالة التوثيق">Verification status</h2>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+            <div class="kyc-file"><span class="ms">badge</span><div><b data-ar="الرقم القومي">National ID</b><span data-ar="موثق">Verified</span></div><span class="ms ok" style="color:var(--mint-deep)">check_circle</span></div>
+            <div class="kyc-file"><span class="ms">gavel</span><div><b data-ar="السجل الجنائي">Criminal record</b><span data-ar="سليم · نوفمبر 2026">Clear · Nov 2026</span></div><span class="ms ok" style="color:var(--mint-deep)">check_circle</span></div>
+            <div class="kyc-file"><span class="ms">workspace_premium</span><div><b data-ar="رخصة النقابة">Trade licence</b><span data-ar="نقابة السباكين">Plumbers' guild</span></div><span class="ms ok" style="color:var(--mint-deep)">check_circle</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- Offer modal -->
+<div class="modal-backdrop" id="offerModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt">
+        <h2 data-ar="ابعت عرضك">Send your offer</h2>
+        <p data-ar="طلب: تغيير لوحة كهرباء · المعادي">Request: replace breaker panel · Maadi</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field">
+          <label data-ar="قيمة العرض (EGP)">Offer amount (EGP)</label>
+          <input type="number" name="rate" min="0" required placeholder="790">
+        </div>
+        <div class="field">
+          <label data-ar="مدة التنفيذ">Estimated duration</label>
+          <select>
+            <option data-ar="ساعة">1 hour</option>
+            <option data-ar="2–3 ساعات">2–3 hours</option>
+            <option data-ar="نص يوم">Half day</option>
+            <option data-ar="يوم كامل">Full day</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label data-ar="ميعاد الزيارة">When can you visit?</label>
+        <select>
+          <option data-ar="النهاردة">Today</option>
+          <option data-ar="بكرة الصبح">Tomorrow morning</option>
+          <option data-ar="بكرة بعد الضهر">Tomorrow afternoon</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-ar="ملاحظة للعميل (اختياري)">Note to the customer (optional)</label>
+        <textarea placeholder="What's included, parts, warranty…" data-ar-ph="إيه اللي داخل في السعر، قطع الغيار، الضمان…"></textarea>
+      </div>
+      <div class="auth-note">
+        <span class="ms">info</span>
+        <span data-ar="عمولة المنصة 15% بتتخصم من قيمة الشغلانة بعد الإنجاز.">The platform's 15% commission is deducted from the job value after completion.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-close-modal data-ar="إلغاء">Cancel</button>
+      <button class="btn btn-primary" type="button" data-action="submit-offer"><span data-ar="ابعت العرض">Send offer</span><span class="ms">send</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+

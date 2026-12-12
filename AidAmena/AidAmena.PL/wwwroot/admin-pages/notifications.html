@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications · Aid Amena Admin</title>
+<link rel="icon" href="/admin-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin-assets/css/base.css">
+<link rel="stylesheet" href="/admin-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/admin-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-title-en="Notifications · Aid Amena Admin" data-title-ar="الإشعارات · لوحة إيد أمينة">
+
+<aside class="dock" aria-label="Main navigation">
+  <a href="/Admin" aria-label="Dashboard" data-label="Dashboard" data-label-ar="نظرة عامة"><span class="ms">grid_view</span></a>
+  <a href="/Admin/Users" aria-label="Users" data-label="Users" data-label-ar="المستخدمون"><span class="ms">group</span></a>
+  <a href="/Admin/Artisans" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون والتوثيق"><span class="ms">verified</span></a>
+  <a href="/Admin/Services" aria-label="Services" data-label="Services" data-label-ar="إدارة الخدمات"><span class="ms">build</span></a>
+  <a href="/Admin/Orders" aria-label="Orders" data-label="Orders" data-label-ar="متابعة الطلبات"><span class="ms">assignment</span></a>
+  <a href="/Admin/Payments" aria-label="Payments" data-label="Payments" data-label-ar="المدفوعات"><span class="ms">account_balance_wallet</span></a>
+  <a href="/Admin/Reviews" aria-label="Reviews" data-label="Reviews" data-label-ar="إدارة التقييمات"><span class="ms">star</span></a>
+  <a href="/Admin/Complaints" aria-label="Complaints" data-label="Complaints" data-label-ar="الشكاوى"><span class="ms">announcement</span></a>
+  <a href="/Admin/Settings" aria-label="Settings" data-label="Settings" data-label-ar="الإعدادات"><span class="ms">settings</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Admin">
+      <img src="/admin-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <a class="icon-btn notif-dot" href="/Admin/Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+      <button class="avatar-btn" type="button" data-action="toast" data-toast-en="Signed in as Admin" data-toast-ar="مسجل الدخول كأدمن"><img src="/admin-assets/img/admin-overview.jpg" alt="Admin avatar"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="4 تنبيهات تحتاج إجراء">4 alerts need action</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="الإشعارات">Notifications</h1>
+      <div class="head-actions">
+        <button class="btn btn-ghost" type="button" data-action="mark-all-read"><span class="ms">done_all</span><span data-ar="علّم الكل كمقروء">Mark all as read</span></button>
+      </div>
+    </div>
+
+    <div data-filter-area="notifs">
+      <div class="card card-pad" style="padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="tabs">
+          <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span><span class="count" data-count="all">0</span></button>
+          <button type="button" data-filter="unread"><span data-ar="غير مقروء">Unread</span><span class="count" data-count="unread">0</span></button>
+          <button type="button" data-filter="read"><span data-ar="مقروء">Read</span><span class="count" data-count="read">0</span></button>
+        </div>
+        <span class="muted" style="margin-inline-start:auto;font-size:11px" data-ar="بيتحفظ آخر ٣٠ يوم">Kept for the last 30 days</span>
+      </div>
+
+      <div class="card card-pad" style="margin-top:14px;padding:14px 16px">
+        <div class="notif-row unread" data-filter-item data-filter-value="unread">
+          <span class="ic amber"><span class="ms">announcement</span></span>
+          <div class="body">
+            <b data-ar="شكوى مفتوحة محتاجة تدخل">Open complaint needs a decision</b>
+            <p data-ar="شريف بدوي فتح شكوى على الطلب #ORD-4817 (إصلاح سقف) — تم التصعيد للفريق تاني مرة.">Sherif Badawi escalated a complaint on #ORD-4817 (ceiling repair) — second escalation.</p>
+          </div>
+          <span class="when" data-ar="من 5 دقايق">5 min ago</span>
+          <button class="icon-btn" type="button" data-action="mark-read" aria-label="Mark as read" style="width:32px;height:32px"><span class="ms" style="font-size:17px">mark_email_read</span></button>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row unread" data-filter-item data-filter-value="unread">
+          <span class="ic"><span class="ms">verified</span></span>
+          <div class="body">
+            <b data-ar="حرفي جديد في انتظار التوثيق">New artisan awaiting verification</b>
+            <p data-ar="إبراهيم نبيل (نجارة) رفع الرقم القومي ورخصة النقابة — محتاج مراجعة.">Ibrahim Nabil (carpentry) uploaded his national ID and guild licence — needs review.</p>
+          </div>
+          <span class="when" data-ar="من 18 دقيقة">18 min ago</span>
+          <button class="icon-btn" type="button" data-action="mark-read" aria-label="Mark as read" style="width:32px;height:32px"><span class="ms" style="font-size:17px">mark_email_read</span></button>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row unread" data-filter-item data-filter-value="unread">
+          <span class="ic amber"><span class="ms">schedule</span></span>
+          <div class="body">
+            <b data-ar="طلب بانتظار الدفع أكتر من ٢٤ ساعة">Order pending payment over 24 h</b>
+            <p data-ar="#ORD-4819 (لوحة قواطع) مستني دفع EGP 600 — الحرفي هيتأثر في الترتيب.">#ORD-4819 (breaker panel) is waiting on EGP 600 — the artisan's ranking will be affected.</p>
+          </div>
+          <span class="when" data-ar="من ساعة">1 h ago</span>
+          <button class="icon-btn" type="button" data-action="mark-read" aria-label="Mark as read" style="width:32px;height:32px"><span class="ms" style="font-size:17px">mark_email_read</span></button>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row unread" data-filter-item data-filter-value="unread">
+          <span class="ic amber"><span class="ms">flag</span></span>
+          <div class="body">
+            <b data-ar="تقييم تم الإبلاغ عنه">Review flagged by an artisan</b>
+            <p data-ar="محمود السيد أبلغ عن تقييم 2★ محتوى على لغة غير لائقة — محتاج مراجعة.">Mahmoud El-Sayed flagged a 2★ review for inappropriate language — needs moderation.</p>
+          </div>
+          <span class="when" data-ar="من 3 ساعات">3 h ago</span>
+          <button class="icon-btn" type="button" data-action="mark-read" aria-label="Mark as read" style="width:32px;height:32px"><span class="ms" style="font-size:17px">mark_email_read</span></button>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row" data-filter-item data-filter-value="read">
+          <span class="ic"><span class="ms">payments</span></span>
+          <div class="body">
+            <b data-ar="تحويل الأرباح الشهري تم">Monthly payout run completed</b>
+            <p data-ar="اتحوّل EGP 38,420 لـ 46 حرفي عبر فوري — باقي 3 تحويلات معلقة لمراجعة البنك.">EGP 38,420 sent to 46 artisans via Fawry — 3 transfers still pending bank review.</p>
+          </div>
+          <span class="when" data-ar="أمس">Yesterday</span>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row" data-filter-item data-filter-value="read">
+          <span class="ic soft"><span class="ms">build</span></span>
+          <div class="body">
+            <b data-ar="تحديث أسعار الخدمات">Service tariffs updated</b>
+            <p data-ar="أسعار السباكة والكهرباء اتحدثت في كتالوج نوفمبر — راجع صفحة الخدمات.">Plumbing and electrical tariffs were updated in the November catalog — check the services page.</p>
+          </div>
+          <span class="when" data-ar="من 3 أيام">3 days</span>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row" data-filter-item data-filter-value="read">
+          <span class="ic soft"><span class="ms">security</span></span>
+          <div class="body">
+            <b data-ar="دخول جديد للوحة التحكم">New sign-in to the admin console</b>
+            <p data-ar="دخول من Chrome على Windows · القاهرة · 30 نوفمبر 9:12 ص.">Sign-in from Chrome on Windows · Cairo · 30 Nov 9:12 AM.</p>
+          </div>
+          <span class="when" data-ar="من 5 أيام">5 days</span>
+          <span class="unread-dot"></span>
+        </div>
+      </div>
+
+      <div class="empty-state" data-empty>
+        <span class="ic"><span class="ms">notifications_off</span></span>
+        <b data-ar="مفيش إشعارات هنا">No notifications here</b>
+        <p data-ar="جرّب فلتر تاني.">Try another filter.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/admin-assets/js/aid-amena.js"></script>
+</body>
+</html>
+

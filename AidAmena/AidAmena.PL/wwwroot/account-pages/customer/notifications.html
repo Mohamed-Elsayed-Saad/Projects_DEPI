@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications · Aid Amena</title>
+<link rel="icon" href="/account-assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/account-assets/css/base.css">
+<link rel="stylesheet" href="/account-assets/css/portal.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/account-assets/js/tailwind.setup.js"></script>
+</head>
+<body data-role="customer" data-title-en="Notifications · Aid Amena" data-title-ar="الإشعارات · إيد أمينة">
+
+<aside class="dock" aria-label="Customer navigation">
+  <a href="/Customer" aria-label="Home" data-label="Home" data-label-ar="الرئيسية"><span class="ms">home</span></a>
+  <a href="/Customer/Services" aria-label="Services" data-label="Services" data-label-ar="الخدمات"><span class="ms">grid_view</span></a>
+  <a href="/Customer/RequestNew" aria-label="New request" data-label="New request" data-label-ar="طلب جديد"><span class="ms">add_circle</span></a>
+  <a href="/Customer/Requests" aria-label="My requests" data-label="My requests" data-label-ar="طلباتي"><span class="ms">assignment</span></a>
+  <a href="/Customer/Favorites" aria-label="Favorites" data-label="Favorites" data-label-ar="المفضلة"><span class="ms">favorite</span></a>
+  <a href="/Customer/Notifications" class="active" aria-current="page" aria-label="Notifications" data-label="Notifications" data-label-ar="الإشعارات"><span class="ms">notifications</span></a>
+  <a href="/Customer/Profile" aria-label="Profile" data-label="Profile" data-label-ar="حسابي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+  <header class="topbar">
+    <a class="brand" href="/Customer">
+      <img src="/account-assets/img/logo.png" alt="Aid Amena">
+      <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+    </a>
+    <div class="top-actions">
+      <div class="lang">
+        <button data-lang="en" class="active" type="button">EN</button>
+        <span class="divider">|</span>
+        <button data-lang="ar" type="button">AR</button>
+      </div>
+      <button class="icon-btn notif-dot" type="button" aria-label="Notifications"><span class="ms">notifications</span></button>
+      <a class="avatar-btn" href="/Customer/Profile" aria-label="Your profile"><img src="/account-assets/img/c1.jpg" alt="Nour avatar"></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow"><span class="dot"></span><span data-ar="3 غير مقروءة">3 unread</span></div>
+
+    <div class="page-head">
+      <h1 data-ar="الإشعارات">Notifications</h1>
+      <div class="head-actions">
+        <button class="btn btn-ghost" type="button" data-action="mark-all-read"><span class="ms">done_all</span><span data-ar="علّم الكل كمقروء">Mark all as read</span></button>
+      </div>
+    </div>
+
+    <div data-filter-area="notifs">
+      <div class="card card-pad" style="padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="tabs">
+          <button type="button" class="active" data-filter="all"><span data-ar="الكل">All</span><span class="count" data-count="all">0</span></button>
+          <button type="button" data-filter="unread"><span data-ar="غير مقروء">Unread</span><span class="count" data-count="unread">0</span></button>
+        </div>
+        <span class="muted" style="margin-inline-start:auto;font-size:11px" data-ar="بيتحفظ آخر ٣٠ يوم">Kept for the last 30 days</span>
+      </div>
+
+      <div class="card card-pad" style="margin-top:14px;padding:14px 16px">
+        <div class="notif-row unread" data-filter-item data-filter-value="unread">
+          <span class="ic amber"><span class="ms">handshake</span></span>
+          <div class="body">
+            <b data-ar="عرض جديد على طلبك">New offer on your request</b>
+            <p data-ar="تارق حسن بعت عرض EGP 790 لتغيير لوحة الكهرباء — العرض متاح 22 ساعة.">Tarek Hassan sent a EGP 790 offer for the breaker panel — available for 22 hours.</p>
+          </div>
+          <span class="when" data-ar="من 5 دقايق">5 min ago</span>
+          <button class="icon-btn" type="button" data-action="mark-read" aria-label="Mark as read" style="width:32px;height:32px"><span class="ms" style="font-size:17px">mark_email_read</span></button>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row unread" data-filter-item data-filter-value="unread">
+          <span class="ic"><span class="ms">near_me</span></span>
+          <div class="body">
+            <b data-ar="الحرفي في الطريق">Your artisan is on the way</b>
+            <p data-ar="محمود السيد بدأ التحرك ناحيتك — يوصل خلال 18 دقيقة.">Mahmoud El-Sayed started heading your way — arriving in 18 minutes.</p>
+          </div>
+          <span class="when" data-ar="من 12 دقيقة">12 min ago</span>
+          <button class="icon-btn" type="button" data-action="mark-read" aria-label="Mark as read" style="width:32px;height:32px"><span class="ms" style="font-size:17px">mark_email_read</span></button>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row unread" data-filter-item data-filter-value="unread">
+          <span class="ic amber"><span class="ms">schedule</span></span>
+          <div class="body">
+            <b data-ar="العروض بتقفل قريب">Offers closing soon</b>
+            <p data-ar="5 عروض على طلب لوحة الكهرباء هتقفل بكرة 2:15 م.">5 offers on your breaker-panel request close tomorrow at 2:15 PM.</p>
+          </div>
+          <span class="when" data-ar="من ساعة">1 h ago</span>
+          <button class="icon-btn" type="button" data-action="mark-read" aria-label="Mark as read" style="width:32px;height:32px"><span class="ms" style="font-size:17px">mark_email_read</span></button>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row" data-filter-item data-filter-value="read">
+          <span class="ic"><span class="ms">task_alt</span></span>
+          <div class="body">
+            <b data-ar="تم تحرير دفعة الضمان">Escrow payment released</b>
+            <p data-ar="EGP 450 اتحررت لأحمد مصطفى بعد تأكيدك إن تركيب الرفوف تم.">EGP 450 was released to Ahmed Mostafa after you confirmed the shelves were fitted.</p>
+          </div>
+          <span class="when" data-ar="أمس">Yesterday</span>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row" data-filter-item data-filter-value="read">
+          <span class="ic soft"><span class="ms">star</span></span>
+          <div class="body">
+            <b data-ar="قيّم شغل محمود">Rate your last job</b>
+            <p data-ar="تنظيف التكييف تم — تقييمك بيساعد عملاء تانيين.">The AC clean is complete — your rating helps other customers.</p>
+          </div>
+          <span class="when" data-ar="3 أيام">3 days</span>
+          <span class="unread-dot"></span>
+        </div>
+
+        <div class="notif-row" data-filter-item data-filter-value="read">
+          <span class="ic soft"><span class="ms">receipt_long</span></span>
+          <div class="body">
+            <b data-ar="فاتورة نوفمبر جاهزة">Your November invoice is ready</b>
+            <p data-ar="تحميل الفاتورة من صفحة الطلبات — الإجمالي EGP 1,400.">Download it from your requests page — total EGP 1,400.</p>
+          </div>
+          <span class="when" data-ar="6 أيام">6 days</span>
+          <span class="unread-dot"></span>
+        </div>
+      </div>
+
+      <div class="empty-state" data-empty>
+        <span class="ic"><span class="ms">notifications_off</span></span>
+        <b data-ar="مفيش إشعارات هنا">Nothing here</b>
+        <p data-ar="كل الإشعارات مقروءة.">You're all caught up.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+</body>
+</html>
+

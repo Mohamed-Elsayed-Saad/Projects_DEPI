@@ -14,11 +14,10 @@ namespace AidAmena.DAL.Entities
             public DateTime? ModifiedOn { get; set; }
             
             public string? ModifierUser { get; set; }
-            
-            
-            public bool? IsDeleted { get; set; }
-            
-            public string? DeletedUser { get; set; }
+
+
+        public bool IsDeleted { get; set; } = false;
+        public string? DeletedUser { get; set; }
             
             public DateTime? DeletedOn { get; set; }
 
