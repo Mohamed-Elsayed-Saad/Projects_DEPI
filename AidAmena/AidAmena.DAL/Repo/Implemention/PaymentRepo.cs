@@ -3,7 +3,7 @@ using AidAmena.DAL.Entities;
 using AidAmena.DAL.Repo.Abstraction;
 using Microsoft.EntityFrameworkCore;
 
-namespace AidAmena.DAL.Repo.Impelementation
+namespace AidAmena.DAL.Repo.Implementation
 {
     public class PaymentRepo:IPaymentRepo
     {

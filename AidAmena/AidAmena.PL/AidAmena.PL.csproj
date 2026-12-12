@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AidAmena.BLL\AidAmena.BLL.csproj" />
+    <ProjectReference Include="..\AidAmena.DAL\AidAmena.DAL.csproj" />
   </ItemGroup>
 
 </Project>

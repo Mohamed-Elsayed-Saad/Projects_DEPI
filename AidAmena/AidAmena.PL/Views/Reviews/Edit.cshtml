@@ -1,0 +1,56 @@
+@using AidAmena.PL.Models.ViewModels
+@model ReviewViewModel
+
+@{
+    ViewData["Title"] = "Edit Review";
+}
+
+<h2>Edit Review</h2>
+
+<form asp-action="Edit" method="post">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Rating" class="form-label">Rating (1-5)</label>
+        <input asp-for="Rating" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="Rating" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Quality" class="form-label">Quality (1-5)</label>
+        <input asp-for="Quality" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="Quality" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Price" class="form-label">Price (1-5)</label>
+        <input asp-for="Price" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Punctuality" class="form-label">Punctuality (1-5)</label>
+        <input asp-for="Punctuality" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="Punctuality" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Communication" class="form-label">Communication (1-5)</label>
+        <input asp-for="Communication" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="Communication" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Comment" class="form-label">Comment</label>
+        <textarea asp-for="Comment" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Comment" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

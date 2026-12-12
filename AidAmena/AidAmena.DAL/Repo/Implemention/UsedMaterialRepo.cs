@@ -1,8 +1,10 @@
 ﻿using AidAmena.DAL.Database;
 using AidAmena.DAL.Entities;
-namespace AidAmena.DAL.Repo.Impelementation
+using AidAmena.DAL.Repo.Abstraction;
+using Microsoft.EntityFrameworkCore;
+namespace AidAmena.DAL.Repo.Implementation
 {
-    public class UsedMaterialRepo
+    public class UsedMaterialRepo : IUsedMaterialRepo
     {
         private readonly AidAmenaDbContext _context;
         public UsedMaterialRepo(AidAmenaDbContext context) => _context = context;
