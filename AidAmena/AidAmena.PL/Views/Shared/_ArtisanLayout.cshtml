@@ -1,0 +1,86 @@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "Artisan · Aid Amena";
+    var activeNav = ViewData["ActiveNav"]?.ToString() ?? "profile";
+    var userName = User?.Identity?.Name ?? Context.Session.GetString("Auth.UserName") ?? "Artisan";
+}
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title · Aid Amena</title>
+    <link rel="icon" href="/account-assets/img/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/account-assets/css/base.css" />
+    <link rel="stylesheet" href="/account-assets/css/portal.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/account-assets/js/tailwind.setup.js"></script>
+    <style>
+        .aa-alert { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 0.92rem; }
+        .aa-alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .aa-alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .aa-form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+        .aa-form-group label { font-size: 0.875rem; font-weight: 600; color: var(--ink, #111827); }
+        .aa-input, .aa-select { width: 100%; padding: 10px 14px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; background: #fff; font-size: 0.95rem; color: var(--ink, #111827); transition: border-color .15s, box-shadow .15s; }
+        .aa-input:focus, .aa-select:focus { outline: none; border-color: var(--mint, #10b981); box-shadow: 0 0 0 3px rgba(16, 185, 129, .14); }
+        .aa-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        .aa-badge-mint { background: #ecfdf5; color: #047857; }
+        .aa-badge-amber { background: #fffbeb; color: #b45309; }
+        .aa-badge-slate { background: #f1f5f9; color: #334155; }
+        .aa-chip-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+        .aa-chip { padding: 6px 12px; border-radius: 999px; background: #f8fafc; border: 1px solid var(--line, #e2e8f0); font-size: 0.875rem; font-weight: 500; color: var(--ink, #0f172a); }
+        .aa-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .aa-stat-card { padding: 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line, #e5e7eb); }
+        .aa-stat-card .k { font-size: 0.8rem; color: var(--muted, #64748b); margin-bottom: 4px; }
+        .aa-stat-card .v { font-size: 1.35rem; font-weight: 700; color: var(--ink, #0f172a); }
+        .aa-action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+        .aa-action-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line, #e5e7eb); background: #fff; text-decoration: none; color: inherit; font-weight: 600; transition: border-color .15s, transform .15s; }
+        .aa-action-tile:hover { border-color: var(--mint, #10b981); transform: translateY(-1px); }
+        .aa-action-tile .ms { color: var(--mint, #10b981); }
+        .aa-portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+        .aa-portfolio-grid img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line, #e5e7eb); }
+        .text-danger, .field-validation-error { color: #dc2626; font-size: 0.82rem; }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-role="artisan">
+
+<aside class="dock" aria-label="Artisan navigation">
+    <a asp-controller="Artisan" asp-action="Dashboard" class="@(activeNav == "dashboard" ? "active" : "")" aria-label="Dashboard" data-label="Dashboard" data-label-ar="اللوحة"><span class="ms">space_dashboard</span></a>
+    <a asp-controller="Artisan" asp-action="Index" class="@(activeNav == "browse" ? "active" : "")" aria-label="Artisans" data-label="Artisans" data-label-ar="الحرفيون"><span class="ms">groups</span></a>
+    <a asp-controller="Artisan" asp-action="Available" class="@(activeNav == "available" ? "active" : "")" aria-label="Available jobs" data-label="Available jobs" data-label-ar="طلبات متاحة"><span class="ms">work</span></a>
+    <a asp-controller="Artisan" asp-action="Jobs" class="@(activeNav == "jobs" ? "active" : "")" aria-label="My jobs" data-label="My jobs" data-label-ar="شغلي"><span class="ms">assignment</span></a>
+    <a asp-controller="Artisan" asp-action="Earnings" class="@(activeNav == "earnings" ? "active" : "")" aria-label="Earnings" data-label="Earnings" data-label-ar="الأرباح"><span class="ms">account_balance_wallet</span></a>
+    <a asp-controller="Artisan" asp-action="Schedule" class="@(activeNav == "schedule" ? "active" : "")" aria-label="Schedule" data-label="Schedule" data-label-ar="الجدول"><span class="ms">calendar_month</span></a>
+    <a asp-controller="Artisan" asp-action="MyProfile" class="@(activeNav == "profile" ? "active" : "")" aria-label="My Profile" data-label="Profile" data-label-ar="ملفي"><span class="ms">person</span></a>
+</aside>
+
+<div class="app-wrap">
+    <header class="topbar">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <img src="/account-assets/img/logo.png" alt="Aid Amena" />
+            <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
+        </a>
+        <div class="top-actions">
+            <div class="lang">
+                <button data-lang="en" class="active" type="button">EN</button>
+                <span class="divider">|</span>
+                <button data-lang="ar" type="button">AR</button>
+            </div>
+            <a class="icon-btn notif-dot" asp-controller="Artisan" asp-action="Notifications" aria-label="Notifications"><span class="ms">notifications</span></a>
+            <a class="avatar-btn" asp-controller="Artisan" asp-action="MyProfile" aria-label="@userName"><img src="/account-assets/img/a2.jpg" alt="@userName" /></a>
+        </div>
+    </header>
+
+    <main class="page">
+        @RenderBody()
+    </main>
+</div>
+
+<script src="/account-assets/js/aid-amena.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

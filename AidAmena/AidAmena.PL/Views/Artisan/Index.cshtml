@@ -1,54 +1,84 @@
-﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@using AidAmena.BLL.ViewModels.ArtisanViewmodel
 @model PagedResult<ArtisanListItemVM>
 @{
+    Layout = "_ArtisanLayout";
     ViewData["Title"] = "Artisans";
+    ViewData["ActiveNav"] = "browse";
     var filter = ViewBag.Filter as ArtisanFilterVM ?? new ArtisanFilterVM();
 }
 
-<h2>Artisans</h2>
+<div class="eyebrow"><span class="dot"></span><span data-ar="دليل الحرفيين">Artisans Directory</span></div>
+
+<div class="page-head">
+    <h1 data-ar="الحرفيون">Artisans</h1>
+</div>
 
 @if (TempData["Error"] != null)
 {
-    <p style="color:red">@TempData["Error"]</p>
+    <div class="aa-alert aa-alert-error">
+        <span class="ms">error</span>
+        <span>@TempData["Error"]</span>
+    </div>
 }
 
-<form method="get" asp-action="Index">
-    <label>Min rating</label>
-    <input type="number" name="MinRating" step="0.5" min="0" max="5" value="@filter.MinRating" />
+<section class="card card-pad" style="margin-bottom:18px">
+    <form method="get" asp-action="Index" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
+        <div style="min-width:180px">
+            <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px" data-ar="الحد الأدنى للتقييم">Min rating</label>
+            <input class="aa-input" type="number" name="MinRating" step="0.5" min="0" max="5" value="@filter.MinRating" placeholder="0 - 5" />
+        </div>
 
-    <label>
-        <input type="checkbox" name="OnlyAvailable" value="true" @(filter.OnlyAvailable ? "checked" : "") />
-        Available only
-    </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:10px 0;font-weight:500;cursor:pointer">
+            <input type="checkbox" name="OnlyAvailable" value="true" @(filter.OnlyAvailable ? "checked" : "") />
+            <span data-ar="المتاحون فقط">Available only</span>
+        </label>
 
-    <button type="submit">Search</button>
-</form>
-
-<hr />
+        <button class="btn btn-primary" type="submit">
+            <span class="ms">search</span><span data-ar="بحث">Search</span>
+        </button>
+    </form>
+</section>
 
 @if (!Model.Items.Any())
 {
-    <p>No artisans found.</p>
+    <section class="card card-pad">
+        <p data-ar="لم يتم العثور على حرفيين.">No artisans found.</p>
+    </section>
 }
-
-@foreach (var a in Model.Items)
+else
 {
-    <div>
-        <h3>@a.Name</h3>
-        <p>Profession: @a.Profession</p>
-        <p>Rating: @a.AvgRating | Experience: @a.ExperienceYears years | Completed jobs: @a.CompletedJobs</p>
-        <p>Status: @a.AvailabilityStatus</p>
-        <a asp-action="Details" asp-route-id="@a.Id">View profile</a>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+        @foreach (var a in Model.Items)
+        {
+            var isAvailable = a.AvailabilityStatus.ToString().Contains("Available", StringComparison.OrdinalIgnoreCase);
+            <article class="card card-pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px">
+                        <h3 style="font-size:1.1rem;font-weight:700;margin:0">@a.Name</h3>
+                        <span class="aa-badge @(isAvailable ? "aa-badge-mint" : "aa-badge-slate")">@a.AvailabilityStatus</span>
+                    </div>
+                    <p style="color:var(--muted,#64748b);margin:0 0 10px 0;font-weight:500">@a.Profession</p>
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.88rem;color:var(--ink,#0f172a)">
+                        <span>★ @a.AvgRating</span>
+                        <span>@a.ExperienceYears <span data-ar="سنوات خبرة">yrs exp</span></span>
+                        <span>@a.CompletedJobs <span data-ar="شغلانة">jobs</span></span>
+                    </div>
+                </div>
+                <a class="btn btn-ghost" asp-action="Details" asp-route-id="@a.Id">
+                    <span class="ms">person</span><span data-ar="عرض الملف">View profile</span>
+                </a>
+            </article>
+        }
     </div>
-    <hr />
 }
 
 @if (Model.TotalPages > 1)
 {
-    <div>
+    <div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">
         @for (var i = 1; i <= Model.TotalPages; i++)
         {
-            <a asp-action="Index"
+            <a class="btn @(i == Model.Page ? "btn-primary" : "btn-ghost")"
+               asp-action="Index"
                asp-route-Page="@i"
                asp-route-MinRating="@filter.MinRating"
                asp-route-OnlyAvailable="@filter.OnlyAvailable"

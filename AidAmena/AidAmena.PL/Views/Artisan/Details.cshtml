@@ -1,49 +1,134 @@
-﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@using AidAmena.BLL.ViewModels.ArtisanViewmodel
 @model ArtisanDetailsVM
 @{
+    Layout = "_ArtisanLayout";
     ViewData["Title"] = Model.Name;
+    ViewData["ActiveNav"] = "browse";
+    var isAvailable = Model.AvailabilityStatus.ToString().Contains("Available", StringComparison.OrdinalIgnoreCase);
 }
 
-<h2>@Model.Name</h2>
-<p>@Model.Profession | @Model.ExperienceYears years of experience</p>
-<p>Rating: @Model.AvgRating | Completed jobs: @Model.CompletedJobs | Status: @Model.AvailabilityStatus</p>
+<div class="eyebrow"><span class="dot"></span><span data-ar="ملف الحرفي">Artisan Profile</span></div>
 
-<h4>Specializations</h4>
-<ul>
-    @foreach (var s in Model.SubCategories)
-    {
-        <li>@s</li>
-    }
-</ul>
+<div class="page-head">
+    <h1>@Model.Name</h1>
+    <div class="head-actions">
+        <a class="btn btn-ghost" asp-action="Index">
+            <span class="ms">arrow_back</span><span data-ar="العودة للقائمة">Back to list</span>
+        </a>
+    </div>
+</div>
 
-<h4>Service areas</h4>
-<ul>
-    @foreach (var c in Model.ServedCities)
-    {
-        <li>@c</li>
-    }
-</ul>
+<section class="profile-hero" style="margin-bottom:18px">
+    <div class="profile-cover"></div>
+    <div class="profile-body">
+        <img class="avatar" src="/account-assets/img/a2.jpg" alt="@Model.Name" />
+        <div class="meta">
+            <h1>
+                <span>@Model.Name</span>
+                <span class="ms">verified</span>
+            </h1>
+            <div class="sub">
+                <span>@Model.Profession · @Model.ExperienceYears <span data-ar="سنوات خبرة">years of experience</span></span>
+                <span class="stars"><span class="ms">star</span></span>
+                <span>@Model.AvgRating · @Model.CompletedJobs <span data-ar="شغلانة مكتملة">completed jobs</span></span>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <span class="aa-badge @(isAvailable ? "aa-badge-mint" : "aa-badge-slate")">
+                <span class="ms" style="font-size:16px">circle</span>
+                @Model.AvailabilityStatus
+            </span>
+        </div>
+    </div>
+</section>
 
-<h4>Working hours</h4>
-<ul>
-    @foreach (var w in Model.WorkingHours)
-    {
-        <li>@w</li>
-    }
-</ul>
+<div class="split-wide">
+    <div style="display:flex;flex-direction:column;gap:18px">
+        <section class="card card-pad">
+            <h3 style="margin-bottom:12px;font-weight:700" data-ar="التخصصات">Specializations</h3>
+            @if (Model.SubCategories.Any())
+            {
+                <ul class="aa-chip-list">
+                    @foreach (var s in Model.SubCategories)
+                    {
+                        <li class="aa-chip">@s</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted" data-ar="لا توجد تخصصات مضافة.">No specializations listed.</p>
+            }
+        </section>
 
-<h4>Certificates</h4>
-<ul>
-    @foreach (var c in Model.Certificates)
-    {
-        <li>@c</li>
-    }
-</ul>
+        <section class="card card-pad">
+            <h3 style="margin-bottom:12px;font-weight:700" data-ar="مناطق الخدمة">Service areas</h3>
+            @if (Model.ServedCities.Any())
+            {
+                <ul class="aa-chip-list">
+                    @foreach (var c in Model.ServedCities)
+                    {
+                        <li class="aa-chip">@c</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted" data-ar="لا توجد مناطق خدمة مضافة.">No service areas listed.</p>
+            }
+        </section>
 
-<h4>Portfolio</h4>
-@foreach (var img in Model.PortfolioImages)
-{
-    <img src="@img" width="200" alt="Portfolio image" />
-}
+        <section class="card card-pad">
+            <h3 style="margin-bottom:12px;font-weight:700" data-ar="معرض الأعمال">Portfolio</h3>
+            @if (Model.PortfolioImages.Any())
+            {
+                <div class="aa-portfolio-grid">
+                    @foreach (var img in Model.PortfolioImages)
+                    {
+                        <img src="@img" alt="Portfolio image" />
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted" data-ar="لا توجد صور أعمال.">No portfolio images yet.</p>
+            }
+        </section>
+    </div>
 
-<p><a asp-action="Index">Back to list</a></p>
+    <div style="display:flex;flex-direction:column;gap:18px">
+        <section class="card card-pad">
+            <h3 style="margin-bottom:12px;font-weight:700" data-ar="ساعات العمل">Working hours</h3>
+            @if (Model.WorkingHours.Any())
+            {
+                <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">
+                    @foreach (var w in Model.WorkingHours)
+                    {
+                        <li style="padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line,#e2e8f0)">@w</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted" data-ar="غير محدد.">Not specified.</p>
+            }
+        </section>
+
+        <section class="card card-pad">
+            <h3 style="margin-bottom:12px;font-weight:700" data-ar="الشهادات">Certificates</h3>
+            @if (Model.Certificates.Any())
+            {
+                <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">
+                    @foreach (var c in Model.Certificates)
+                    {
+                        <li style="padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line,#e2e8f0)">@c</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted" data-ar="لا توجد شهادات.">No certificates listed.</p>
+            }
+        </section>
+    </div>
+</div>

@@ -1,5 +1,4 @@
-//<<<<<<< HEAD
-﻿using AidAmena.BLL.Interfaces;
+using AidAmena.BLL.Interfaces;
 using AidAmena.BLL.ViewModels.ArtisanViewmodel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -12,10 +11,17 @@ namespace AidAmena.PL.Controllers
     public class ArtisanController : Controller
     {
         private readonly IArtisanService _artisanService;
+        private readonly IWebHostEnvironment _environment;
+        private readonly IAntiforgery _antiforgery;
 
-        public ArtisanController(IArtisanService artisanService)
+        public ArtisanController(
+            IArtisanService artisanService,
+            IWebHostEnvironment environment,
+            IAntiforgery antiforgery)
         {
             _artisanService = artisanService;
+            _environment = environment;
+            _antiforgery = antiforgery;
         }
 
         // GET: /Artisan
@@ -183,16 +189,6 @@ namespace AidAmena.PL.Controllers
             ["Schedule"] = "schedule.html"
         };
 
-        private readonly IWebHostEnvironment _environment;
-        private readonly IAntiforgery _antiforgery;
-
-        public ArtisanController(IWebHostEnvironment environment, IAntiforgery antiforgery)
-        {
-            _environment = environment;
-            _antiforgery = antiforgery;
-        }
-
-        public IActionResult Index() => Show(nameof(Index));
         public IActionResult Dashboard() => Show(nameof(Dashboard));
         public IActionResult Available() => Show(nameof(Available));
         public IActionResult Earnings() => Show(nameof(Earnings));
@@ -228,7 +224,6 @@ namespace AidAmena.PL.Controllers
             const string script = "<script>document.addEventListener('click',function(e){const b=e.target.closest('[data-action=\"logout\"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();document.getElementById('aidamena-logout-form').submit();},true);</script>";
             var logoutForm = $"<form id=\"aidamena-logout-form\" method=\"post\" action=\"/Auth/Logout\" hidden><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"{requestToken}\"></form>{script}";
             return html.Replace("</body>", logoutForm + "</body>", StringComparison.OrdinalIgnoreCase);
-            //>>>>>>> origin/main
         }
     }
 

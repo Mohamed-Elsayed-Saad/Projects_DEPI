@@ -1,21 +1,42 @@
-﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@using AidAmena.BLL.ViewModels.ArtisanViewmodel
 @model ManageSpecializationsVM
 @{
+    Layout = "_ArtisanLayout";
     ViewData["Title"] = "Manage Specializations";
+    ViewData["ActiveNav"] = "profile";
 }
 
-<h2>Manage Specializations</h2>
+<div class="eyebrow"><span class="dot"></span><span data-ar="التخصصات">Specializations</span></div>
 
-<form asp-action="ManageSpecializations" method="post">
-    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+<div class="page-head">
+    <h1 data-ar="إدارة التخصصات">Manage Specializations</h1>
+    <div class="head-actions">
+        <a class="btn btn-ghost" asp-action="MyProfile">
+            <span class="ms">arrow_back</span><span data-ar="رجوع">Back to profile</span>
+        </a>
+    </div>
+</div>
 
-    <p>Hold Ctrl (Cmd on Mac) to select more than one.</p>
+<section class="card card-pad" style="max-width:640px">
+    <form asp-action="ManageSpecializations" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" style="margin-bottom:12px"></div>
 
-    <select asp-for="SelectedSubCategoryIds"
-            asp-items="Model.AvailableSubCategories"
-            multiple size="10"></select>
+        <p style="color:var(--muted,#64748b);font-size:0.9rem;margin-bottom:12px" data-ar="اضغط Ctrl (أو Cmd على ماك) لاختيار أكثر من تخصص.">
+            Hold Ctrl (Cmd on Mac) to select more than one.
+        </p>
 
-    <br />
-    <button type="submit">Save</button>
-    <a asp-action="MyProfile">Cancel</a>
-</form>
+        <div class="aa-form-group">
+            <select asp-for="SelectedSubCategoryIds"
+                    asp-items="Model.AvailableSubCategories"
+                    multiple size="10"
+                    class="aa-select"></select>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:18px">
+            <button class="btn btn-primary" type="submit">
+                <span class="ms">save</span><span data-ar="حفظ">Save</span>
+            </button>
+            <a class="btn btn-ghost" asp-action="MyProfile" data-ar="إلغاء">Cancel</a>
+        </div>
+    </form>
+</section>

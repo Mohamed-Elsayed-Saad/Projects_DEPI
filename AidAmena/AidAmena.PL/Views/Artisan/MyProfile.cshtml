@@ -1,26 +1,108 @@
-﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@using AidAmena.BLL.ViewModels.ArtisanViewmodel
 @model ArtisanProfileVM
 @{
+    Layout = "_ArtisanLayout";
     ViewData["Title"] = "My Profile";
+    ViewData["ActiveNav"] = "profile";
+    var displayName = User?.Identity?.Name ?? Context.Session.GetString("Auth.UserName") ?? "Artisan";
+    var isAvailable = Model.AvailabilityStatus.ToString().Contains("Available", StringComparison.OrdinalIgnoreCase);
 }
 
-<h2>My Profile</h2>
+<div class="eyebrow"><span class="dot"></span><span data-ar="ملفي الشخصي · حساب الحرفي">My Profile · Artisan Account</span></div>
+
+<div class="page-head">
+    <h1 data-ar="ملفي الشخصي">My Profile</h1>
+    <div class="head-actions">
+        <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">
+            <span class="ms">visibility</span><span data-ar="معاينة كعميل">Preview as customer</span>
+        </a>
+        <a class="btn btn-primary" asp-action="Edit">
+            <span class="ms">edit</span><span data-ar="تعديل الملف">Edit profile</span>
+        </a>
+    </div>
+</div>
 
 @if (TempData["Success"] != null)
 {
-    <p style="color:green">@TempData["Success"]</p>
+    <div class="aa-alert aa-alert-success">
+        <span class="ms">check_circle</span>
+        <span>@TempData["Success"]</span>
+    </div>
 }
 
-<p>Profession: @Model.Profession</p>
-<p>Experience: @Model.ExperienceYears years</p>
-<p>Verification: @Model.VerificationStatus</p>
-<p>Availability: @Model.AvailabilityStatus</p>
-<p>Balance: @Model.Balance</p>
-<p>Rating: @Model.AvgRating | Completed jobs: @Model.CompletedJobs</p>
+<section class="profile-hero" style="margin-bottom:18px">
+    <div class="profile-cover"></div>
+    <div class="profile-body">
+        <img class="avatar" src="/account-assets/img/a2.jpg" alt="@displayName" />
+        <div class="meta">
+            <h1>
+                <span>@displayName</span>
+                <span class="ms" title="@Model.VerificationStatus">verified</span>
+            </h1>
+            <div class="sub">
+                <span>@Model.Profession · @Model.ExperienceYears <span data-ar="سنوات خبرة">years experience</span></span>
+                <span class="stars"><span class="ms">star</span></span>
+                <span>@Model.AvgRating · @Model.CompletedJobs <span data-ar="شغلانة مكتملة">completed jobs</span></span>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <span class="aa-badge @(isAvailable ? "aa-badge-mint" : "aa-badge-slate")">
+                <span class="ms" style="font-size:16px">circle</span>
+                @Model.AvailabilityStatus
+            </span>
+        </div>
+    </div>
+</section>
 
-<a asp-action="Edit">Edit profile</a>
-<a asp-action="ManageSpecializations">Manage specializations</a>
-<a asp-action="ManageServiceAreas">Manage service areas</a>
-<a asp-controller="Certificate" asp-action="Index">My certificates</a>
-<a asp-controller="WorkingHours" asp-action="Index">My working hours</a>
-<a asp-controller="Portfolio" asp-action="Index">My portfolio</a>
+<div class="aa-stat-grid">
+    <div class="aa-stat-card">
+        <div class="k" data-ar="المهنة">Profession</div>
+        <div class="v">@Model.Profession</div>
+    </div>
+    <div class="aa-stat-card">
+        <div class="k" data-ar="سنوات الخبرة">Experience</div>
+        <div class="v">@Model.ExperienceYears yrs</div>
+    </div>
+    <div class="aa-stat-card">
+        <div class="k" data-ar="حالة التوثيق">Verification</div>
+        <div class="v">@Model.VerificationStatus</div>
+    </div>
+    <div class="aa-stat-card">
+        <div class="k" data-ar="الرصيد">Balance</div>
+        <div class="v">EGP @Model.Balance</div>
+    </div>
+    <div class="aa-stat-card">
+        <div class="k" data-ar="التقييم">Rating</div>
+        <div class="v">@Model.AvgRating ★ (@Model.CompletedJobs)</div>
+    </div>
+</div>
+
+<section class="card card-pad">
+    <h2 style="margin-bottom:14px;font-size:1.1rem;font-weight:700" data-ar="إدارة حسابي">Manage my profile</h2>
+    <div class="aa-action-grid">
+        <a class="aa-action-tile" asp-action="Edit">
+            <span class="ms">manage_accounts</span>
+            <span data-ar="تعديل البيانات الأساسية">Edit profile</span>
+        </a>
+        <a class="aa-action-tile" asp-action="ManageSpecializations">
+            <span class="ms">handyman</span>
+            <span data-ar="إدارة التخصصات">Manage specializations</span>
+        </a>
+        <a class="aa-action-tile" asp-action="ManageServiceAreas">
+            <span class="ms">location_on</span>
+            <span data-ar="إدارة مناطق الخدمة">Manage service areas</span>
+        </a>
+        <a class="aa-action-tile" asp-controller="Certificate" asp-action="Index">
+            <span class="ms">workspace_premium</span>
+            <span data-ar="شهاداتي">My certificates</span>
+        </a>
+        <a class="aa-action-tile" asp-controller="WorkingHours" asp-action="Index">
+            <span class="ms">schedule</span>
+            <span data-ar="ساعات العمل">My working hours</span>
+        </a>
+        <a class="aa-action-tile" asp-controller="Portfolio" asp-action="Index">
+            <span class="ms">photo_library</span>
+            <span data-ar="معرض أعمالي">My portfolio</span>
+        </a>
+    </div>
+</section>
