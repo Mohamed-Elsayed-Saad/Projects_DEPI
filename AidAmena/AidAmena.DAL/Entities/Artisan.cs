@@ -9,6 +9,11 @@ namespace AidAmena.DAL.Entities
 
         public string Profession {  get; set; } // المهنه الاساسيه 
 
+        [MaxLength(2000)]
+        public string? Bio { get; set; }
+
+        public DateTime? NationalIdExpiry { get; set; }
+
         public int  ExperienceYears { get; set; }
 
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.UnderReview;
@@ -41,7 +46,7 @@ namespace AidAmena.DAL.Entities
 
         
         [ForeignKey("VerifiedBy")]
-        public int? VerifiedByAdminId { get; set; }
+        public string? VerifiedByAdminId { get; set; }
         public Admin VerifiedBy { get; set; }
 
      

@@ -46,12 +46,14 @@
 
   <section class="auth-main">
     <div class="auth-card">
+      <div class="lang auth-language" aria-label="Choose language">
+        <button type="button" data-lang="en" class="active">EN</button><span class="divider">|</span><button type="button" data-lang="ar">AR</button>
+      </div>
       <div class="auth-head">
         <div class="logo-sm"><img src="/auth-assets/img/logo.png" alt="Aid Amena"></div>
         <h1 data-ar="دخول الحرفيين">Artisan sign in</h1>
         <p data-ar="لوحة الحرفي — للطلبات والأرباح">Artisan workspace — requests &amp; earnings</p>
       </div>
-
       <div class="role-tabs">
         <a href="/Auth/CustomerLogin"><span class="ms">person</span><span data-ar="عميل">Customer</span></a>
         <a class="active" href="/Auth/ArtisanLogin"><span class="ms">handyman</span><span data-ar="حرفي">Artisan</span></a>
@@ -81,9 +83,12 @@
         </button>
 
         <div class="auth-or"><span data-ar="أو">or</span></div>
-        <button class="oauth-btn" type="button" data-action="demo" data-toast-en="Google sign-in — connect your OAuth client in the .NET backend" data-toast-ar="تسجيل الدخول بجوجل — اربط OAuth في الباك إند .NET">
+        <a class="oauth-btn" asp-action="ExternalLogin" asp-controller="Auth" asp-route-provider="Google" asp-route-role="Artisan">
           <span class="g-logo">G</span><span data-ar="المتابعة بجوجل">Continue with Google</span>
-        </button>
+        </a>
+        <a class="oauth-btn" asp-action="ExternalLogin" asp-controller="Auth" asp-route-provider="Facebook" asp-route-role="Artisan" style="margin-top:8px">
+          <span class="facebook-logo">f</span><span data-ar="المتابعة بفيسبوك">Continue with Facebook</span>
+        </a>
 
         <div class="auth-note">
           <span class="ms">verified_user</span>

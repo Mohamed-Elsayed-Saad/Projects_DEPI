@@ -1,3 +1,5 @@
+.auth-language { justify-content: center; width: max-content; margin: 0 auto 16px; }
+
 .auth-validation-summary {
   margin: 0 0 14px;
   color: #b91c1c;
@@ -14,4 +16,6 @@
 
 .auth-demo-otp { margin-top: 8px; color: var(--muted-2); font-size: 12px; }
 
+
+.auth-language { justify-content: center; width: max-content; margin: 0 auto 16px; }
 

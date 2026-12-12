@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/auth-assets/css/auth-mvc.css">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="/auth-assets/js/tailwind.setup.js"></script>
+<script src="/auth-assets/js/aid-amena.js" defer></script>
 </head>
 <body data-role="auth" data-title-en="Create account · Aid Amena" data-title-ar="إنشاء حساب · إيد أمينة">
 
@@ -45,6 +46,9 @@
 
   <section class="auth-main">
     <div class="auth-card">
+      <div class="lang auth-language" aria-label="Choose language">
+        <button type="button" data-lang="en" class="active">EN</button><span class="divider">|</span><button type="button" data-lang="ar">AR</button>
+      </div>
       <div class="auth-head">
         <div class="logo-sm"><img src="/auth-assets/img/logo.png" alt="Aid Amena"></div>
         <h1 data-ar="أنشئ حسابك">Create your account</h1>
@@ -106,9 +110,12 @@
         </button>
 
         <div class="auth-or"><span data-ar="أو">or</span></div>
-        <button class="oauth-btn" type="button" data-action="demo" data-toast-en="Google sign-up — connect your OAuth client in the .NET backend" data-toast-ar="التسجيل بجوجل — اربط OAuth في الباك إند .NET">
+        <a class="oauth-btn" asp-action="ExternalLogin" asp-controller="Auth" asp-route-provider="Google" asp-route-role="Customer">
           <span class="g-logo">G</span><span data-ar="التسجيل بجوجل">Sign up with Google</span>
-        </button>
+        </a>
+        <a class="oauth-btn" asp-action="ExternalLogin" asp-controller="Auth" asp-route-provider="Facebook" asp-route-role="Customer" style="margin-top:8px">
+          <span class="facebook-logo">f</span><span data-ar="التسجيل بفيسبوك">Sign up with Facebook</span>
+        </a>
       </form>
 
       <p class="auth-alt"><span data-ar="عندك حساب بالفعل؟">Already have an account?</span> <a href="/Auth/CustomerLogin" data-ar="سجّل دخول">Sign in</a></p>
@@ -118,7 +125,6 @@
   </section>
 </main>
 
-<script src="/auth-assets/js/aid-amena.js"></script>
 <script src="/auth-assets/js/auth-video.js"></script>
 </body>
 </html>

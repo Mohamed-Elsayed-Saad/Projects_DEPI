@@ -1,16 +1,21 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
+using System.Text;
 using AidAmena.BLL.DTOs.Auth;
 using AidAmena.BLL.Interfaces;
+using AidAmena.DAL.Database;
 using AidAmena.DAL.Entities;
+using AidAmena.DAL.Enum;
+using Microsoft.EntityFrameworkCore;
 
 namespace AidAmena.BLL.Services
 {
-    // Temporary in-memory implementation for the prototype. Replace with repositories
-    // when database migrations and persistence are added.
     public class AuthService : IAuthService
     {
         private static readonly ConcurrentDictionary<string, Account> Accounts = new(StringComparer.OrdinalIgnoreCase);
+        private readonly AidAmenaDbContext _context;
+
+        public AuthService(AidAmenaDbContext context) => _context = context;
 
         public (bool Success, string? Message, AuthUserDto? User) Register(RegisterDto request)
         {
@@ -46,9 +51,48 @@ namespace AidAmena.BLL.Services
                 PasswordHash = HashPassword(request.Password)
             };
 
+            if (_context.Users.Any(existing => existing.Email == email))
+                return (false, "An account with this email already exists", null);
+
             var account = new Account(user, request.Area?.Trim(), request.Profession?.Trim(), request.NationalId?.Trim(), request.NationalIdExpiry?.Trim(), request.ExperienceYears, request.Bio?.Trim(), IsVerified: false);
             if (!Accounts.TryAdd(email, account))
                 return (false, "An account with this email already exists", null);
+
+            try
+            {
+                _context.Users.Add(user);
+                if (role.Equals("Customer", StringComparison.OrdinalIgnoreCase))
+                {
+                    var customer = new Customer { Id = user.Id, User = user };
+                    user.Customer = customer;
+                }
+                else
+                {
+                    var artisan = new Artisan
+                    {
+                        Id = Guid.NewGuid().ToString(),
+                        UserId = user.Id,
+                        NationalId = request.NationalId!.Trim(),
+                        Profession = request.Profession!.Trim(),
+                        Bio = request.Bio?.Trim(),
+                        NationalIdExpiry = DateTime.TryParse(request.NationalIdExpiry, out var expiry) ? expiry : null,
+                        ExperienceYears = request.ExperienceYears ?? 0,
+                        VerificationStatus = VerificationStatus.UnderReview,
+                        AvailabilityStatus = AvailabilityStatus.Offline,
+                        Balance = 0,
+                        AvgRating = 0,
+                        CompletedJobs = 0
+                    };
+                    _context.Artisans.Add(artisan);
+                }
+
+                _context.SaveChanges();
+            }
+            catch (DbUpdateException)
+            {
+                Accounts.TryRemove(email, out _);
+                return (false, "Could not save the account. Check that the email and profile details are unique and valid.", null);
+            }
 
             return (true, null, ToDto(user));
         }
@@ -73,36 +117,113 @@ namespace AidAmena.BLL.Services
                 });
             }
 
-            var account = Accounts.Values.FirstOrDefault(a =>
-                a.User.Email.Equals(identifier, StringComparison.OrdinalIgnoreCase) ||
-                a.User.Phone.Equals(identifier, StringComparison.OrdinalIgnoreCase));
+            var user = _context.Users.AsNoTracking().FirstOrDefault(a =>
+                a.Email == identifier || a.Phone == identifier);
 
-            if (account is null || !VerifyPassword(request.Password, account.User.PasswordHash))
+            if (user is null || !VerifyPassword(request.Password, user.PasswordHash))
                 return (false, "Invalid email/phone or password", null);
 
-            if (!account.User.Role.Equals(request.Role?.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!user.Role.Equals(request.Role?.Trim(), StringComparison.OrdinalIgnoreCase))
                 return (false, "This account does not belong to the selected role", null);
 
-            if (!account.IsVerified)
+            if (!string.Equals(user.Stauts, "Active", StringComparison.OrdinalIgnoreCase))
                 return (false, "Verify your account before signing in", null);
 
-            return (true, null, ToDto(account.User));
+            return (true, null, ToDto(user));
         }
 
-        public (bool Success, string? Message, AuthUserDto? User) ConfirmRegistration(string email, string code)
+        public (bool Success, string? Message, string? Code) CreateRegistrationOtp(string email)
         {
-            if (!string.Equals(code, "123456", StringComparison.Ordinal))
-                return (false, "The verification code is incorrect", null);
-
             var key = email?.Trim() ?? string.Empty;
             if (!Accounts.TryGetValue(key, out var account))
                 return (false, "The pending account could not be found", null);
 
+            if (account.OtpSentAt is not null && DateTimeOffset.UtcNow - account.OtpSentAt < TimeSpan.FromSeconds(30))
+                return (false, "Please wait before requesting another code", null);
+
+            var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+            Accounts[key] = account with
+            {
+                OtpHash = HashOtp(key, code),
+                OtpExpiresAt = DateTimeOffset.UtcNow.AddMinutes(10),
+                OtpAttempts = 0,
+                OtpSentAt = DateTimeOffset.UtcNow
+            };
+            return (true, null, code);
+        }
+
+        public (bool Success, string? Message, AuthUserDto? User) ConfirmRegistration(string email, string code)
+        {
+            var key = email?.Trim() ?? string.Empty;
+            if (!Accounts.TryGetValue(key, out var account))
+                return (false, "The pending account could not be found", null);
+            if (account.IsVerified)
+                return (false, "This account is already verified", null);
+            if (account.OtpExpiresAt is null || account.OtpExpiresAt < DateTimeOffset.UtcNow || account.OtpHash is null || account.OtpHash.Length == 0)
+                return (false, "The verification code expired. Request a new one.", null);
+            if (account.OtpAttempts >= 5)
+                return (false, "Too many incorrect attempts. Request a new code.", null);
+            if (!CryptographicOperations.FixedTimeEquals(HashOtp(key, code), account.OtpHash))
+            {
+                Accounts[key] = account with { OtpAttempts = account.OtpAttempts + 1 };
+                return (false, "The verification code is incorrect", null);
+            }
+
             var verifiedAccount = account with { IsVerified = true };
             verifiedAccount.User.Stauts = "Active";
+            var persistedUser = _context.Users.FirstOrDefault(user => user.Id == verifiedAccount.User.Id);
+            if (persistedUser is null)
+                return (false, "The pending account could not be found", null);
+            persistedUser.Stauts = "Active";
+            _context.SaveChanges();
             Accounts[key] = verifiedAccount;
-            return (true, null, ToDto(verifiedAccount.User));
+            return (true, null, ToDto(persistedUser));
         }
+
+        public (bool Success, string? Message, AuthUserDto? User) LoginWithExternalProvider(string email, string name, string role)
+        {
+            email = email?.Trim() ?? string.Empty;
+            role = role?.Trim() ?? string.Empty;
+            if (!IsValidEmail(email)) return (false, "The provider did not return a verified email address", null);
+            if (!role.Equals("Customer", StringComparison.OrdinalIgnoreCase) && !role.Equals("Artisan", StringComparison.OrdinalIgnoreCase))
+                return (false, "Invalid account role", null);
+
+            var existingUser = _context.Users.AsNoTracking().FirstOrDefault(user => user.Email == email);
+            if (existingUser is not null)
+            {
+                if (!existingUser.Role.Equals(role, StringComparison.OrdinalIgnoreCase))
+                    return (false, "This email is registered under a different account type", null);
+                if (!string.Equals(existingUser.Stauts, "Active", StringComparison.OrdinalIgnoreCase))
+                    return (false, "Verify your account before signing in", null);
+                return (true, null, ToDto(existingUser));
+            }
+
+            if (!role.Equals("Customer", StringComparison.OrdinalIgnoreCase))
+                return (false, "Create your artisan profile first, then use Google or Facebook to sign in", null);
+
+            var user = new User
+            {
+                Id = Guid.NewGuid().ToString(), Name = string.IsNullOrWhiteSpace(name) ? email : name.Trim(),
+                Phone = string.Empty, Email = email, Role = "Customer", Stauts = "Active", PasswordHash = string.Empty
+            };
+            user.Customer = new Customer { Id = user.Id, User = user };
+            _context.Users.Add(user);
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (DbUpdateException)
+            {
+                var racedUser = _context.Users.AsNoTracking().FirstOrDefault(candidate => candidate.Email == email);
+                if (racedUser is not null && racedUser.Role.Equals(role, StringComparison.OrdinalIgnoreCase))
+                    return (true, null, ToDto(racedUser));
+                return (false, "Could not save this account. The email may already be in use.", null);
+            }
+            return (true, null, ToDto(user));
+        }
+
+        private static byte[] HashOtp(string email, string code) =>
+            SHA256.HashData(Encoding.UTF8.GetBytes(email.ToUpperInvariant() + ":" + code));
 
         private static AuthUserDto ToDto(User user) => new()
         {
@@ -141,6 +262,7 @@ namespace AidAmena.BLL.Services
             }
         }
 
-        private sealed record Account(User User, string? Area, string? Profession, string? NationalId, string? NationalIdExpiry, int? ExperienceYears, string? Bio, bool IsVerified);
+        private sealed record Account(User User, string? Area, string? Profession, string? NationalId, string? NationalIdExpiry, int? ExperienceYears, string? Bio, bool IsVerified,
+            byte[]? OtpHash = null, DateTimeOffset? OtpExpiresAt = null, int OtpAttempts = 0, DateTimeOffset? OtpSentAt = null);
     }
 }

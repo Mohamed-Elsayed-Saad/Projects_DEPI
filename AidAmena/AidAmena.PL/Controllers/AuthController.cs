@@ -1,6 +1,9 @@
 using AidAmena.BLL.DTOs.Auth;
 using AidAmena.BLL.Interfaces;
 using AidAmena.PL.Models.ViewModels.Auth;
+using AidAmena.PL.Services;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AidAmena.PL.Controllers
@@ -18,8 +21,70 @@ namespace AidAmena.PL.Controllers
         private const string PendingUserEmail = "Auth.Pending.Email";
         private const string PendingUserPhone = "Auth.Pending.Phone";
         private readonly IAuthService _authService;
+        private readonly IEmailSender _emailSender;
+        private readonly IAuthenticationSchemeProvider _schemeProvider;
 
-        public AuthController(IAuthService authService) => _authService = authService;
+        public AuthController(IAuthService authService, IEmailSender emailSender, IAuthenticationSchemeProvider schemeProvider)
+        {
+            _authService = authService;
+            _emailSender = emailSender;
+            _schemeProvider = schemeProvider;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExternalLogin(string provider, string role = "Customer", string? returnUrl = null)
+        {
+            role = NormalizeRole(role);
+            if (provider is not ("Google" or "Facebook") || await _schemeProvider.GetSchemeAsync(provider) is null)
+            {
+                TempData["AuthMessage"] = $"{provider} sign-in is not configured yet.";
+                return RedirectToAction(role + "Login");
+            }
+
+            var properties = new AuthenticationProperties
+            {
+                RedirectUri = Url.Action(nameof(ExternalLoginCallback), "Auth")!
+            };
+            properties.Items["role"] = role;
+            properties.Items["returnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : string.Empty;
+            return Challenge(properties, provider);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExternalLoginCallback()
+        {
+            var result = await HttpContext.AuthenticateAsync("ExternalCookie");
+            var authItems = result.Properties?.Items;
+            var role = NormalizeRole(authItems is not null && authItems.TryGetValue("role", out var savedRole) ? savedRole : "Customer");
+            var returnUrl = authItems is not null && authItems.TryGetValue("returnUrl", out var savedReturnUrl) ? savedReturnUrl : null;
+            if (!result.Succeeded || result.Principal is null)
+            {
+                await HttpContext.SignOutAsync("ExternalCookie");
+                TempData["AuthMessage"] = "External sign-in could not be completed.";
+                return RedirectToAction(role + "Login");
+            }
+
+            var email = result.Principal.FindFirstValue(ClaimTypes.Email) ?? result.Principal.FindFirstValue("email");
+            var name = result.Principal.FindFirstValue(ClaimTypes.Name) ?? result.Principal.Identity?.Name ?? email ?? string.Empty;
+            await HttpContext.SignOutAsync("ExternalCookie");
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                TempData["AuthMessage"] = "The provider did not share an email address. Use email and password or allow email access.";
+                return RedirectToAction(role + "Login");
+            }
+
+            var account = _authService.LoginWithExternalProvider(email, name, role);
+            if (!account.Success || account.User is null)
+            {
+                TempData["AuthMessage"] = account.Message ?? "Unable to sign in with this provider.";
+                return RedirectToAction(role + "Login");
+            }
+
+            SaveSession(account.User);
+            return !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+                ? LocalRedirect(returnUrl)
+                : RedirectAfterLogin(account.User);
+        }
 
         [HttpGet]
         public IActionResult ForgotPassword(string role = "Customer", string? email = null) =>
@@ -51,8 +116,28 @@ namespace AidAmena.PL.Controllers
                 RedirectUrl = registrationFlow
                     ? (Url.Action("Index", role) ?? (role == "Artisan" ? "/Artisan" : "/Customer"))
                     : (Url.Action(role + "Login", "Auth") ?? "/Auth/CustomerLogin"),
-                VerifyUrl = Url.Action(nameof(ConfirmRegistrationOtp), "Auth") ?? "/Auth/ConfirmRegistrationOtp"
+                VerifyUrl = Url.Action(nameof(ConfirmRegistrationOtp), "Auth") ?? "/Auth/ConfirmRegistrationOtp",
+                ResendUrl = Url.Action(nameof(ResendRegistrationOtp), "Auth") ?? "/Auth/ResendRegistrationOtp"
             });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendRegistrationOtp()
+        {
+            var email = HttpContext.Session.GetString(PendingUserEmail);
+            var name = HttpContext.Session.GetString(PendingUserName) ?? "there";
+            if (string.IsNullOrWhiteSpace(email)) return Unauthorized(new { success = false, message = "Registration session expired." });
+            var otp = _authService.CreateRegistrationOtp(email);
+            if (!otp.Success || otp.Code is null) return BadRequest(new { success = false, message = otp.Message });
+            try
+            {
+                await _emailSender.SendVerificationCodeAsync(email, name, otp.Code, HttpContext.RequestAborted);
+                return Json(new { success = true });
+            }
+            catch (Exception)
+            {
+                return StatusCode(503, new { success = false, message = "Email delivery is not configured or is temporarily unavailable." });
+            }
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -126,7 +211,7 @@ namespace AidAmena.PL.Controllers
         public IActionResult CustomerRegister() => View(new AuthRegisterViewModel());
 
         [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult CustomerRegister(AuthRegisterViewModel model)
+        public async Task<IActionResult> CustomerRegister(AuthRegisterViewModel model)
         {
             if (!model.TermsAccepted)
                 ModelState.AddModelError(string.Empty, "Accept the terms to create an account");
@@ -138,6 +223,7 @@ namespace AidAmena.PL.Controllers
                 return View(model);
             }
             StorePendingUser(result.User);
+            await SendInitialOtp(result.User);
             return RedirectToAction(nameof(Verify), new { role = "Customer", email = result.User.Email, flow = "registration" });
         }
 
@@ -145,7 +231,7 @@ namespace AidAmena.PL.Controllers
         public IActionResult ArtisanRegister() => View(new AuthRegisterViewModel());
 
         [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult ArtisanRegister(AuthRegisterViewModel model)
+        public async Task<IActionResult> ArtisanRegister(AuthRegisterViewModel model)
         {
             if (!string.Equals(model.Password, model.ConfirmPassword, StringComparison.Ordinal))
                 ModelState.AddModelError(nameof(model.ConfirmPassword), "Passwords do not match");
@@ -166,7 +252,26 @@ namespace AidAmena.PL.Controllers
                 return View(model);
             }
             StorePendingUser(result.User);
+            await SendInitialOtp(result.User);
             return RedirectToAction(nameof(Verify), new { role = "Artisan", email = result.User.Email, flow = "registration" });
+        }
+
+        private async Task SendInitialOtp(AuthUserDto user)
+        {
+            var otp = _authService.CreateRegistrationOtp(user.Email);
+            if (!otp.Success || otp.Code is null)
+            {
+                TempData["AuthMessage"] = otp.Message ?? "Unable to create a verification code.";
+                return;
+            }
+            try
+            {
+                await _emailSender.SendVerificationCodeAsync(user.Email, user.Name, otp.Code, HttpContext.RequestAborted);
+            }
+            catch (Exception)
+            {
+                TempData["AuthMessage"] = "Your account is pending. Email delivery is not configured yet; set up SMTP and request the code again.";
+            }
         }
 
         [HttpPost, ValidateAntiForgeryToken]

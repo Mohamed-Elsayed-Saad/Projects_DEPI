@@ -84,17 +84,17 @@
 
   <section class="auth-main">
     <div class="auth-card">
+      <div class="lang auth-language" aria-label="Choose language">
+        <button type="button" data-lang="en" class="active">EN</button><span class="divider">|</span><button type="button" data-lang="ar">AR</button>
+      </div>
       <div class="auth-head">
         <div class="logo-sm"><img src="/auth-assets/img/logo.png" alt="Aid Amena"></div>
         <h1 data-ar="كود التحقق">Verification code</h1>
         <p data-ar="بعتناه على البريد المسجل. اكتب ٦ أرقام.">Sent to your registered email. <span>@Model.Email</span>. Enter the 6 digits.</p>
-        @if (Model.Flow == "registration")
-        {
-          <p class="auth-demo-otp"><span data-ar="كود التجربة">Demo code</span>: <strong>123456</strong></p>
-        }
+        @if (TempData["AuthMessage"] is string authMessage) { <p class="auth-notice" role="status">@authMessage</p> }
       </div>
 
-      <form class="auth-form" data-auth-form data-otp-flow="@Model.Flow" data-verify-url="@Model.VerifyUrl" data-redirect="@Model.RedirectUrl" novalidate>
+      <form class="auth-form" data-auth-form data-otp-flow="@Model.Flow" data-verify-url="@Model.VerifyUrl" data-resend-url="@Model.ResendUrl" data-redirect="@Model.RedirectUrl" novalidate>
         @Html.AntiForgeryToken()
         <div class="otp-row" data-otp data-otp-custom>
           <input inputmode="numeric" maxlength="1" aria-label="Digit 1" required>
@@ -111,7 +111,7 @@
 
         <div class="auth-row" style="justify-content:center;margin-top:4px">
           <span data-ar="مبعتش كود؟">Didn't get it?</span>
-          <a href="#" data-action="demo" data-toast-en="A new code is on the way (design preview)" data-toast-ar="تم إرسال كود جديد (معاينة تصميم)" data-ar="ابعت تاني">Resend code</a>
+          <a href="#" data-resend-otp data-ar="ابعت تاني">Resend code</a>
         </div>
       </form>
 
@@ -127,7 +127,7 @@
  if(!form||!row||row.dataset.otpAnimatedVerification==="1") return;
  row.dataset.otpAnimatedVerification="1";
  const inputs=[...row.querySelectorAll("input")], button=form.querySelector('button[type="submit"]');
- const resendRow=form.querySelector(".auth-row"), resend=resendRow?.querySelector('a[data-action="demo"]');
+ const resendRow=form.querySelector(".auth-row"), resend=resendRow?.querySelector("a[data-resend-otp]");
  const logo=document.querySelector(".auth-card .logo-sm"), title=document.querySelector(".auth-card .auth-head h1"), subtitle=document.querySelector(".auth-card .auth-head p");
  const T={verifying:["Verifying","جارٍ التحقق"],continue:["Continue","متابعة"],verified:["You're verified","تم التحقق بنجاح"],confirmation:["Your email has been confirmed.","تم تأكيد بريدك الإلكتروني."],error:["That code didn't match. Try again.","الرمز غير صحيح. حاول مرة أخرى."],wait:["Resend available in","يمكنك إعادة الإرسال بعد"],seconds:["seconds","ثانية"],ready:["You can resend the code now.","يمكنك إعادة إرسال الرمز الآن."]};
  const isAr=()=>document.documentElement.lang.toLowerCase().startsWith("ar")||(window.AA?.lang&&window.AA.lang()==="ar"), tr=p=>p[isAr()?1:0];
@@ -143,17 +143,14 @@
  function updateCountdown(){if(!resend)return;const disabled=remaining>0||verified;resend.setAttribute("aria-disabled",String(disabled));resend.tabIndex=disabled?-1:0;countdown.textContent=remaining>0?tr(T.wait)+" "+remaining+" "+tr(T.seconds):tr(T.ready);}
  function startCountdown(){clearInterval(timer);remaining=RESEND_SECONDS;updateCountdown();timer=setInterval(()=>{remaining--;updateCountdown();if(remaining<=0)clearInterval(timer);},1000);}
  async function verifyCode(code){
-  await new Promise(resolve=>setTimeout(resolve,VERIFY_DELAY_MS));
-  if(code!=="123456")return false;
-  if(form.dataset.otpFlow!=="registration")return true;
+  if(form.dataset.otpFlow!=="registration")return {success:false,message:"This verification flow is not configured."};
   const token=form.querySelector('input[name="__RequestVerificationToken"]')?.value;
-  if(!token)return false;
+  if(!token)return {success:false,message:"Security token is missing. Reload the page and try again."};
   try{
    const response=await fetch(form.dataset.verifyUrl,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({Code:code,__RequestVerificationToken:token})});
-   if(!response.ok)return false;
    const result=await response.json();
-   return result.success===true;
-  }catch{return false;}
+   return {success:response.ok&&result.success===true,message:result.message||""};
+  }catch{return {success:false,message:"Could not reach the server. Check your connection and try again."};}
  }
  function animateOtpCompletion(){
   const check=document.createElement("span");check.className="otp-success-check";check.setAttribute("role","img");check.setAttribute("aria-label",isAr()?"تم التحقق بنجاح":"Verification successful");check.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 25l10 10L39 14"></path></svg>';
@@ -167,8 +164,8 @@
    setTimeout(()=>{row.classList.add("otp-orbit-collapse");setTimeout(()=>{check.classList.add("is-visible");setTimeout(resolve,500);},240);},700);
   }));
  }
- function fail(){row.classList.remove("otp-error");void row.offsetWidth;row.classList.add("otp-error");if(logo){logo.classList.remove("otp-logo-error");void logo.offsetWidth;logo.classList.add("otp-logo-error");}errorText.textContent=tr(T.error);error.hidden=false;buttonText("Verify code","تأكيد الرمز","check_circle");busy=false;inputs.forEach(x=>x.disabled=false);setTimeout(()=>inputs[0]?.focus(),450);}
- async function verify(){if(busy||verified||inputs.some(x=>!x.value))return;busy=true;clearError();inputs.forEach(x=>x.disabled=true);if(button){button.disabled=true;buttonText("Verifying","جارٍ التحقق","progress_activity","otp-btn-verifying");}const ok=await verifyCode(inputs.map(x=>x.value).join(""));if(button)button.disabled=false;if(!ok){fail();return;}
+ function fail(message=""){row.classList.remove("otp-error");void row.offsetWidth;row.classList.add("otp-error");if(logo){logo.classList.remove("otp-logo-error");void logo.offsetWidth;logo.classList.add("otp-logo-error");}errorText.textContent=message||tr(T.error);error.hidden=false;buttonText("Verify code","تأكيد الرمز","check_circle");busy=false;inputs.forEach(x=>x.disabled=false);setTimeout(()=>inputs[0]?.focus(),450);}
+ async function verify(){if(busy||verified||inputs.some(x=>!x.value))return;busy=true;clearError();inputs.forEach(x=>x.disabled=true);if(button){button.disabled=true;buttonText("Verifying","جارٍ التحقق","progress_activity","otp-btn-verifying");}const result=await verifyCode(inputs.map(x=>x.value).join(""));if(button)button.disabled=false;if(!result.success){fail(result.message);return;}
   verified=true;inputs.forEach(x=>{x.classList.remove("otp-pop");x.classList.add("otp-digit-success");});await animateOtpCompletion();
   if(logo){logo.classList.add("otp-logo-verified");const ring=document.createElement("span");ring.className="otp-logo-ring";ring.setAttribute("aria-hidden","true");const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 48 48");svg.setAttribute("class","otp-check-mark");svg.setAttribute("aria-hidden","true");const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M12 25l8 8 17-19");svg.appendChild(path);logo.append(ring,svg);}
   setCopy(title,...T.verified);setCopy(subtitle,...T.confirmation);buttonText("Continue","متابعة","arrow_forward","otp-btn-success");if(button)button.disabled=false;resendRow?.classList.add("otp-resend-hidden");clearInterval(timer);
@@ -180,7 +177,7 @@
   x.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"&&inputs[i-1]){e.preventDefault();inputs[i-1].focus();}else if(e.key==="ArrowRight"&&inputs[i+1]){e.preventDefault();inputs[i+1].focus();}else if(e.key==="Backspace"&&!busy&&!verified){e.preventDefault();e.stopImmediatePropagation();if(x.value)x.value="";else if(inputs[i-1]){inputs[i-1].value="";inputs[i-1].focus();}clearError();}},true);
  });
  form.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation();if(verified){if(form.dataset.redirect)location.assign(form.dataset.redirect);}else if(!busy&&inputs.every(x=>x.value))verify();else inputs[0]?.focus();},true);
- resend?.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();if(remaining>0||busy||verified)return;inputs.forEach(x=>{x.value="";x.disabled=false;x.classList.remove("otp-pop","otp-digit-success");});clearError();startCountdown();inputs[0]?.focus();},true);
+ resend?.addEventListener("click",async e=>{e.preventDefault();e.stopImmediatePropagation();if(remaining>0||busy||verified)return;const token=form.querySelector('input[name="__RequestVerificationToken"]')?.value;resend.setAttribute("aria-disabled","true");try{const response=await fetch(form.dataset.resendUrl,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:new URLSearchParams({__RequestVerificationToken:token||""})});const result=await response.json();if(!response.ok||!result.success){resend.setAttribute("aria-disabled","false");errorText.textContent=result.message||tr(T.error);error.hidden=false;return;}inputs.forEach(x=>{x.value="";x.disabled=false;x.classList.remove("otp-pop","otp-digit-success");});clearError();startCountdown();inputs[0]?.focus();}catch{resend.setAttribute("aria-disabled","false");errorText.textContent=tr(T.error);error.hidden=false;}},true);
  document.addEventListener("aa:language",()=>{if(!busy&&!verified)buttonText("Verify code","تأكيد الرمز","check_circle");if(!error.hidden)errorText.textContent=tr(T.error);updateCountdown();if(verified){setCopy(title,...T.verified);setCopy(subtitle,...T.confirmation);buttonText("Continue","متابعة","arrow_forward","otp-btn-success");}});
  startCountdown();
 })();

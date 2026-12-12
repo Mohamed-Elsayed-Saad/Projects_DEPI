@@ -13,7 +13,8 @@ namespace AidAmena.DAL.Entities
        public string Role { get; set; }
         public string Stauts { get; set; }
 
-       public ICollection<Address>? Addresses { get; set; }
+        public ICollection<Address> Addresses { get; set; } = new List<Address>();
+        public Customer? Customer { get; set; }
     }
 }
 // id name phone email password profileimage createdat stauts role

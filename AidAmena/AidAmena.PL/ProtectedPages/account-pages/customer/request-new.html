@@ -84,7 +84,7 @@
             <div class="wform">
               <div class="field">
                 <label for="reqCategory" data-ar="التصنيف">Service category</label>
-                <select id="reqCategory" name="category" required>
+                <select id="reqCategory" name="category" required data-service-options>
                   <option value="" data-ar="اختار التصنيف">Choose a category</option>
                   <option value="plumbing" data-ar="سباكة">Plumbing</option>
                   <option value="electrical" data-ar="كهرباء">Electrical</option>
@@ -151,13 +151,13 @@
             <div class="wform">
               <div class="field">
                 <label for="reqAddress" data-ar="العنوان بالتفصيل">Full address</label>
-                <textarea id="reqAddress" name="address" required placeholder="Street, building, floor, apartment" data-ar-ph="الشارع، رقم العمارة، الدور، الشقة"></textarea>
+                <select id="reqAddress" name="address" required data-address-options><option value="">Choose a saved address</option></select>
               </div>
 
               <div class="field-row">
                 <div class="field">
                   <label for="reqCity" data-ar="المحافظة">Governorate</label>
-                  <select id="reqCity" name="city" required>
+                  <select id="reqCity" name="city" disabled>
                     <option value="" data-ar="اختار المحافظة">Choose</option>
                     <option data-ar="القاهرة">Cairo</option>
                     <option data-ar="الجيزة">Giza</option>
@@ -165,7 +165,7 @@
                 </div>
                 <div class="field">
                   <label for="reqArea" data-ar="المنطقة">Area / district</label>
-                  <select id="reqArea" name="area">
+                  <select id="reqArea" name="area" disabled>
                     <option data-ar="المعادي">Maadi</option>
                     <option data-ar="مدينة نصر">Nasr City</option>
                     <option data-ar="الدقي">Dokki</option>

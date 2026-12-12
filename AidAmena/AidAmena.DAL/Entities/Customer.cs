@@ -6,6 +6,9 @@ namespace AidAmena.DAL.Entities
         [Key]
         public string Id { get; set; }
 
+        [ForeignKey(nameof(Id))]
+        public User User { get; set; } = null!;
+
         public ICollection<ServiceRequest> ServiceRequests { get; set; }
             = new List<ServiceRequest>();
     }

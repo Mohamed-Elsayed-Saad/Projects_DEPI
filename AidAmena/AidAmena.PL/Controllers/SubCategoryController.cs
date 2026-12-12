@@ -1,11 +1,13 @@
 using AidAmena.BLL.DTOs;
 using AidAmena.BLL.Interfaces;
 using AidAmena.PL.Models.ViewModels;
+using AidAmena.PL.Filters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace AidAmena.PL.Controllers
 {
+    [SessionRole("Admin")]
     public class SubCategoryController : Controller
     {
         private readonly ISubCategoryService _subCategoryService;

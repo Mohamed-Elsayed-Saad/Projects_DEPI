@@ -44,8 +44,9 @@ var AA;
             return (this.base || "") + path;
         },
         async request(path, init) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
             const res = await fetch(this.url(path), {
-                headers: { "Content-Type": "application/json", ...((init && init.headers) || {}) },
+                headers: { "Content-Type": "application/json", ...(csrfToken ? { "RequestVerificationToken": csrfToken } : {}), ...((init && init.headers) || {}) },
                 ...init,
             });
             if (!res.ok)

@@ -20,7 +20,7 @@ namespace AidAmena.DAL.Entities
         
         public string? ArtisanId { get; set; }
 
-        [ForeignKey("Artisans")]
+        [ForeignKey(nameof(ArtisanId))]
         public Artisan? Artisan { get; set; }
     }
 }

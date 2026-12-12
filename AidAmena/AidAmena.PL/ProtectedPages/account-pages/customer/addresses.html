@@ -56,7 +56,7 @@
       </div>
     </div>
 
-    <div class="grid-3">
+    <div class="grid-3" data-address-list>
       <article class="card card-pad" style="position:relative">
         <div style="display:flex;align-items:flex-start;gap:12px">
           <span class="req-icon"><span class="ms">home</span></span>
@@ -124,7 +124,7 @@
 <!-- Add address modal -->
 <div class="modal-backdrop" id="addressModal">
   <div class="modal">
-    <form data-auth-form>
+    <form data-auth-form data-address-form>
       <div class="modal-head">
         <div class="txt">
           <h2 data-ar="عنوان جديد">New address</h2>
@@ -136,7 +136,7 @@
         <div class="field-row">
           <div class="field">
             <label data-ar="اسم العنوان">Label</label>
-            <select>
+            <select name="label">
               <option data-ar="المنزل">Home</option>
               <option data-ar="الشغل">Work</option>
               <option data-ar="مكان تاني">Other</option>
@@ -144,24 +144,23 @@
           </div>
           <div class="field">
             <label data-ar="المحافظة">Governorate</label>
-            <select>
-              <option data-ar="القاهرة">Cairo</option>
-              <option data-ar="الجيزة">Giza</option>
+            <select name="villageId" required>
+              <option value="" data-ar="اختار المنطقة">Choose area</option>
             </select>
           </div>
         </div>
         <div class="field">
           <label data-ar="العنوان بالتفصيل">Full address</label>
-          <textarea required placeholder="Street, building, floor, apartment" data-ar-ph="الشارع، رقم العمارة، الدور، الشقة"></textarea>
+          <textarea name="street" required placeholder="Street, building, floor, apartment" data-ar-ph="الشارع، رقم العمارة، الدور، الشقة"></textarea>
         </div>
         <div class="field-row">
           <div class="field">
             <label data-ar="اسم المستلم">Recipient name</label>
-            <input type="text" required placeholder="Nour Abdallah" data-ar-ph="نور عبد الله">
+            <input type="text" name="building" placeholder="Building / floor" data-ar-ph="العمارة / الدور">
           </div>
           <div class="field">
             <label data-ar="رقم الموبايل">Mobile number</label>
-            <input type="tel" required placeholder="0100 000 0000">
+            <input type="text" name="apartment" placeholder="Apartment" data-ar-ph="الشقة">
           </div>
         </div>
         <label class="check" style="font-size:12px;color:var(--muted-2)"><input type="checkbox"><span data-ar="خليه العنوان الافتراضي">Set as my default address</span></label>
