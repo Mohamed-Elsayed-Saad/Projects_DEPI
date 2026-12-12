@@ -1,0 +1,57 @@
+@using AidAmena.PL.Models.ViewModels
+@model List<ComplaintViewModel>
+
+@{
+    ViewData["Title"] = "Complaints";
+}
+
+<h2>Complaints</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">New Complaint</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Issue Type</th>
+            <th>Status</th>
+            <th>Description</th>
+            <th>Customer</th>
+            <th>Created At</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Id</td>
+            <td>@c.IssueType</td>
+            <td>@c.Status</td>
+            <td>@(c.Description != null && c.Description.Length > 60
+                    ? c.Description.Substring(0, 60) + "..."
+                    : c.Description)</td>
+            <td>@(c.CustomerName ?? c.CustomerId)</td>
+            <td>@c.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-warning">Edit</a>
+                <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete this complaint?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

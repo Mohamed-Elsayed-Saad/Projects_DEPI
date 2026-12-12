@@ -1,0 +1,56 @@
+﻿@using AidAmena.PL.Models.ViewModels
+@using AidAmenaPL.Models.ViewModels
+@model List<UsedMaterialViewModel>
+
+@{
+    ViewData["Title"] = "Used Materials";
+}
+
+<h2>Used Materials</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">New Material</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Service Request</th>
+            <th>No.</th>
+            <th>Name</th>
+            <th>Cost</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.ServiceRequestId</td>
+                <td>@m.MaterialNo</td>
+                <td>@m.Name</td>
+                <td>@m.Cost</td>
+                <td>@m.Quantity</td>
+                <td>@m.TotalCost</td>
+                <td>
+                    <a asp-action="Edit" asp-route-serviceRequestId="@m.ServiceRequestId" asp-route-materialNo="@m.MaterialNo" class="btn btn-sm btn-warning">Edit</a>
+                    <form asp-action="Delete" asp-route-serviceRequestId="@m.ServiceRequestId" asp-route-materialNo="@m.MaterialNo" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this material?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

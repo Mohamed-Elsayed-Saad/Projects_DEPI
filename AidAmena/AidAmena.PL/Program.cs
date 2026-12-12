@@ -38,6 +38,21 @@ namespace AidAmena.PL
             // SubCategory
             builder.Services.AddScoped<ISubCategoryRepo, SubCategoryRepo>();
             builder.Services.AddScoped<ISubCategoryService, SubCategoryService>();
+            // Payment
+            builder.Services.AddScoped<IPaymentRepo, AidAmena.DAL.Repo.Implementation.PaymentRepo>();
+            builder.Services.AddScoped<IPaymentService, PaymentService>();
+
+	   // Review
+	   builder.Services.AddScoped<IReviewRepo, AidAmena.DAL.Repo.Implementation.ReviewRepo>();
+           builder.Services.AddScoped<IReviewService, ReviewService>();
+
+           // Complaint
+	   builder.Services.AddScoped<IComplaintRepo, AidAmena.DAL.Repo.Implementation.ComplaintRepo>();
+	   builder.Services.AddScoped<IComplaintService, ComplaintService>();
+
+	   // UsedMaterial
+	   builder.Services.AddScoped<IUsedMaterialRepo, AidAmena.DAL.Repo.Implementation.UsedMaterialRepo>();
+	   builder.Services.AddScoped<IUsedMaterialService, UsedMaterialService>();		
 
             var app = builder.Build();
 
@@ -63,3 +78,6 @@ namespace AidAmena.PL
         }
     }
 }
+
+
+

@@ -1,0 +1,46 @@
+@using AidAmena.DAL.Enum
+@using AidAmena.PL.Models.ViewModels
+@model ComplaintViewModel
+
+@{
+    ViewData["Title"] = "New Complaint";
+}
+
+<h2>New Complaint</h2>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="ServiceRequestId" class="form-label">Service Request Id</label>
+        <input asp-for="ServiceRequestId" class="form-control" />
+        <span asp-validation-for="ServiceRequestId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="IssueType" class="form-label">Issue Type</label>
+        <select asp-for="IssueType" class="form-select"
+                asp-items="Html.GetEnumSelectList<ComplaintIssueType>()">
+            <option value="">-- Select issue type --</option>
+        </select>
+        <span asp-validation-for="IssueType" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control" rows="4" maxlength="2000"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AttachmentsText" class="form-label">Attachments (URLs, separated by commas)</label>
+        <input asp-for="AttachmentsText" class="form-control" placeholder="https://... , https://..." />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit Complaint</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
