@@ -1,0 +1,30 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model CertificateViewModel
+@{
+    ViewData["Title"] = "Add Certificate";
+}
+
+<h2>Add Certificate</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+
+    <div>
+        <label asp-for="CertificateName"></label>
+        <input asp-for="CertificateName" />
+        <span asp-validation-for="CertificateName" style="color:red"></span>
+    </div>
+
+    <div>
+        <label asp-for="File"></label>
+        <input asp-for="File" type="file" accept=".pdf,.jpg,.jpeg,.png" />
+        <span asp-validation-for="File" style="color:red"></span>
+    </div>
+
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

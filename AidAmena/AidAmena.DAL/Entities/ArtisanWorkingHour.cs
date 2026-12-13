@@ -1,7 +1,7 @@
 ﻿
 namespace AidAmena.DAL.Entities
 {
-    public class ArtisanWorkingHour
+    public class ArtisanWorkingHour : AdminConfigration
     {
         
         public int Id { get; set; }

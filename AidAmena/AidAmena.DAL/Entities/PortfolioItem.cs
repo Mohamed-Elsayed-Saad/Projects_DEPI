@@ -1,14 +1,14 @@
 ﻿
 namespace AidAmena.DAL.Entities
 {
-    public class PortfolioItem
+    public class PortfolioItem : AdminConfigration
     {
         public int Id { get; set; }
         [Required]
         public string Title { get; set; }
 
-        [Required,MaxLength(200)]
-        public string Description { get; set; }
+        [MaxLength(500)]
+        public string? Description { get; set; }
         [Required]
         public string ImageUrl { get; set; }
 

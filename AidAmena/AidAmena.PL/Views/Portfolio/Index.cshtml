@@ -1,0 +1,40 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model List<PortfolioItemViewModel>
+@{
+    ViewData["Title"] = "My Portfolio";
+}
+
+<h2>My Portfolio</h2>
+
+@if (TempData["Success"] != null)
+{
+    <p style="color:green">@TempData["Success"]</p>
+}
+@if (TempData["Error"] != null)
+{
+    <p style="color:red">@TempData["Error"]</p>
+}
+
+<a asp-action="Add">Add work</a>
+
+@if (!Model.Any())
+{
+    <p>You have not added any work yet.</p>
+}
+
+@foreach (var item in Model)
+{
+    <div>
+        <h4>@item.Title</h4>
+        <img src="@item.ImageUrl" width="200" alt="@item.Title" />
+        <p>@item.Description</p>
+
+        <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+              onsubmit="return confirm('Delete this item?');">
+            <button type="submit">Delete</button>
+        </form>
+    </div>
+    <hr />
+}
+
+<a asp-controller="Artisan" asp-action="MyProfile">Back to profile</a>

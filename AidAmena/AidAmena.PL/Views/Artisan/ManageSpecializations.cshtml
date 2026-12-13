@@ -1,0 +1,21 @@
+﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@model ManageSpecializationsVM
+@{
+    ViewData["Title"] = "Manage Specializations";
+}
+
+<h2>Manage Specializations</h2>
+
+<form asp-action="ManageSpecializations" method="post">
+    <div asp-validation-summary="ModelOnly" style="color:red"></div>
+
+    <p>Hold Ctrl (Cmd on Mac) to select more than one.</p>
+
+    <select asp-for="SelectedSubCategoryIds"
+            asp-items="Model.AvailableSubCategories"
+            multiple size="10"></select>
+
+    <br />
+    <button type="submit">Save</button>
+    <a asp-action="MyProfile">Cancel</a>
+</form>

@@ -111,6 +111,7 @@ namespace AidAmena.PL
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();   // keep it: uploaded files live in wwwroot/uploads
             app.UseRouting();
             app.UseSession();
 

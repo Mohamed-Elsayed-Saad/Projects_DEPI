@@ -1,10 +1,10 @@
 ﻿
 namespace AidAmena.DAL.Entities
 {
-    public class Certificate
+    public class Certificate :AdminConfigration
     {
         [Key]
-       public int  CertID { get; set; }//ID
+       public int  Id { get; set; }//ID
 
         public string CertificateName { get; set; } //Title
 

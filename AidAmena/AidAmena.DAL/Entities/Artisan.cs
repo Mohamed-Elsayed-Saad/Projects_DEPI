@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
+
 namespace AidAmena.DAL.Entities
 {
     public class Artisan : AdminConfigration
@@ -19,8 +21,11 @@ namespace AidAmena.DAL.Entities
         public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.UnderReview;
 
         public AvailabilityStatus AvailabilityStatus { get; set; }// حاله العاميل متاح ولا لا 
+        [Precision(18, 2)]
 
         public decimal Balance { get; set; }// الرصيد 
+        [Precision(18, 2)]
+
 
         public decimal AvgRating {  get; set; }
 
