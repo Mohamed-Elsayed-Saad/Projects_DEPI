@@ -161,8 +161,16 @@ namespace AidAmena.PL.Controllers
         [HttpGet]
         public IActionResult Verify(string role = "Customer", string? email = null, string? flow = null)
         {
-            var registrationFlow = string.Equals(flow, "registration", StringComparison.OrdinalIgnoreCase) &&
-                                  !string.IsNullOrWhiteSpace(HttpContext.Session.GetString(PendingUserId));
+            var isRegistrationRequest = string.Equals(flow, "registration", StringComparison.OrdinalIgnoreCase);
+            var hasPendingUser = !string.IsNullOrWhiteSpace(HttpContext.Session.GetString(PendingUserId));
+            if (isRegistrationRequest && !hasPendingUser)
+            {
+                role = NormalizeRole(role);
+                TempData["AuthMessage"] = "Your registration session expired. Please submit the registration form again.";
+                TempData["AuthMessageAr"] = "انتهت جلسة التسجيل. من فضلك أرسل نموذج التسجيل مرة أخرى.";
+                return RedirectToAction(role + "Login");
+            }
+            var registrationFlow = isRegistrationRequest && hasPendingUser;
             var passwordResetFlow = string.Equals(flow, "password-reset", StringComparison.OrdinalIgnoreCase) &&
                                     !string.IsNullOrWhiteSpace(HttpContext.Session.GetString(PasswordResetEmail));
             role = registrationFlow ? NormalizeRole(HttpContext.Session.GetString(PendingUserRole))
@@ -177,7 +185,9 @@ namespace AidAmena.PL.Controllers
                 Email = email ?? string.Empty,
                 Flow = registrationFlow ? "registration" : passwordResetFlow ? "password-reset" : string.Empty,
                 RedirectUrl = passwordResetFlow ? (Url.Action(nameof(ResetPassword), "Auth") ?? "/Auth/ResetPassword")
-                    : registrationFlow ? (Url.Action("Index", role) ?? (role == "Artisan" ? "/Artisan" : "/Customer"))
+                    : registrationFlow ? (role == "Artisan"
+                        ? (Url.Action("Dashboard", "Artisan") ?? "/Artisan/Dashboard")
+                        : (Url.Action("Index", "Customer") ?? "/Customer"))
                     : (Url.Action(role + "Login", "Auth") ?? "/Auth/CustomerLogin"),
                 VerifyUrl = passwordResetFlow
                     ? (Url.Action(nameof(ConfirmPasswordResetOtp), "Auth") ?? "/Auth/ConfirmPasswordResetOtp")
@@ -370,7 +380,7 @@ namespace AidAmena.PL.Controllers
             }
             StorePendingUser(result.User);
             await SendInitialOtp(result.User);
-            return RedirectToAction(nameof(Verify), new { role = "Customer", email = result.User.Email, flow = "registration" });
+            return RedirectToAction(nameof(Verify), new { role = "Customer", flow = "registration" });
         }
 
         [HttpGet]
@@ -389,17 +399,25 @@ namespace AidAmena.PL.Controllers
                 ModelState.AddModelError(nameof(model.NationalIdExpiry), "ID expiry is required");
             if (!model.TermsAccepted)
                 ModelState.AddModelError(string.Empty, "Accept the terms to submit your application");
-            if (!ModelState.IsValid) return View(model);
+            if (!ModelState.IsValid)
+            {
+                var invalidFields = ModelState.Where(entry => entry.Value?.Errors.Count > 0)
+                    .Select(entry => entry.Key).ToArray();
+                _logger.LogWarning("Artisan registration validation failed for fields: {Fields}", string.Join(", ", invalidFields));
+                ViewBag.WizardStep = ArtisanRegistrationStep(invalidFields);
+                return View(model);
+            }
 
             var result = _authService.Register(ToRegisterDto(model, "Artisan"));
             if (!result.Success || result.User is null)
             {
                 ModelState.AddModelError(string.Empty, result.Message ?? "Unable to create account");
+                ViewBag.WizardStep = 1;
                 return View(model);
             }
             StorePendingUser(result.User);
             await SendInitialOtp(result.User);
-            return RedirectToAction(nameof(Verify), new { role = "Artisan", email = result.User.Email, flow = "registration" });
+            return RedirectToAction(nameof(Verify), new { role = "Artisan", flow = "registration" });
         }
 
         private async Task SendInitialOtp(AuthUserDto user)
@@ -478,6 +496,15 @@ namespace AidAmena.PL.Controllers
             return int.TryParse(lastPart, out var years) ? years : null;
         }
 
+        private static int ArtisanRegistrationStep(IEnumerable<string> invalidFields)
+        {
+            var fields = new HashSet<string>(invalidFields, StringComparer.OrdinalIgnoreCase);
+            if (fields.Overlaps(new[] { "Name", "Phone", "Area", "VillageId", "Email", "Password", "ConfirmPassword" })) return 1;
+            if (fields.Overlaps(new[] { "Profession", "ExperienceRange", "Bio" })) return 2;
+            if (fields.Overlaps(new[] { "NationalId", "NationalIdExpiry", "NationalIdFront", "NationalIdBack", "CriminalRecord", "TradeLicense" })) return 3;
+            return 4;
+        }
+
         private string EmailSendFailureMessage(Exception exception) => _environment.IsDevelopment()
             ? $"EmailJS send failed: {exception.Message}"
             : "We could not send the email right now. Please try again later.";
@@ -516,6 +543,8 @@ namespace AidAmena.PL.Controllers
         private IActionResult RedirectAfterLogin(AuthUserDto user) =>
             user.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
                 ? RedirectToAction("Index", "Admin")
-                : RedirectToAction("Index", user.Role.Equals("Artisan", StringComparison.OrdinalIgnoreCase) ? "Artisan" : "Customer");
+                : user.Role.Equals("Artisan", StringComparison.OrdinalIgnoreCase)
+                    ? RedirectToAction("Dashboard", "Artisan")
+                    : RedirectToAction("Index", "Customer");
     }
 }

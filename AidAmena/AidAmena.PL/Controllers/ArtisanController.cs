@@ -53,6 +53,11 @@ public sealed class ArtisanController : Controller
     // Public directory and profile pages.
     public IActionResult Index(ArtisanFilterVM filter)
     {
+        // /Artisan is the public artisan directory. For a signed-in artisan,
+        // the home destination is their dashboard instead of the directory.
+        if (string.Equals(HttpContext.Session.GetString("Auth.Role"), "Artisan", StringComparison.OrdinalIgnoreCase))
+            return RedirectToAction(nameof(Dashboard));
+
         var (success, message, result) = _artisanService.GetList(filter);
         if (!success || result is null)
         {

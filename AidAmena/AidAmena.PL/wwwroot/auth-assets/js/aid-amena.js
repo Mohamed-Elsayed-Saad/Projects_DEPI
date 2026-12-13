@@ -829,7 +829,7 @@ var AA;
             const nextBtns = AA.$$("[data-wizard-next]", wizard);
             const backBtns = AA.$$("[data-wizard-back]", wizard);
             const submitBtns = AA.$$("[data-wizard-submit]", wizard);
-            let current = 1;
+            let current = Number(wizard.dataset.currentStep) || 1;
             const render = () => {
                 panes.forEach((p) => p.classList.toggle("hide", Number(p.dataset.wpane) !== current));
                 steps.forEach((s) => {

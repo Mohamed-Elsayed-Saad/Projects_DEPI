@@ -53,7 +53,7 @@
     <span class="pill pill-mint"><span class="ms">verified_user</span><span data-ar="98.6% معدل التحقق">98.6% verification rate</span></span>
   </div>
 
-  <section class="wizard" data-wizard>
+  <section class="wizard" data-wizard data-current-step="@(ViewBag.WizardStep ?? 1)">
     <aside class="wizard-aside">
       <h3 data-ar="خطوات التسجيل">Your application</h3>
       <p data-ar="أربع خطوات بسيطة وبعدها الحساب يتراجع.">Four short steps, then our team reviews your file.</p>
@@ -72,7 +72,7 @@
     <div class="wizard-body">
       <div class="wizard-progress"><span data-wizard-progress style="width:0%"></span></div>
 
-      <form asp-controller="Auth" asp-action="ArtisanRegister" method="post" enctype="multipart/form-data" class="wform" novalidate><div asp-validation-summary="ModelOnly" class="auth-validation-summary"></div>
+      <form asp-controller="Auth" asp-action="ArtisanRegister" method="post" enctype="multipart/form-data" class="wform" novalidate><div asp-validation-summary="All" class="auth-validation-summary" role="alert"></div>
 
         <!-- Step 1 -->
         <div class="wpane" data-wpane="1">
@@ -80,11 +80,11 @@
           <p class="sub" data-ar="ابدأ بالبيانات الأساسية للحساب.">Start with the basics of your account.</p>
           <div class="wform">
             <div class="field-row">
-              <div class="field"><label data-ar="الاسم بالكامل">Full name</label><input name="name" type="text" required placeholder="Ahmed Mostafa"></div>
-              <div class="field"><label data-ar="رقم الموبايل">Mobile number</label><input name="phone" type="tel" required placeholder="+20 10 0000 0000"></div>
+              <div class="field"><label data-ar="الاسم بالكامل">Full name</label><input name="name" type="text" value="@Model.Name" required placeholder="Ahmed Mostafa"></div>
+              <div class="field"><label data-ar="رقم الموبايل">Mobile number</label><input name="phone" type="tel" value="@Model.Phone" required placeholder="+20 10 0000 0000"></div>
             </div>
             <div class="field-row">
-              <div class="field"><label data-ar="البريد الإلكتروني">Email address</label><input name="email" type="email" required placeholder="you@example.com"></div>
+              <div class="field"><label data-ar="البريد الإلكتروني">Email address</label><input name="email" type="email" value="@Model.Email" required placeholder="you@example.com"></div>
             </div>
             <div class="field-row" data-registration-location>
               <div class="field"><label data-ar="المحافظة">Governorate</label><select data-location-select="governorate" required><option value="">Choose governorate</option></select></div>
@@ -107,21 +107,21 @@
             <div class="field-row">
               <div class="field"><label data-ar="التخصص">Trade</label>
                 <select name="Profession">
-                  <option data-ar="سباكة">Plumbing</option>
-                  <option data-ar="كهرباء">Electrical</option>
-                  <option data-ar="نجارة">Carpentry</option>
-                  <option data-ar="تكييف وتبريد">AC &amp; Cooling</option>
-                  <option data-ar="دهانات وديكور">Painting &amp; Decor</option>
-                  <option data-ar="تنظيف منازل">Home Cleaning</option>
+                <option value="Plumbing" selected="@(Model.Profession == "Plumbing")" data-ar="سباكة">Plumbing</option>
+                <option value="Electrical" selected="@(Model.Profession == "Electrical")" data-ar="كهرباء">Electrical</option>
+                <option value="Carpentry" selected="@(Model.Profession == "Carpentry")" data-ar="نجارة">Carpentry</option>
+                <option value="AC &amp; Cooling" selected="@(Model.Profession == "AC & Cooling")" data-ar="تكييف وتبريد">AC &amp; Cooling</option>
+                <option value="Painting &amp; Decor" selected="@(Model.Profession == "Painting & Decor")" data-ar="دهانات وديكور">Painting &amp; Decor</option>
+                <option value="Home Cleaning" selected="@(Model.Profession == "Home Cleaning")" data-ar="تنظيف منازل">Home Cleaning</option>
                 </select>
               </div>
               <div class="field"><label data-ar="سنوات الخبرة">Years of experience</label>
                 <select name="ExperienceRange">
-                  <option>1–2</option><option>3–5</option><option>6–10</option><option>10+</option>
+                <option selected="@(Model.ExperienceRange == "1–2")">1–2</option><option selected="@(Model.ExperienceRange == "3–5")">3–5</option><option selected="@(Model.ExperienceRange == "6–10")">6–10</option><option selected="@(Model.ExperienceRange == "10+")">10+</option>
                 </select>
               </div>
             </div>
-            <div class="field"><label data-ar="نبذة قصيرة عن شغلك">Short bio</label><textarea name="bio" placeholder="Certified plumber, 8 years installing and repairing sanitary ware across Nasr City and Heliopolis."></textarea></div>
+            <div class="field"><label data-ar="نبذة قصيرة عن شغلك">Short bio</label><textarea name="bio" placeholder="Certified plumber, 8 years installing and repairing sanitary ware across Nasr City and Heliopolis.">@Model.Bio</textarea></div>
             <div class="grid grid-cols-2 gap-3">
               <div class="stat-mini"><div class="k" data-ar="سعر الأساس المقترح">Suggested base tariff</div><div class="v">EGP 150 <small data-ar="للزيارة">per visit</small></div></div>
               <div class="stat-mini"><div class="k" data-ar="عمولة المنصة">Platform commission</div><div class="v">15% <small data-ar="على كل شغل مكتمل">per closed job</small></div></div>
@@ -135,8 +135,8 @@
           <p class="sub" data-ar="ارفع صور واضحة. بتتحول لـ OCR ومطابقة آلية.">Upload clear photos. They are OCR-scanned and matched automatically.</p>
           <div class="wform">
             <div class="field-row">
-              <div class="field"><label data-ar="الرقم القومي">National ID number</label><input name="NationalId" type="text" required placeholder="29508140103982"></div>
-              <div class="field"><label data-ar="الرقم القومي — تاريخ الانتهاء">ID expiry</label><input name="NationalIdExpiry" type="text" required placeholder="2031"></div>
+              <div class="field"><label data-ar="الرقم القومي">National ID number</label><input name="NationalId" type="text" value="@Model.NationalId" required placeholder="29508140103982"></div>
+              <div class="field"><label data-ar="الرقم القومي — تاريخ الانتهاء">ID expiry</label><input name="NationalIdExpiry" type="text" value="@Model.NationalIdExpiry" required placeholder="2031"></div>
             </div>
 
             <div>
