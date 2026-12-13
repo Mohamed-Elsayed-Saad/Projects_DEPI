@@ -5,6 +5,8 @@ using AidAmena.PL.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
+using AidAmena.DAL.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace AidAmena.PL.Controllers
 {
@@ -20,16 +22,39 @@ namespace AidAmena.PL.Controllers
         private const string PendingUserRole = "Auth.Pending.Role";
         private const string PendingUserEmail = "Auth.Pending.Email";
         private const string PendingUserPhone = "Auth.Pending.Phone";
+        private const string PasswordResetEmail = "Auth.Reset.Email";
+        private const string PasswordResetRole = "Auth.Reset.Role";
+        private const string PasswordResetVerified = "Auth.Reset.Verified";
         private readonly IAuthService _authService;
         private readonly IEmailSender _emailSender;
         private readonly IAuthenticationSchemeProvider _schemeProvider;
+        private readonly AidAmenaDbContext _db;
+        private readonly ILogger<AuthController> _logger;
+        private readonly IWebHostEnvironment _environment;
 
-        public AuthController(IAuthService authService, IEmailSender emailSender, IAuthenticationSchemeProvider schemeProvider)
+        public AuthController(IAuthService authService, IEmailSender emailSender, IAuthenticationSchemeProvider schemeProvider, AidAmenaDbContext db, ILogger<AuthController> logger, IWebHostEnvironment environment)
         {
             _authService = authService;
             _emailSender = emailSender;
             _schemeProvider = schemeProvider;
+            _db = db;
+            _logger = logger;
+            _environment = environment;
         }
+
+        [HttpGet("/Auth/Data/governorates")]
+        public async Task<IActionResult> RegistrationGovernorates() => Json(await _db.Governorates.AsNoTracking()
+            .OrderBy(item => item.Name).Select(item => new { id = item.Id, name = item.Name, nameAr = item.NameAr }).ToListAsync());
+
+        [HttpGet("/Auth/Data/cities")]
+        public async Task<IActionResult> RegistrationCities(int governorateId) => Json(await _db.Cities.AsNoTracking()
+            .Where(item => item.GovernorateId == governorateId).OrderBy(item => item.Name)
+            .Select(item => new { id = item.Id, name = item.Name, nameAr = item.NameAr }).ToListAsync());
+
+        [HttpGet("/Auth/Data/villages")]
+        public async Task<IActionResult> RegistrationVillages(int cityId) => Json(await _db.Villages.AsNoTracking()
+            .Where(item => item.CityId == cityId).OrderBy(item => item.Name)
+            .Select(item => new { id = item.Id, name = item.Name, nameAr = item.NameAr }).ToListAsync());
 
         [HttpGet]
         public async Task<IActionResult> ExternalLogin(string provider, string role = "Customer", string? returnUrl = null)
@@ -81,9 +106,19 @@ namespace AidAmena.PL.Controllers
             }
 
             SaveSession(account.User);
+            await SignInApplicationCookieAsync(account.User, rememberMe: false);
             return !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
                 ? LocalRedirect(returnUrl)
                 : RedirectAfterLogin(account.User);
+        }
+
+        [HttpGet]
+        public IActionResult ExternalLoginCancelled(string role = "Customer")
+        {
+            role = NormalizeRole(role);
+            TempData["AuthMessage"] = "Facebook sign-in did not finish. You can try again or sign in with your email and password.";
+            TempData["AuthMessageAr"] = "لم يكتمل تسجيل الدخول بفيسبوك. يمكنك المحاولة مجددًا أو تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.";
+            return RedirectToAction(role + "Login");
         }
 
         [HttpGet]
@@ -91,11 +126,36 @@ namespace AidAmena.PL.Controllers
             View(new AuthForgotPasswordViewModel { Role = NormalizeRole(role), Email = email ?? string.Empty });
 
         [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult ForgotPassword(AuthForgotPasswordViewModel model)
+        public async Task<IActionResult> ForgotPassword(AuthForgotPasswordViewModel model)
         {
             model.Role = NormalizeRole(model.Role);
             if (!ModelState.IsValid) return View(model);
-            return RedirectToAction(nameof(Verify), new { role = model.Role, email = model.Email });
+
+            var email = model.Email.Trim();
+            HttpContext.Session.SetString(PasswordResetEmail, email);
+            HttpContext.Session.SetString(PasswordResetRole, model.Role);
+            HttpContext.Session.Remove(PasswordResetVerified);
+
+            var otp = _authService.CreatePasswordResetOtp(email);
+            if (otp.Success && otp.Code is not null)
+            {
+                try
+                {
+                    await _emailSender.SendVerificationCodeAsync(email, otp.Name ?? string.Empty, otp.Code,
+                        "إعادة تعيين كلمة المرور", HttpContext.RequestAborted);
+                }
+                catch (Exception exception)
+                {
+                    _logger.LogError(exception, "Failed to send password reset OTP to {Email}", email);
+                    TempData["AuthMessage"] = EmailSendFailureMessage(exception);
+                }
+            }
+            else
+            {
+                TempData["AuthMessage"] = "If an active account uses this email, a verification code will be sent.";
+            }
+
+            return RedirectToAction(nameof(Verify), new { role = model.Role, flow = "password-reset" });
         }
 
         [HttpGet]
@@ -103,22 +163,104 @@ namespace AidAmena.PL.Controllers
         {
             var registrationFlow = string.Equals(flow, "registration", StringComparison.OrdinalIgnoreCase) &&
                                   !string.IsNullOrWhiteSpace(HttpContext.Session.GetString(PendingUserId));
-            role = registrationFlow
-                ? NormalizeRole(HttpContext.Session.GetString(PendingUserRole))
+            var passwordResetFlow = string.Equals(flow, "password-reset", StringComparison.OrdinalIgnoreCase) &&
+                                    !string.IsNullOrWhiteSpace(HttpContext.Session.GetString(PasswordResetEmail));
+            role = registrationFlow ? NormalizeRole(HttpContext.Session.GetString(PendingUserRole))
+                : passwordResetFlow ? NormalizeRole(HttpContext.Session.GetString(PasswordResetRole))
                 : NormalizeRole(role);
-            email = registrationFlow ? HttpContext.Session.GetString(PendingUserEmail) : email;
+            email = registrationFlow ? HttpContext.Session.GetString(PendingUserEmail)
+                : passwordResetFlow ? HttpContext.Session.GetString(PasswordResetEmail) : email;
 
             return View(new AuthVerifyViewModel
             {
                 Role = role,
                 Email = email ?? string.Empty,
-                Flow = registrationFlow ? "registration" : string.Empty,
-                RedirectUrl = registrationFlow
-                    ? (Url.Action("Index", role) ?? (role == "Artisan" ? "/Artisan" : "/Customer"))
+                Flow = registrationFlow ? "registration" : passwordResetFlow ? "password-reset" : string.Empty,
+                RedirectUrl = passwordResetFlow ? (Url.Action(nameof(ResetPassword), "Auth") ?? "/Auth/ResetPassword")
+                    : registrationFlow ? (Url.Action("Index", role) ?? (role == "Artisan" ? "/Artisan" : "/Customer"))
                     : (Url.Action(role + "Login", "Auth") ?? "/Auth/CustomerLogin"),
-                VerifyUrl = Url.Action(nameof(ConfirmRegistrationOtp), "Auth") ?? "/Auth/ConfirmRegistrationOtp",
-                ResendUrl = Url.Action(nameof(ResendRegistrationOtp), "Auth") ?? "/Auth/ResendRegistrationOtp"
+                VerifyUrl = passwordResetFlow
+                    ? (Url.Action(nameof(ConfirmPasswordResetOtp), "Auth") ?? "/Auth/ConfirmPasswordResetOtp")
+                    : (Url.Action(nameof(ConfirmRegistrationOtp), "Auth") ?? "/Auth/ConfirmRegistrationOtp"),
+                ResendUrl = passwordResetFlow
+                    ? (Url.Action(nameof(ResendPasswordResetOtp), "Auth") ?? "/Auth/ResendPasswordResetOtp")
+                    : (Url.Action(nameof(ResendRegistrationOtp), "Auth") ?? "/Auth/ResendRegistrationOtp")
             });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendPasswordResetOtp()
+        {
+            var email = HttpContext.Session.GetString(PasswordResetEmail);
+            if (string.IsNullOrWhiteSpace(email))
+                return Unauthorized(new { success = false, message = "Password reset session expired." });
+
+            var otp = _authService.CreatePasswordResetOtp(email);
+            if (!otp.Success || otp.Code is null)
+                return BadRequest(new { success = false, message = otp.Message });
+
+            try
+            {
+                await _emailSender.SendVerificationCodeAsync(email, otp.Name ?? string.Empty, otp.Code,
+                    "إعادة تعيين كلمة المرور", HttpContext.RequestAborted);
+                return Json(new { success = true });
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Failed to resend password reset OTP to {Email}", email);
+                return StatusCode(503, new { success = false, message = EmailSendFailureMessage(exception) });
+            }
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult ConfirmPasswordResetOtp(AuthOtpConfirmViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(new { success = false });
+            var email = HttpContext.Session.GetString(PasswordResetEmail);
+            if (string.IsNullOrWhiteSpace(email))
+                return Unauthorized(new { success = false });
+
+            var result = _authService.ConfirmPasswordResetOtp(email, model.Code);
+            if (!result.Success)
+                return BadRequest(new { success = false, message = result.Message });
+
+            HttpContext.Session.SetString(PasswordResetVerified, "true");
+            return Json(new { success = true });
+        }
+
+        [HttpGet]
+        public IActionResult ResetPassword()
+        {
+            if (HttpContext.Session.GetString(PasswordResetVerified) != "true" ||
+                string.IsNullOrWhiteSpace(HttpContext.Session.GetString(PasswordResetEmail)))
+                return RedirectToAction(nameof(ForgotPassword));
+            return View(new AuthResetPasswordViewModel());
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult ResetPassword(AuthResetPasswordViewModel model)
+        {
+            if (HttpContext.Session.GetString(PasswordResetVerified) != "true" ||
+                string.IsNullOrWhiteSpace(HttpContext.Session.GetString(PasswordResetEmail)))
+                return RedirectToAction(nameof(ForgotPassword));
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var email = HttpContext.Session.GetString(PasswordResetEmail)!;
+            var result = _authService.ResetPassword(email, model.NewPassword);
+            if (!result.Success)
+            {
+                ModelState.AddModelError(string.Empty, result.Message ?? "Unable to reset password.");
+                return View(model);
+            }
+
+            var role = NormalizeRole(HttpContext.Session.GetString(PasswordResetRole));
+            HttpContext.Session.Remove(PasswordResetEmail);
+            HttpContext.Session.Remove(PasswordResetRole);
+            HttpContext.Session.Remove(PasswordResetVerified);
+            TempData["AuthMessage"] = "Your password has been reset. Sign in with the new password.";
+            return RedirectToAction(role + "Login");
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -131,17 +273,18 @@ namespace AidAmena.PL.Controllers
             if (!otp.Success || otp.Code is null) return BadRequest(new { success = false, message = otp.Message });
             try
             {
-                await _emailSender.SendVerificationCodeAsync(email, name, otp.Code, HttpContext.RequestAborted);
+                await _emailSender.SendVerificationCodeAsync(email, name, otp.Code, "تأكيد حسابك في إيد أمينة", HttpContext.RequestAborted);
                 return Json(new { success = true });
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                return StatusCode(503, new { success = false, message = "Email delivery is not configured or is temporarily unavailable." });
+                _logger.LogError(exception, "Failed to resend registration OTP to {Email}", email);
+                return StatusCode(503, new { success = false, message = EmailSendFailureMessage(exception) });
             }
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult ConfirmRegistrationOtp(AuthOtpConfirmViewModel model)
+        public async Task<IActionResult> ConfirmRegistrationOtp(AuthOtpConfirmViewModel model)
         {
             if (!ModelState.IsValid)
                 return BadRequest(new { success = false });
@@ -155,6 +298,7 @@ namespace AidAmena.PL.Controllers
                 return BadRequest(new { success = false, message = result.Message });
 
             SaveSession(result.User);
+            await SignInApplicationCookieAsync(result.User, rememberMe: false);
             HttpContext.Session.Remove(PendingUserId);
             HttpContext.Session.Remove(PendingUserName);
             HttpContext.Session.Remove(PendingUserRole);
@@ -167,7 +311,7 @@ namespace AidAmena.PL.Controllers
         public IActionResult CustomerLogin() => View(new AuthLoginViewModel());
 
         [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult CustomerLogin(AuthLoginViewModel model)
+        public async Task<IActionResult> CustomerLogin(AuthLoginViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
             var result = _authService.Login(new LoginDto
@@ -182,6 +326,7 @@ namespace AidAmena.PL.Controllers
                 return View(model);
             }
             SaveSession(result.User);
+            await SignInApplicationCookieAsync(result.User, model.RememberMe && result.User.Role != "Admin");
             return RedirectAfterLogin(result.User);
         }
 
@@ -189,7 +334,7 @@ namespace AidAmena.PL.Controllers
         public IActionResult ArtisanLogin() => View(new AuthLoginViewModel());
 
         [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult ArtisanLogin(AuthLoginViewModel model)
+        public async Task<IActionResult> ArtisanLogin(AuthLoginViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
             var result = _authService.Login(new LoginDto
@@ -204,6 +349,7 @@ namespace AidAmena.PL.Controllers
                 return View(model);
             }
             SaveSession(result.User);
+            await SignInApplicationCookieAsync(result.User, model.RememberMe);
             return RedirectAfterLogin(result.User);
         }
 
@@ -266,20 +412,45 @@ namespace AidAmena.PL.Controllers
             }
             try
             {
-                await _emailSender.SendVerificationCodeAsync(user.Email, user.Name, otp.Code, HttpContext.RequestAborted);
+                await _emailSender.SendVerificationCodeAsync(user.Email, user.Name, otp.Code, "تأكيد حسابك في إيد أمينة", HttpContext.RequestAborted);
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                TempData["AuthMessage"] = "Your account is pending. Email delivery is not configured yet; set up SMTP and request the code again.";
+                _logger.LogError(exception, "Failed to send initial registration OTP to {Email}", user.Email);
+                TempData["AuthMessage"] = EmailSendFailureMessage(exception);
             }
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
-            var role = NormalizeRole(HttpContext.Session.GetString(SessionUserRole));
+            var currentRole = HttpContext.Session.GetString(SessionUserRole);
+            var role = string.Equals(currentRole, "Artisan", StringComparison.OrdinalIgnoreCase) ? "Artisan" : "Customer";
             HttpContext.Session.Clear();
+            await HttpContext.SignOutAsync("ApplicationCookie");
             return RedirectToAction(role + "Login", "Auth");
+        }
+
+        private Task SignInApplicationCookieAsync(AuthUserDto user, bool rememberMe)
+        {
+            var identity = new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(ClaimTypes.Name, user.Name ?? string.Empty),
+                new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
+                new Claim(ClaimTypes.MobilePhone, user.Phone ?? string.Empty),
+                new Claim(ClaimTypes.Role, user.Role)
+            }, "ApplicationCookie");
+
+            var properties = new AuthenticationProperties
+            {
+                IsPersistent = rememberMe,
+                AllowRefresh = true
+            };
+            if (rememberMe)
+                properties.ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30);
+
+            return HttpContext.SignInAsync("ApplicationCookie", new ClaimsPrincipal(identity), properties);
         }
 
         private RegisterDto ToRegisterDto(AuthRegisterViewModel model, string role) => new()
@@ -287,6 +458,7 @@ namespace AidAmena.PL.Controllers
             Name = model.Name,
             Phone = model.Phone,
             Area = model.Area,
+            VillageId = model.VillageId,
             Email = model.Email,
             Password = model.Password,
             Role = role,
@@ -305,6 +477,10 @@ namespace AidAmena.PL.Controllers
             lastPart = lastPart.TrimEnd('+');
             return int.TryParse(lastPart, out var years) ? years : null;
         }
+
+        private string EmailSendFailureMessage(Exception exception) => _environment.IsDevelopment()
+            ? $"EmailJS send failed: {exception.Message}"
+            : "We could not send the email right now. Please try again later.";
 
         private static string NormalizeRole(string? role) =>
             string.Equals(role, "Artisan", StringComparison.OrdinalIgnoreCase) ? "Artisan" : "Customer";

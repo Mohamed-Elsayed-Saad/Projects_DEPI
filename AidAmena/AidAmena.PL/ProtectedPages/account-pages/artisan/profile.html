@@ -57,7 +57,7 @@
     <section class="profile-hero" style="margin-bottom:18px">
       <div class="profile-cover"></div>
       <div class="profile-body">
-        <img class="avatar" src="/account-assets/img/a2.jpg" alt="Mahmoud El-Sayed">
+        <div><img class="avatar" data-profile-image src="/account-assets/img/a2.jpg" alt="Profile photo"><input type="file" data-profile-image-file accept=".jpg,.jpeg,.png,.webp" hidden><button class="btn btn-ghost btn-sm" type="button" data-profile-image-pick><span data-ar="تغيير الصورة">Change photo</span></button></div>
         <div class="meta">
           <h1><span>Mahmoud El-Sayed</span><span class="ms">verified</span></h1>
           <div class="sub">
@@ -142,6 +142,7 @@
       </div>
 
       <aside style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad"><b data-ar="إدارة الحساب">Account</b><p style="margin:8px 0;color:var(--muted)" data-ar="حذف الحساب هيوقف تسجيل الدخول ويخفي بياناتك الشخصية مع الاحتفاظ بسجلات المعاملات.">Deleting your account disables sign-in and removes personal details while retaining transaction records.</p><button class="btn btn-danger btn-sm" type="button" data-delete-own-account><span class="ms">delete_forever</span><span data-ar="حذف الحساب">Delete account</span></button></div>
         <div class="card card-pad">
           <h2 class="card-title sm" data-ar="حالة التوثيق">Verification</h2>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">

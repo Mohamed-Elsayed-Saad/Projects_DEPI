@@ -5,6 +5,8 @@ using AidAmena.DAL.Enum;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Encodings.Web;
+using AidAmena.BLL.Interfaces;
+using AidAmena.BLL.DTOs;
 
 namespace AidAmena.PL.Controllers
 {
@@ -14,12 +16,14 @@ namespace AidAmena.PL.Controllers
         private readonly IWebHostEnvironment _environment;
         private readonly AidAmenaDbContext _context;
         private readonly IAntiforgery _antiforgery;
+        private readonly IMarketplaceService _marketplace;
 
-        public AdminController(IWebHostEnvironment environment, AidAmenaDbContext context, IAntiforgery antiforgery)
+        public AdminController(IWebHostEnvironment environment, AidAmenaDbContext context, IAntiforgery antiforgery, IMarketplaceService marketplace)
         {
             _environment = environment;
             _context = context;
             _antiforgery = antiforgery;
+            _marketplace = marketplace;
         }
 
         private static readonly IReadOnlyDictionary<string, string> Pages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -61,8 +65,107 @@ namespace AidAmena.PL.Controllers
         });
 
         [HttpGet("/Admin/Data/users")]
-        public async Task<IActionResult> UserData() => Json(await _context.Users.AsNoTracking().OrderBy(u => u.Name)
+        public async Task<IActionResult> UserData() => Json(await _context.Users.AsNoTracking()
+            .Where(user => user.Role == "Customer" || user.Role == "Artisan")
+            .Where(user => user.Stauts != "Deleted").OrderBy(u => u.Name)
             .Select(u => new { u.Id, u.Name, u.Email, u.Phone, u.Role, status = u.Stauts, u.CreatedAt }).ToListAsync());
+
+        [HttpDelete("/Admin/Data/users/{userId}"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteUser(string userId)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(item => item.Id == userId);
+            if (user is null) return NotFound(new { success = false, message = "User not found." });
+            if (!string.Equals(user.Role, "Customer", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(user.Role, "Artisan", StringComparison.OrdinalIgnoreCase))
+                return BadRequest(new { success = false, message = "Only customer and artisan accounts can be deleted here." });
+
+            // Keep transaction and audit records intact, while removing account access and direct identifiers.
+            var oldProfileImage = user.ProfileImageUrl;
+            user.Name = "Deleted account";
+            user.Email = $"deleted-{Guid.NewGuid():N}@invalid.local";
+            user.Phone = string.Empty;
+            user.ProfileImageUrl = null;
+            user.PasswordHash = Guid.NewGuid().ToString("N");
+            user.Stauts = "Deleted";
+
+            var addresses = await _context.Addresses.Where(address => address.UserId == userId).ToListAsync();
+            foreach (var address in addresses)
+            {
+                address.Label = "Removed";
+                address.Street = "Removed";
+                address.Building = null;
+                address.Apartment = null;
+                address.Latitude = null;
+                address.Longitude = null;
+            }
+
+            var customer = await _context.Customers.FirstOrDefaultAsync(item => item.Id == userId);
+            if (customer is not null) customer.HomeVillageId = null;
+
+            var artisan = await _context.Artisans.FirstOrDefaultAsync(item => item.UserId == userId);
+            if (artisan is not null)
+            {
+                artisan.NationalId = string.Empty;
+                artisan.Bio = null;
+                artisan.HomeVillageId = null;
+                artisan.AvailabilityStatus = AvailabilityStatus.Offline;
+                artisan.VerificationStatus = VerificationStatus.Rejected;
+            }
+
+            await _context.SaveChangesAsync();
+            RemoveProfileImage(oldProfileImage);
+            return Ok(new { success = true });
+        }
+
+        [HttpPost("/Admin/Data/users/{userId}/status"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetUserStatus(string userId, [FromBody] UserStatusDto model)
+        {
+            if (model.Status is not ("Active" or "Suspended")) return BadRequest(new { success = false, message = "Status must be Active or Suspended." });
+            var user = await _context.Users.FirstOrDefaultAsync(item => item.Id == userId);
+            if (user is null) return NotFound(new { success = false, message = "User not found." });
+            user.Stauts = model.Status;
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true });
+        }
+
+        [HttpGet("/Admin/Data/settings")]
+        public async Task<IActionResult> PlatformSettings()
+        {
+            var settings = await _context.PlatformSettings.AsNoTracking().ToDictionaryAsync(item => item.Key, item => item.Value);
+            return Json(new AdminPlatformSettingsDto
+            {
+                CommissionRate = decimal.TryParse(settings.GetValueOrDefault("CommissionRate"), out var rate) ? rate : 0.15m,
+                Announcement = settings.GetValueOrDefault("AnnouncementText") ?? string.Empty,
+                AnnouncementEnabled = bool.TryParse(settings.GetValueOrDefault("AnnouncementEnabled"), out var enabled) && enabled
+            });
+        }
+
+        [HttpPost("/Admin/Data/settings"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> SavePlatformSettings([FromBody] AdminPlatformSettingsDto model)
+        {
+            if (model.CommissionRate is < 0 or > 0.5m) return BadRequest(new { success = false, message = "Commission must be from 0% to 50%." });
+            if ((model.Announcement ?? string.Empty).Length > 160) return BadRequest(new { success = false, message = "Announcement must be 160 characters or fewer." });
+            await SaveSetting("CommissionRate", model.CommissionRate.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            await SaveSetting("AnnouncementText", model.Announcement?.Trim() ?? string.Empty);
+            await SaveSetting("AnnouncementEnabled", model.AnnouncementEnabled.ToString());
+            if (model.AnnouncementEnabled && !string.IsNullOrWhiteSpace(model.Announcement))
+            {
+                var activeUserIds = await _context.Users.Where(user => user.Stauts == "Active").Select(user => user.Id).ToListAsync();
+                _context.Notifications.AddRange(activeUserIds.Select(userId => new AidAmena.DAL.Entities.Notification
+                {
+                    Id = Guid.NewGuid().ToString(), UserId = userId, Message = model.Announcement.Trim(), CreatedAt = DateTime.UtcNow
+                }));
+            }
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true });
+
+            async Task SaveSetting(string key, string value)
+            {
+                var setting = await _context.PlatformSettings.FirstOrDefaultAsync(item => item.Key == key);
+                if (setting is null) _context.PlatformSettings.Add(new AidAmena.DAL.Entities.PlatformSetting { Key = key, Value = value, UpdatedAt = DateTime.UtcNow });
+                else { setting.Value = value; setting.UpdatedAt = DateTime.UtcNow; }
+            }
+        }
 
         [HttpGet("/Admin/Data/artisans")]
         public async Task<IActionResult> ArtisanData() => Json(await _context.Artisans.AsNoTracking().Include(a => a.User).OrderBy(a => a.User.Name)
@@ -88,6 +191,37 @@ namespace AidAmena.PL.Controllers
         [HttpGet("/Admin/Data/payments")]
         public async Task<IActionResult> PaymentData() => Json(await _context.Payments.AsNoTracking().OrderByDescending(p => p.CreatedAt)
             .Select(p => new { p.ID, p.Amount, p.PlatformRevenue, p.ArtisanEarnings, status = p.Status.ToString(), method = p.PaymentMethod.ToString(), p.CreatedAt, p.ServiceRequestId }).ToListAsync());
+
+        [HttpPost("/Admin/Data/payments/{id:int}/status"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetPaymentStatus(int id, [FromBody] PaymentStatusDto model)
+        {
+            if (!Enum.TryParse<PaymentStatus>(model.Status, true, out var status) || status is not (PaymentStatus.Success or PaymentStatus.Failed))
+                return BadRequest(new { success = false, message = "Status must be Success or Failed." });
+            var payment = await _context.Payments.Include(item => item.ServiceRequest).ThenInclude(request => request.Artisan)
+                .FirstOrDefaultAsync(item => item.ID == id);
+            if (payment is null) return NotFound(new { success = false, message = "Payment not found." });
+            if (payment.Status != PaymentStatus.Pending) return BadRequest(new { success = false, message = "Only pending payments can be processed." });
+            payment.Status = status;
+            if (status == PaymentStatus.Success && payment.ServiceRequest.Artisan is not null)
+            {
+                payment.ServiceRequest.Artisan.Balance += payment.ArtisanEarnings;
+                _context.Notifications.Add(new AidAmena.DAL.Entities.Notification { Id = Guid.NewGuid().ToString(), UserId = payment.ServiceRequest.Artisan.UserId, Message = $"EGP {payment.ArtisanEarnings} was added to your wallet for request #{payment.ServiceRequestId}.", CreatedAt = DateTime.UtcNow });
+            }
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true });
+        }
+
+        [HttpGet("/Admin/Data/payouts")]
+        public async Task<IActionResult> PayoutData() => Json(await _context.PayoutRequests.AsNoTracking().Include(item => item.Artisan).ThenInclude(artisan => artisan.User)
+            .OrderBy(item => item.Status).ThenByDescending(item => item.CreatedAt)
+            .Select(item => new { item.Id, artisan = item.Artisan.User.Name, item.ArtisanId, item.Amount, item.Method, item.AccountDetails, item.Status, item.CreatedAt, item.AdminNote }).ToListAsync());
+
+        [HttpPost("/Admin/Data/payouts/{id:int}/process"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> ProcessPayout(int id, [FromBody] PayoutDecisionDto model)
+        {
+            var result = await _marketplace.ProcessPayoutAsync(id, model.Approved, model.Note);
+            return result.Success ? Ok(new { success = true }) : BadRequest(new { success = false, message = result.Message });
+        }
 
         [HttpGet("/Admin/Data/reviews")]
         public async Task<IActionResult> ReviewData() => Json(await _context.Reviews.AsNoTracking().Include(r => r.Customer).ThenInclude(c => c.User).Include(r => r.Artisan).ThenInclude(a => a.User)
@@ -121,11 +255,28 @@ namespace AidAmena.PL.Controllers
             var html = System.IO.File.ReadAllText(path);
             var token = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
             html = html.Replace("</head>", $"<meta name=\"csrf-token\" content=\"{token}\"></head>", StringComparison.OrdinalIgnoreCase)
-                       .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js\"></script></body>", StringComparison.OrdinalIgnoreCase);
+                       .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+            var requestToken = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
+            const string logoutUi = "<form id=\"aidamena-admin-logout-form\" method=\"post\" action=\"/Auth/Logout\" hidden><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"__CSRF__\"></form><button type=\"button\" class=\"btn btn-ghost btn-sm\" data-admin-logout><span class=\"ms\">logout</span><span data-ar=\"تسجيل الخروج\">Sign out</span></button><script>document.addEventListener('click',function(e){const b=e.target.closest('[data-admin-logout]');if(b)document.getElementById('aidamena-admin-logout-form').submit();});</script>";
+            html = html.Replace("</div>\r\n  </header>", logoutUi.Replace("__CSRF__", requestToken, StringComparison.Ordinal) + "</div>\r\n  </header>", StringComparison.OrdinalIgnoreCase)
+                       .Replace("</div>\n  </header>", logoutUi.Replace("__CSRF__", requestToken, StringComparison.Ordinal) + "</div>\n  </header>", StringComparison.OrdinalIgnoreCase);
             return Content(html, "text/html; charset=utf-8");
+        }
+
+        private void RemoveProfileImage(string? url)
+        {
+            const string prefix = "/uploads/profiles/";
+            if (string.IsNullOrWhiteSpace(url) || !url.StartsWith(prefix, StringComparison.Ordinal)) return;
+            var fileName = Path.GetFileName(url);
+            if (string.IsNullOrWhiteSpace(fileName)) return;
+            var path = Path.Combine(_environment.WebRootPath, "uploads", "profiles", fileName);
+            if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
         }
     }
 
     public sealed class ArtisanVerificationDto { public string Status { get; set; } = string.Empty; }
+    public sealed class UserStatusDto { public string Status { get; set; } = string.Empty; }
+    public sealed class PaymentStatusDto { public string Status { get; set; } = string.Empty; }
+    public sealed class PayoutDecisionDto { public bool Approved { get; set; } public string? Note { get; set; } }
     public sealed class ComplaintResolutionDto { public string Resolution { get; set; } = string.Empty; public string? AdminNote { get; set; } }
 }

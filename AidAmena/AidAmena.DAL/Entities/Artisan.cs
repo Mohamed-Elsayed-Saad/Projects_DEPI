@@ -29,6 +29,12 @@ namespace AidAmena.DAL.Entities
 
         public decimal AvgRating {  get; set; }
 
+        [Precision(18, 2)]
+        public decimal BasePrice { get; set; }
+
+        public int? HomeVillageId { get; set; }
+        public Village? HomeVillage { get; set; }
+
         public int CompletedJobs { get; set; }// عدد الطلابات الي الحرفي انهاها 
 
 

@@ -13,8 +13,16 @@
 }
 
 <form method="get" asp-action="Index">
+    <label>Profession</label>
+    <input type="text" name="Profession" value="@filter.Profession" />
+
     <label>Min rating</label>
     <input type="number" name="MinRating" step="0.5" min="0" max="5" value="@filter.MinRating" />
+
+    <label>Min price</label>
+    <input type="number" name="MinPrice" min="0" step="1" value="@filter.MinPrice" />
+    <label>Max price</label>
+    <input type="number" name="MaxPrice" min="0" step="1" value="@filter.MaxPrice" />
 
     <label>
         <input type="checkbox" name="OnlyAvailable" value="true" @(filter.OnlyAvailable ? "checked" : "") />
@@ -51,6 +59,9 @@
             <a asp-action="Index"
                asp-route-Page="@i"
                asp-route-MinRating="@filter.MinRating"
+               asp-route-MinPrice="@filter.MinPrice"
+               asp-route-MaxPrice="@filter.MaxPrice"
+               asp-route-Profession="@filter.Profession"
                asp-route-OnlyAvailable="@filter.OnlyAvailable"
                asp-route-CityId="@filter.CityId"
                asp-route-SubCategoryId="@filter.SubCategoryId">@i</a>

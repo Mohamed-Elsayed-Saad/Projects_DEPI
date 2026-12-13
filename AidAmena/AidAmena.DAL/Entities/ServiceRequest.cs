@@ -29,6 +29,9 @@ namespace AidAmena.DAL.Entities
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalPrice { get; set; }
+        public double? ArtisanLatitude { get; set; }
+        public double? ArtisanLongitude { get; set; }
+        public DateTime? LocationUpdatedAt { get; set; }
 
         public DateTime CreatedAt { get; set; }
         #region Navigation Properties
@@ -49,6 +52,8 @@ namespace AidAmena.DAL.Entities
 
         public Payment Payment { get; set; }
         public ICollection<Complaint> Complaints { get; set; }
+        public ICollection<ChatMessage> ChatMessages { get; set; } = new List<ChatMessage>();
+        public ICollection<ServiceRequestStatusHistory> StatusHistory { get; set; } = new List<ServiceRequestStatusHistory>();
 
         public string CustomerId { get; set; }
         public Customer Customer { get; set; }

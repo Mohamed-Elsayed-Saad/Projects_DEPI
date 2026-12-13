@@ -129,7 +129,8 @@
  const inputs=[...row.querySelectorAll("input")], button=form.querySelector('button[type="submit"]');
  const resendRow=form.querySelector(".auth-row"), resend=resendRow?.querySelector("a[data-resend-otp]");
  const logo=document.querySelector(".auth-card .logo-sm"), title=document.querySelector(".auth-card .auth-head h1"), subtitle=document.querySelector(".auth-card .auth-head p");
- const T={verifying:["Verifying","جارٍ التحقق"],continue:["Continue","متابعة"],verified:["You're verified","تم التحقق بنجاح"],confirmation:["Your email has been confirmed.","تم تأكيد بريدك الإلكتروني."],error:["That code didn't match. Try again.","الرمز غير صحيح. حاول مرة أخرى."],wait:["Resend available in","يمكنك إعادة الإرسال بعد"],seconds:["seconds","ثانية"],ready:["You can resend the code now.","يمكنك إعادة إرسال الرمز الآن."]};
+ const resetFlow=form.dataset.otpFlow==="password-reset";
+ const T={verifying:["Verifying","جارٍ التحقق"],continue:["Continue","متابعة"],verified:resetFlow?["Code verified","تم تأكيد الكود"]:["You're verified","تم التحقق بنجاح"],confirmation:resetFlow?["Set your new password.","عيّن كلمة المرور الجديدة."]:["Your email has been confirmed.","تم تأكيد بريدك الإلكتروني."],error:["That code didn't match. Try again.","الرمز غير صحيح. حاول مرة أخرى."],wait:["Resend available in","يمكنك إعادة الإرسال بعد"],seconds:["seconds","ثانية"],ready:["You can resend the code now.","يمكنك إعادة إرسال الرمز الآن."]};
  const isAr=()=>document.documentElement.lang.toLowerCase().startsWith("ar")||(window.AA?.lang&&window.AA.lang()==="ar"), tr=p=>p[isAr()?1:0];
  inputs.forEach((x,i)=>{x.setAttribute("inputmode","numeric");x.setAttribute("autocomplete","one-time-code");if(!x.hasAttribute("aria-label"))x.setAttribute("aria-label","Verification digit "+(i+1));});
  const error=document.createElement("div");error.className="otp-error-message";error.setAttribute("role","alert");error.setAttribute("aria-live","assertive");error.hidden=true;error.innerHTML='<span class="ms" aria-hidden="true">error</span><span></span>';row.insertAdjacentElement("afterend",error);const errorText=error.querySelector("span:last-child");
@@ -143,7 +144,7 @@
  function updateCountdown(){if(!resend)return;const disabled=remaining>0||verified;resend.setAttribute("aria-disabled",String(disabled));resend.tabIndex=disabled?-1:0;countdown.textContent=remaining>0?tr(T.wait)+" "+remaining+" "+tr(T.seconds):tr(T.ready);}
  function startCountdown(){clearInterval(timer);remaining=RESEND_SECONDS;updateCountdown();timer=setInterval(()=>{remaining--;updateCountdown();if(remaining<=0)clearInterval(timer);},1000);}
  async function verifyCode(code){
-  if(form.dataset.otpFlow!=="registration")return {success:false,message:"This verification flow is not configured."};
+  if(form.dataset.otpFlow!=="registration"&&form.dataset.otpFlow!=="password-reset")return {success:false,message:"This verification flow is not configured."};
   const token=form.querySelector('input[name="__RequestVerificationToken"]')?.value;
   if(!token)return {success:false,message:"Security token is missing. Reload the page and try again."};
   try{
@@ -182,6 +183,7 @@
  startCountdown();
 })();
 </script>
+<script src="/account-assets/js/page-motion.js?v=4"></script>
 </body>
 </html>
 

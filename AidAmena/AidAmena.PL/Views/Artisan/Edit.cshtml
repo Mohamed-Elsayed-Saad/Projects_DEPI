@@ -28,6 +28,12 @@
     </div>
 
     <div>
+        <label asp-for="BasePrice">Starting price (EGP)</label>
+        <input asp-for="BasePrice" type="number" min="0" step="0.01" />
+        <span asp-validation-for="BasePrice" style="color:red"></span>
+    </div>
+
+    <div>
         <label asp-for="AvailabilityStatus"></label>
         <select asp-for="AvailabilityStatus"
                 asp-items="Html.GetEnumSelectList<AidAmena.DAL.Enum.AvailabilityStatus>()"></select>

@@ -1392,7 +1392,6 @@ var AA;
         AA.initAdmin();
         AA.initPortal();
         wireDelegation();
-        initMotion();
         AA.$$("[data-export]").forEach((btn) => {
             btn.addEventListener("click", () => AA.exportTable(btn.dataset.export));
         });

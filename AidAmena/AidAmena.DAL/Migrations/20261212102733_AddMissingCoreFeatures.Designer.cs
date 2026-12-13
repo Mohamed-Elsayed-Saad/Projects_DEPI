@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AidAmena.DAL.Migrations
 {
     [DbContext(typeof(AidAmenaDbContext))]
-    [Migration("20261211221836_LinkMarketplaceData")]
-    partial class LinkMarketplaceData
+    [Migration("20261212102733_AddMissingCoreFeatures")]
+    partial class AddMissingCoreFeatures
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -33,15 +33,33 @@ namespace AidAmena.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<int>("Cost")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Cost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("CustomerNote")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("ServiceRequestId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValue("Pending");
 
                     b.HasKey("ID");
 
@@ -124,6 +142,10 @@ namespace AidAmena.DAL.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("BasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Bio")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
@@ -146,7 +168,7 @@ namespace AidAmena.DAL.Migrations
                     b.Property<int>("ExperienceYears")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("IsDeleted")
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("ModifiedOn")
@@ -196,11 +218,32 @@ namespace AidAmena.DAL.Migrations
                     b.Property<string>("ArtisanId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatorUser")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Day")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedUser")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<TimeOnly>("FromTime")
                         .HasColumnType("time");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifierUser")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<TimeOnly>("ToTime")
                         .HasColumnType("time");
@@ -235,11 +278,11 @@ namespace AidAmena.DAL.Migrations
 
             modelBuilder.Entity("AidAmena.DAL.Entities.Certificate", b =>
                 {
-                    b.Property<int>("CertID")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CertID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ArtisanId")
                         .HasColumnType("nvarchar(450)");
@@ -248,15 +291,71 @@ namespace AidAmena.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatorUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedUser")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FileUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("CertID");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifierUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("ArtisanId");
 
                     b.ToTable("Certificates");
+                });
+
+            modelBuilder.Entity("AidAmena.DAL.Entities.ChatMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SenderUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ServiceRequestId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderUserId");
+
+                    b.HasIndex("ServiceRequestId", "SentAt");
+
+                    b.ToTable("ChatMessages");
                 });
 
             modelBuilder.Entity("AidAmena.DAL.Entities.City", b =>
@@ -350,6 +449,35 @@ namespace AidAmena.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Customers");
+                });
+
+            modelBuilder.Entity("AidAmena.DAL.Entities.Favorite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ArtisanId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtisanId");
+
+                    b.HasIndex("UserId", "ArtisanId")
+                        .IsUnique();
+
+                    b.ToTable("Favorites");
                 });
 
             modelBuilder.Entity("AidAmena.DAL.Entities.Governorate", b =>
@@ -474,6 +602,73 @@ namespace AidAmena.DAL.Migrations
                     b.ToTable("Payments");
                 });
 
+            modelBuilder.Entity("AidAmena.DAL.Entities.PayoutRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccountDetails")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("AdminNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ArtisanId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtisanId");
+
+                    b.ToTable("PayoutRequests");
+                });
+
+            modelBuilder.Entity("AidAmena.DAL.Entities.PlatformSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("PlatformSettings");
+                });
+
             modelBuilder.Entity("AidAmena.DAL.Entities.PortfolioItem", b =>
                 {
                     b.Property<int>("Id")
@@ -488,13 +683,33 @@ namespace AidAmena.DAL.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatorUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedUser")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("ImageUrl")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifierUser")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
@@ -579,6 +794,12 @@ namespace AidAmena.DAL.Migrations
                     b.Property<string>("ArtisanId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<double?>("ArtisanLatitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("ArtisanLongitude")
+                        .HasColumnType("float");
+
                     b.PrimitiveCollection<string>("BeforePhotos")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -598,6 +819,9 @@ namespace AidAmena.DAL.Migrations
                     b.PrimitiveCollection<string>("Images")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LocationUpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
@@ -630,6 +854,44 @@ namespace AidAmena.DAL.Migrations
                     b.HasIndex("SubCategoryId");
 
                     b.ToTable("ServiceRequests");
+                });
+
+            modelBuilder.Entity("AidAmena.DAL.Entities.ServiceRequestStatusHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActorUserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ServiceRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceRequestId");
+
+                    b.ToTable("ServiceRequestStatusHistory");
                 });
 
             modelBuilder.Entity("AidAmena.DAL.Entities.SubCategory", b =>
@@ -813,6 +1075,25 @@ namespace AidAmena.DAL.Migrations
                     b.Navigation("Artisan");
                 });
 
+            modelBuilder.Entity("AidAmena.DAL.Entities.ChatMessage", b =>
+                {
+                    b.HasOne("AidAmena.DAL.Entities.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AidAmena.DAL.Entities.ServiceRequest", "ServiceRequest")
+                        .WithMany("ChatMessages")
+                        .HasForeignKey("ServiceRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sender");
+
+                    b.Navigation("ServiceRequest");
+                });
+
             modelBuilder.Entity("AidAmena.DAL.Entities.City", b =>
                 {
                     b.HasOne("AidAmena.DAL.Entities.Artisan", null)
@@ -864,6 +1145,25 @@ namespace AidAmena.DAL.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AidAmena.DAL.Entities.Favorite", b =>
+                {
+                    b.HasOne("AidAmena.DAL.Entities.Artisan", "Artisan")
+                        .WithMany()
+                        .HasForeignKey("ArtisanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AidAmena.DAL.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Artisan");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("AidAmena.DAL.Entities.Notification", b =>
                 {
                     b.HasOne("AidAmena.DAL.Entities.User", "User")
@@ -903,6 +1203,17 @@ namespace AidAmena.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("ServiceRequest");
+                });
+
+            modelBuilder.Entity("AidAmena.DAL.Entities.PayoutRequest", b =>
+                {
+                    b.HasOne("AidAmena.DAL.Entities.Artisan", "Artisan")
+                        .WithMany()
+                        .HasForeignKey("ArtisanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Artisan");
                 });
 
             modelBuilder.Entity("AidAmena.DAL.Entities.PortfolioItem", b =>
@@ -999,6 +1310,17 @@ namespace AidAmena.DAL.Migrations
                     b.Navigation("SubCategory");
                 });
 
+            modelBuilder.Entity("AidAmena.DAL.Entities.ServiceRequestStatusHistory", b =>
+                {
+                    b.HasOne("AidAmena.DAL.Entities.ServiceRequest", "ServiceRequest")
+                        .WithMany("StatusHistory")
+                        .HasForeignKey("ServiceRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ServiceRequest");
+                });
+
             modelBuilder.Entity("AidAmena.DAL.Entities.SubCategory", b =>
                 {
                     b.HasOne("AidAmena.DAL.Entities.Artisan", null)
@@ -1084,6 +1406,8 @@ namespace AidAmena.DAL.Migrations
                 {
                     b.Navigation("AdditionalCosts");
 
+                    b.Navigation("ChatMessages");
+
                     b.Navigation("Complaints");
 
                     b.Navigation("Offers");
@@ -1093,6 +1417,8 @@ namespace AidAmena.DAL.Migrations
 
                     b.Navigation("Review")
                         .IsRequired();
+
+                    b.Navigation("StatusHistory");
 
                     b.Navigation("UsedMaterials");
                 });

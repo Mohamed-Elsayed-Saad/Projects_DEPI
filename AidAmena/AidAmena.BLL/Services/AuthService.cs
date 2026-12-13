@@ -13,6 +13,7 @@ namespace AidAmena.BLL.Services
     public class AuthService : IAuthService
     {
         private static readonly ConcurrentDictionary<string, Account> Accounts = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, PasswordResetOtp> PasswordResetOtps = new(StringComparer.OrdinalIgnoreCase);
         private readonly AidAmenaDbContext _context;
 
         public AuthService(AidAmenaDbContext context) => _context = context;
@@ -40,6 +41,13 @@ namespace AidAmena.BLL.Services
                 (string.IsNullOrWhiteSpace(request.Profession) || string.IsNullOrWhiteSpace(request.NationalId)))
                 return (false, "Profession and national ID are required for artisan accounts", null);
 
+            if (request.VillageId <= 0)
+                return (false, "Select a governorate, city, and village", null);
+            var homeVillage = _context.Villages.Include(village => village.City)
+                .FirstOrDefault(village => village.Id == request.VillageId);
+            if (homeVillage?.City is null)
+                return (false, "The selected village is not valid", null);
+
             var user = new User
             {
                 Id = Guid.NewGuid().ToString(),
@@ -63,8 +71,13 @@ namespace AidAmena.BLL.Services
                 _context.Users.Add(user);
                 if (role.Equals("Customer", StringComparison.OrdinalIgnoreCase))
                 {
-                    var customer = new Customer { Id = user.Id, User = user };
+                    var customer = new Customer { Id = user.Id, User = user, HomeVillageId = homeVillage.Id, HomeVillage = homeVillage };
                     user.Customer = customer;
+                    _context.Addresses.Add(new Address
+                    {
+                        Label = "Home", Street = "Home address", VillageId = homeVillage.Id,
+                        UserId = user.Id, User = user
+                    });
                 }
                 else
                 {
@@ -72,6 +85,9 @@ namespace AidAmena.BLL.Services
                     {
                         Id = Guid.NewGuid().ToString(),
                         UserId = user.Id,
+                        HomeVillageId = homeVillage.Id,
+                        HomeVillage = homeVillage,
+                        ServedCities = new List<City> { homeVillage.City },
                         NationalId = request.NationalId!.Trim(),
                         Profession = request.Profession!.Trim(),
                         Bio = request.Bio?.Trim(),
@@ -180,6 +196,60 @@ namespace AidAmena.BLL.Services
             return (true, null, ToDto(persistedUser));
         }
 
+        public (bool Success, string? Message, string? Code, string? Name) CreatePasswordResetOtp(string email)
+        {
+            var key = email?.Trim() ?? string.Empty;
+            var user = _context.Users.AsNoTracking().FirstOrDefault(candidate =>
+                candidate.Email == key && candidate.Stauts == "Active");
+            if (user is null)
+                return (false, "If an active account uses this email, a verification code will be sent.", null, null);
+
+            if (PasswordResetOtps.TryGetValue(key, out var current) && DateTimeOffset.UtcNow - current.SentAt < TimeSpan.FromSeconds(30))
+                return (false, "Please wait before requesting another code", null, user.Name);
+
+            var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+            PasswordResetOtps[key] = new PasswordResetOtp(
+                HashOtp(key, code), DateTimeOffset.UtcNow.AddMinutes(10), DateTimeOffset.UtcNow);
+            return (true, null, code, user.Name);
+        }
+
+        public (bool Success, string? Message) ConfirmPasswordResetOtp(string email, string code)
+        {
+            var key = email?.Trim() ?? string.Empty;
+            if (!PasswordResetOtps.TryGetValue(key, out var reset))
+                return (false, "The verification code is invalid or expired. Request a new code.");
+            if (reset.ExpiresAt < DateTimeOffset.UtcNow)
+                return (false, "The verification code expired. Request a new one.");
+            if (reset.Attempts >= 5)
+                return (false, "Too many incorrect attempts. Request a new code.");
+            if (!CryptographicOperations.FixedTimeEquals(HashOtp(key, code), reset.OtpHash))
+            {
+                PasswordResetOtps[key] = reset with { Attempts = reset.Attempts + 1 };
+                return (false, "The verification code is incorrect.");
+            }
+
+            PasswordResetOtps[key] = reset with { IsVerified = true };
+            return (true, null);
+        }
+
+        public (bool Success, string? Message) ResetPassword(string email, string newPassword)
+        {
+            var key = email?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+                return (false, "Password must be at least 8 characters.");
+            if (!PasswordResetOtps.TryGetValue(key, out var reset) || !reset.IsVerified || reset.ExpiresAt < DateTimeOffset.UtcNow)
+                return (false, "Verify the email code before changing the password.");
+
+            var user = _context.Users.FirstOrDefault(candidate => candidate.Email == key && candidate.Stauts == "Active");
+            if (user is null)
+                return (false, "The account could not be found.");
+
+            user.PasswordHash = HashPassword(newPassword);
+            _context.SaveChanges();
+            PasswordResetOtps.TryRemove(key, out _);
+            return (true, null);
+        }
+
         public (bool Success, string? Message, AuthUserDto? User) LoginWithExternalProvider(string email, string name, string role)
         {
             email = email?.Trim() ?? string.Empty;
@@ -264,5 +334,6 @@ namespace AidAmena.BLL.Services
 
         private sealed record Account(User User, string? Area, string? Profession, string? NationalId, string? NationalIdExpiry, int? ExperienceYears, string? Bio, bool IsVerified,
             byte[]? OtpHash = null, DateTimeOffset? OtpExpiresAt = null, int OtpAttempts = 0, DateTimeOffset? OtpSentAt = null);
+        private sealed record PasswordResetOtp(byte[] OtpHash, DateTimeOffset ExpiresAt, DateTimeOffset SentAt, int Attempts = 0, bool IsVerified = false);
     }
 }

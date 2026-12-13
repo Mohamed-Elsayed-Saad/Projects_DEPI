@@ -120,8 +120,8 @@
                 <th data-ar="الحرفي">Artisan</th>
                 <th data-ar="طريقة الدفع">Payment Method</th>
                 <th class="num" data-ar="إجمالي المبلغ">Total Amount</th>
-                <th class="num" data-ar="العمولة (15%)">Commission (15%)</th>
-                <th class="num" data-ar="صافي الصرف (85%)">Net Payout (85%)</th>
+                <th class="num" data-ar="العمولة">Commission</th>
+                <th class="num" data-ar="صافي الحرفي">Artisan net</th>
                 <th data-ar="الحالة">Status</th>
                 <th class="num" data-ar="التاريخ والوقت">Date &amp; Time</th>
               </tr>
@@ -250,6 +250,12 @@
             <button type="button" aria-label="Next" data-action="toast" data-toast-en="Next page" data-toast-ar="الصفحة التالية"><span class="ms">chevron_right</span></button>
           </div>
         </div>
+      </section>
+      <section class="card" style="margin-top:20px;overflow:hidden">
+        <div class="table-wrap"><table class="data" id="payoutRequestsTable" style="min-width:900px">
+          <thead><tr><th>Payout #</th><th>Artisan</th><th>Amount</th><th>Destination</th><th>Status</th><th>Requested</th><th>Decision</th></tr></thead>
+          <tbody><tr><td colspan="7">Loading payout requests…</td></tr></tbody>
+        </table></div>
       </section>
     </div>
   </main>

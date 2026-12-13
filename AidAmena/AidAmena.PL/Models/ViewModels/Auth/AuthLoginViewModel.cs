@@ -9,5 +9,7 @@ namespace AidAmena.PL.Models.ViewModels.Auth
 
         [Required(ErrorMessage = "Enter your password")]
         public string Password { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; }
     }
 }

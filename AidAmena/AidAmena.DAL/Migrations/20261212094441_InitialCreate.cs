@@ -6,36 +6,20 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AidAmena.DAL.Migrations
 {
     /// <inheritdoc />
-    public partial class Add_Entitys : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Admin",
+                name: "Admins",
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Admin", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ArtisanWorkingHours",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Day = table.Column<int>(type: "int", nullable: false),
-                    FromTime = table.Column<TimeOnly>(type: "time", nullable: false),
-                    ToTime = table.Column<TimeOnly>(type: "time", nullable: false),
-                    ArtisanID = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ArtisanWorkingHours", x => x.Id);
+                    table.PrimaryKey("PK_Admins", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -50,17 +34,6 @@ namespace AidAmena.DAL.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Categories", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Customer",
-                columns: table => new
-                {
-                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Customer", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -83,7 +56,7 @@ namespace AidAmena.DAL.Migrations
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Role = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -101,11 +74,13 @@ namespace AidAmena.DAL.Migrations
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     NationalId = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Profession = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Bio = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    NationalIdExpiry = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ExperienceYears = table.Column<int>(type: "int", nullable: false),
                     VerificationStatus = table.Column<int>(type: "int", nullable: false),
                     AvailabilityStatus = table.Column<int>(type: "int", nullable: false),
-                    Balance = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    AvgRating = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Balance = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    AvgRating = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     CompletedJobs = table.Column<int>(type: "int", nullable: false),
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     VerifiedByAdminId = table.Column<string>(type: "nvarchar(450)", nullable: true),
@@ -113,7 +88,7 @@ namespace AidAmena.DAL.Migrations
                     CreatorUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifierUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     DeletedUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     DeletedOn = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
@@ -121,9 +96,9 @@ namespace AidAmena.DAL.Migrations
                 {
                     table.PrimaryKey("PK_Artisans", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Artisans_Admin_VerifiedByAdminId",
+                        name: "FK_Artisans_Admins_VerifiedByAdminId",
                         column: x => x.VerifiedByAdminId,
-                        principalTable: "Admin",
+                        principalTable: "Admins",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Artisans_Users_UserId",
@@ -134,46 +109,94 @@ namespace AidAmena.DAL.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ArtisanArtisanWorkingHour",
+                name: "Customers",
                 columns: table => new
                 {
-                    Artisans = table.Column<int>(type: "int", nullable: false),
-                    ArtisansId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ArtisanArtisanWorkingHour", x => new { x.Artisans, x.ArtisansId });
+                    table.PrimaryKey("PK_Customers", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ArtisanArtisanWorkingHour_ArtisanWorkingHours_Artisans",
-                        column: x => x.Artisans,
-                        principalTable: "ArtisanWorkingHours",
+                        name: "FK_Customers_Users_Id",
+                        column: x => x.Id,
+                        principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Notifications",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Message = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsRead = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Notifications", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ArtisanArtisanWorkingHour_Artisans_ArtisansId",
-                        column: x => x.ArtisansId,
+                        name: "FK_Notifications_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ArtisanWorkingHours",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Day = table.Column<int>(type: "int", nullable: false),
+                    FromTime = table.Column<TimeOnly>(type: "time", nullable: false),
+                    ToTime = table.Column<TimeOnly>(type: "time", nullable: false),
+                    ArtisanId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatorUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifierUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ArtisanWorkingHours", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ArtisanWorkingHours_Artisans_ArtisanId",
+                        column: x => x.ArtisanId,
                         principalTable: "Artisans",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
                 name: "Certificates",
                 columns: table => new
                 {
-                    CertID = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CertificateName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     FileUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ArtisanId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Artisans = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                    ArtisanId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatorUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifierUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Certificates", x => x.CertID);
+                    table.PrimaryKey("PK_Certificates", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Certificates_Artisans_Artisans",
-                        column: x => x.Artisans,
+                        name: "FK_Certificates_Artisans_ArtisanId",
+                        column: x => x.ArtisanId,
                         principalTable: "Artisans",
                         principalColumn: "Id");
                 });
@@ -211,18 +234,24 @@ namespace AidAmena.DAL.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ArtisanId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Artisans = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                    ArtisanId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatorUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifierUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedUser = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DeletedOn = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PortfolioItems", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_PortfolioItems_Artisans_Artisans",
-                        column: x => x.Artisans,
+                        name: "FK_PortfolioItems_Artisans_ArtisanId",
+                        column: x => x.ArtisanId,
                         principalTable: "Artisans",
                         principalColumn: "Id");
                 });
@@ -343,9 +372,9 @@ namespace AidAmena.DAL.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_ServiceRequests_Customer_CustomerId",
+                        name: "FK_ServiceRequests_Customers_CustomerId",
                         column: x => x.CustomerId,
-                        principalTable: "Customer",
+                        principalTable: "Customers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -399,14 +428,14 @@ namespace AidAmena.DAL.Migrations
                 {
                     table.PrimaryKey("PK_Complaints", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Complaints_Admin_AdminId",
+                        name: "FK_Complaints_Admins_AdminId",
                         column: x => x.AdminId,
-                        principalTable: "Admin",
+                        principalTable: "Admins",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Complaints_Customer_CustomerId",
+                        name: "FK_Complaints_Customers_CustomerId",
                         column: x => x.CustomerId,
-                        principalTable: "Customer",
+                        principalTable: "Customers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -452,11 +481,11 @@ namespace AidAmena.DAL.Migrations
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CommissionRate = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ArtisanEarnings = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    CommissionRate = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    ArtisanEarnings = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    PlatformRevenue = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PlatformRevenue = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     PaymentMethod = table.Column<int>(type: "int", nullable: false),
                     ServiceRequestId = table.Column<int>(type: "int", nullable: false)
@@ -499,11 +528,11 @@ namespace AidAmena.DAL.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Reviews_Customer_CustomerId",
+                        name: "FK_Reviews_Customers_CustomerId",
                         column: x => x.CustomerId,
-                        principalTable: "Customer",
+                        principalTable: "Customers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Reviews_ServiceRequests_ServiceRequestId",
                         column: x => x.ServiceRequestId,
@@ -519,7 +548,7 @@ namespace AidAmena.DAL.Migrations
                     MaterialNo = table.Column<int>(type: "int", nullable: false),
                     ServiceRequestId = table.Column<int>(type: "int", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Cost = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Cost = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     Quantity = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
@@ -549,11 +578,6 @@ namespace AidAmena.DAL.Migrations
                 column: "VillageId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ArtisanArtisanWorkingHour_ArtisansId",
-                table: "ArtisanArtisanWorkingHour",
-                column: "ArtisansId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Artisans_UserId",
                 table: "Artisans",
                 column: "UserId");
@@ -564,9 +588,14 @@ namespace AidAmena.DAL.Migrations
                 column: "VerifiedByAdminId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Certificates_Artisans",
+                name: "IX_ArtisanWorkingHours_ArtisanId",
+                table: "ArtisanWorkingHours",
+                column: "ArtisanId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Certificates_ArtisanId",
                 table: "Certificates",
-                column: "Artisans");
+                column: "ArtisanId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Cities_ArtisanId",
@@ -594,6 +623,11 @@ namespace AidAmena.DAL.Migrations
                 column: "ServiceRequestId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Notifications_UserId",
+                table: "Notifications",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Offers_ArtisanId",
                 table: "Offers",
                 column: "ArtisanId");
@@ -610,9 +644,9 @@ namespace AidAmena.DAL.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_PortfolioItems_Artisans",
+                name: "IX_PortfolioItems_ArtisanId",
                 table: "PortfolioItems",
-                column: "Artisans");
+                column: "ArtisanId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Reviews_ArtisanId",
@@ -661,6 +695,12 @@ namespace AidAmena.DAL.Migrations
                 column: "CategoryId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Users_Email",
+                table: "Users",
+                column: "Email",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Villages_CityId",
                 table: "Villages",
                 column: "CityId");
@@ -673,13 +713,16 @@ namespace AidAmena.DAL.Migrations
                 name: "AdditionalCosts");
 
             migrationBuilder.DropTable(
-                name: "ArtisanArtisanWorkingHour");
+                name: "ArtisanWorkingHours");
 
             migrationBuilder.DropTable(
                 name: "Certificates");
 
             migrationBuilder.DropTable(
                 name: "Complaints");
+
+            migrationBuilder.DropTable(
+                name: "Notifications");
 
             migrationBuilder.DropTable(
                 name: "Offers");
@@ -697,16 +740,13 @@ namespace AidAmena.DAL.Migrations
                 name: "UsedMaterials");
 
             migrationBuilder.DropTable(
-                name: "ArtisanWorkingHours");
-
-            migrationBuilder.DropTable(
                 name: "ServiceRequests");
 
             migrationBuilder.DropTable(
                 name: "Addresses");
 
             migrationBuilder.DropTable(
-                name: "Customer");
+                name: "Customers");
 
             migrationBuilder.DropTable(
                 name: "SubCategories");
@@ -727,7 +767,7 @@ namespace AidAmena.DAL.Migrations
                 name: "Governorates");
 
             migrationBuilder.DropTable(
-                name: "Admin");
+                name: "Admins");
 
             migrationBuilder.DropTable(
                 name: "Users");

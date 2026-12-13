@@ -134,8 +134,7 @@
           <div class="grid-2" style="margin-top:14px;gap:14px">
             <div>
               <div class="auth-label" style="margin-bottom:8px" data-ar="قبل">Before</div>
-              <div class="upload-grid" data-upload-grid style="grid-template-columns:repeat(3,minmax(0,1fr))">
-                <div class="upload-item"><img src="/account-assets/img/work-wall-before.jpg" alt="Wall before fitting"><button class="upload-remove" type="button" aria-label="Remove"><span class="ms">close</span></button></div>
+              <div class="upload-grid" data-upload-grid data-job-photo="before" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                 <label class="upload-tile" data-upload>
                   <input type="file" accept="image/*" multiple>
                   <span class="ms">add_a_photo</span>
@@ -145,7 +144,7 @@
             </div>
             <div>
               <div class="auth-label" style="margin-bottom:8px" data-ar="بعد">After</div>
-              <div class="upload-grid" data-upload-grid style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              <div class="upload-grid" data-upload-grid data-job-photo="after" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                 <label class="upload-tile" data-upload style="grid-column:span 2;min-height:104px">
                   <input type="file" accept="image/*" multiple>
                   <span class="ms">photo_camera</span>
@@ -158,6 +157,7 @@
             <span class="ms">info</span>
             <span data-ar="الصور بتتحفظ مع الطلب — بتظهر للعميل والدعم عند أي خلاف.">Photos are stored on the order and shown to the customer and support if there's a dispute.</span>
           </div>
+          <div data-job-gallery style="margin-top:14px"></div>
         </section>
 
         <section class="card card-pad">

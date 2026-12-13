@@ -18,4 +18,12 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="SeedData\egypt-administrative-divisions.json" />
+    <EmbeddedResource Include="SeedData\egypt-shiyakhas.json" />
+    <EmbeddedResource Include="SeedData\EgyptLocationSeed.sql">
+      <LogicalName>AidAmena.DAL.SeedData.EgyptLocationSeed.sql</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

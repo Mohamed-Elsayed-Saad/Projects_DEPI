@@ -12,12 +12,14 @@ namespace AidAmena.BLL.ViewModels.ArtisanViewmodel
         public string Name { get; set; }
 
         public string Profession { get; set; }
+        public string? ProfileImageUrl { get; set; }
 
         public int ExperienceYears { get; set; }
 
         public AvailabilityStatus AvailabilityStatus { get; set; }
 
         public decimal AvgRating { get; set; }
+    public decimal BasePrice { get; set; }
 
         public int CompletedJobs { get; set; }
 

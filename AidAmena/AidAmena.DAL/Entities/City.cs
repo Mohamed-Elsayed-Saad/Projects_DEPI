@@ -12,6 +12,12 @@ namespace AidAmena.DAL.Entities
         [Required, MaxLength(100)]
         public string Name { get; set; } = string.Empty;
 
+        [MaxLength(100)]
+        public string? NameAr { get; set; }
+
+        [MaxLength(30)]
+        public string? SourceId { get; set; }
+
         // Relationship with Governorate
         [ForeignKey(nameof(Governorate))]
         public int GovernorateId { get; set; }

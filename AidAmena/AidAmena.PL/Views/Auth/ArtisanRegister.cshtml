@@ -85,14 +85,13 @@
             </div>
             <div class="field-row">
               <div class="field"><label data-ar="البريد الإلكتروني">Email address</label><input name="email" type="email" required placeholder="you@example.com"></div>
-              <div class="field"><label data-ar="المنطقة">Operating area</label>
-                <select name="area">
-                  <option data-ar="القاهرة">Cairo</option>
-                  <option data-ar="الجيزة">Giza</option>
-                  <option data-ar="القاهرة والجيزة">Cairo &amp; Giza</option>
-                </select>
-              </div>
             </div>
+            <div class="field-row" data-registration-location>
+              <div class="field"><label data-ar="المحافظة">Governorate</label><select data-location-select="governorate" required><option value="">Choose governorate</option></select></div>
+              <div class="field"><label data-ar="المدينة أو المركز أو القسم">City / center / district</label><select data-location-select="city" disabled required><option value="">Choose city / center / district</option></select></div>
+              <div class="field"><label data-ar="القرية أو الحي أو الشياخة">Village / neighborhood</label><select data-location-select="village" name="VillageId" disabled required><option value="">Choose village / neighborhood</option></select></div>
+            </div>
+            <p class="sub" data-ar="سيتم استخدام موقعك لعرض الطلبات المناسبة في مدينتك.">We’ll use this location to match nearby service requests to your trade.</p>
             <div class="field-row">
               <div class="field"><label data-ar="كلمة المرور">Password</label><input name="password" type="password" required minlength="8" placeholder="At least 8 characters"></div>
               <div class="field"><label data-ar="تأكيد كلمة المرور">Confirm password</label><input name="ConfirmPassword" type="password" required minlength="8" placeholder="Repeat password"></div>
@@ -202,6 +201,7 @@
   </section>
 </main>
 
+<script src="/account-assets/js/page-motion.js?v=4"></script>
 </body>
 </html>
 

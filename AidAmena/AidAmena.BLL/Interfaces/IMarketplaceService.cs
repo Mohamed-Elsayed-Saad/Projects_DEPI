@@ -24,4 +24,18 @@ public interface IMarketplaceService
     Task<(bool Success, string? Message)> SetAvailabilityAsync(string userId, bool isAvailable);
     Task<(bool Success, string? Message, List<NotificationDto>? Data)> GetNotificationsAsync(string userId);
     Task<(bool Success, string? Message)> MarkNotificationReadAsync(string userId, string notificationId);
+    Task<List<FavoriteArtisanDto>> GetFavoritesAsync(string userId);
+    Task<(bool Success, string? Message)> AddFavoriteAsync(string userId, string artisanId);
+    Task<(bool Success, string? Message)> RemoveFavoriteAsync(string userId, string artisanId);
+    Task<(bool Success, string? Message, List<ChatMessageDto>? Data)> GetChatMessagesAsync(string userId, int requestId);
+    Task<(bool Success, string? Message, ChatMessageDto? Data)> SendChatMessageAsync(string userId, int requestId, string message);
+    Task<(bool Success, string? Message)> UpdateArtisanLocationAsync(string userId, int requestId, double latitude, double longitude);
+    Task<(bool Success, string? Message, List<AdditionalCostDto>? Data)> GetAdditionalCostsAsync(string userId, int requestId);
+    Task<(bool Success, string? Message)> RequestAdditionalCostAsync(string artisanUserId, int requestId, CreateAdditionalCostDto input);
+    Task<(bool Success, string? Message)> DecideAdditionalCostAsync(string customerUserId, int costId, AdditionalCostDecisionDto input);
+    Task<(bool Success, string? Message, object? Data)> GetArtisanEarningsAsync(string userId);
+    Task<(bool Success, string? Message)> RequestPayoutAsync(string userId, RequestPayoutDto request);
+    Task<(bool Success, string? Message)> ProcessPayoutAsync(int payoutId, bool approved, string? note);
+    Task<(bool Success, string? Message)> AddRequestImageAsync(string customerUserId, int requestId, string imageUrl);
+    Task<(bool Success, string? Message)> AddArtisanJobPhotoAsync(string artisanUserId, int requestId, string stage, string imageUrl);
 }

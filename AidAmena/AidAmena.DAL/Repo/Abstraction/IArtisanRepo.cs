@@ -16,7 +16,7 @@ namespace AidAmena.DAL.Repo.Abstraction
         (bool, string?, Artisan?) GetByIdWithDetails(string artisanId);
         (bool, string?, Artisan?) GetByUserId(string userId);
         (bool, string?, List<Artisan>?, int) Search(int? subCategoryId, int? cityId,
-    decimal? minRating, bool onlyAvailable, int page, int pageSize);
+    decimal? minRating, decimal? minPrice, decimal? maxPrice, string? profession, bool onlyAvailable, int page, int pageSize);
 
         (bool, string?, List<Artisan>?) GetPending();
         (bool, string?) UpdateVerification(string artisanId, VerificationStatus status, string adminId);

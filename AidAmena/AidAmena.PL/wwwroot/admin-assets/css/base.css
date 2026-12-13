@@ -877,6 +877,12 @@ table.data td.strong { font-weight: 600; color: var(--ink); }
   border-radius: 50%;
   position: relative;
   background: none;
+  --donut-done: 0%;
+  --donut-running: 0%;
+  --donut-offers: 0%;
+  --donut-payment: 0%;
+  --donut-canceled: 0%;
+  --donut-rotation: 0deg;
 }
 .donut::before {
   content: "";
@@ -884,12 +890,14 @@ table.data td.strong { font-weight: 600; color: var(--ink); }
   inset: 0;
   border-radius: 50%;
   background: conic-gradient(
-    var(--mint) 0 60%,
-    #0a0a0a 60% 78%,
-    #c9cdcb 78% 87%,
-    #f5b83d 87% 94%,
-    #f25c5c 94% 100%
+    var(--mint) 0 var(--donut-done),
+    #0a0a0a var(--donut-done) var(--donut-running),
+    #c9cdcb var(--donut-running) var(--donut-offers),
+    #f5b83d var(--donut-offers) var(--donut-payment),
+    #f25c5c var(--donut-payment) var(--donut-canceled),
+    #e9ecea var(--donut-canceled) 100%
   );
+  transform: rotate(var(--donut-rotation));
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 32px), #000 calc(100% - 31px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 32px), #000 calc(100% - 31px));
 }

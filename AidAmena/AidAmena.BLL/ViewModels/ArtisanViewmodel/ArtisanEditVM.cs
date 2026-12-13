@@ -20,5 +20,8 @@ namespace AidAmena.BLL.ViewModels.ArtisanViewmodel
         public int ExperienceYears { get; set; }
 
         public AvailabilityStatus AvailabilityStatus { get; set; }
+
+        [Range(typeof(decimal), "0", "1000000")]
+        public decimal BasePrice { get; set; }
     }
 }

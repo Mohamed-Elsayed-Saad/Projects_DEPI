@@ -9,6 +9,226 @@ namespace AidAmena.BLL.Services;
 
 public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplaceService
 {
+    public async Task<List<FavoriteArtisanDto>> GetFavoritesAsync(string userId) => await context.Favorites.AsNoTracking()
+        .Where(item => item.UserId == userId && item.Artisan.VerificationStatus == VerificationStatus.Approved)
+        .Include(item => item.Artisan).ThenInclude(artisan => artisan.User)
+        .Include(item => item.Artisan).ThenInclude(artisan => artisan.ServedCities)
+        .OrderByDescending(item => item.CreatedAt)
+        .Select(item => new FavoriteArtisanDto
+        {
+            ArtisanId = item.ArtisanId,
+            Name = item.Artisan.User.Name,
+            Profession = item.Artisan.Profession,
+            Rating = item.Artisan.AvgRating,
+            BasePrice = item.Artisan.BasePrice,
+            CompletedJobs = item.Artisan.CompletedJobs,
+            Availability = item.Artisan.AvailabilityStatus.ToString(),
+            Cities = item.Artisan.ServedCities.Select(city => city.Name).ToList()
+        }).ToListAsync();
+
+    public async Task<(bool, string?)> AddFavoriteAsync(string userId, string artisanId)
+    {
+        if (!await context.Customers.AnyAsync(customer => customer.Id == userId)) return (false, "Customer account not found.");
+        if (!await context.Artisans.AnyAsync(artisan => artisan.Id == artisanId && artisan.VerificationStatus == VerificationStatus.Approved)) return (false, "Artisan not found.");
+        if (await context.Favorites.AnyAsync(item => item.UserId == userId && item.ArtisanId == artisanId)) return (true, "Already saved.");
+        context.Favorites.Add(new Favorite { UserId = userId, ArtisanId = artisanId });
+        await context.SaveChangesAsync();
+        return (true, "Artisan added to favorites.");
+    }
+
+    public async Task<(bool, string?)> RemoveFavoriteAsync(string userId, string artisanId)
+    {
+        var favorite = await context.Favorites.FirstOrDefaultAsync(item => item.UserId == userId && item.ArtisanId == artisanId);
+        if (favorite is null) return (false, "Favorite not found.");
+        context.Favorites.Remove(favorite);
+        await context.SaveChangesAsync();
+        return (true, "Artisan removed from favorites.");
+    }
+
+    public async Task<(bool, string?, List<ChatMessageDto>?)> GetChatMessagesAsync(string userId, int requestId)
+    {
+        var request = await context.ServiceRequests.AsNoTracking().Include(item => item.Artisan)
+            .FirstOrDefaultAsync(item => item.Id == requestId);
+        if (request is null || (request.CustomerId != userId && request.Artisan?.UserId != userId))
+            return (false, "Request not found.", null);
+        var messages = await context.ChatMessages.AsNoTracking().Where(item => item.ServiceRequestId == requestId)
+            .Include(item => item.Sender).OrderBy(item => item.SentAt).ToListAsync();
+        return (true, null, messages.Select(item => new ChatMessageDto
+        {
+            Id = item.Id, SenderUserId = item.SenderUserId,
+            SenderName = item.Sender.Name, Message = item.Message, SentAt = item.SentAt
+        }).ToList());
+    }
+
+    public async Task<(bool, string?, ChatMessageDto?)> SendChatMessageAsync(string userId, int requestId, string messageText)
+    {
+        messageText = messageText?.Trim() ?? string.Empty;
+        if (messageText.Length is 0 or > 2000) return (false, "Message must contain 1 to 2,000 characters.", null);
+        var request = await context.ServiceRequests.Include(item => item.Artisan)
+            .FirstOrDefaultAsync(item => item.Id == requestId);
+        if (request is null || (request.CustomerId != userId && request.Artisan?.UserId != userId))
+            return (false, "Request not found.", null);
+        if (request.ArtisanId is null || request.Status is "Open" or "Cancelled")
+            return (false, "Chat is available after an offer has been accepted.", null);
+        var sender = await context.Users.AsNoTracking().FirstOrDefaultAsync(item => item.Id == userId);
+        if (sender is null) return (false, "Account not found.", null);
+        var message = new ChatMessage { ServiceRequestId = requestId, SenderUserId = userId, Message = messageText, SentAt = DateTime.UtcNow };
+        context.ChatMessages.Add(message);
+        await context.SaveChangesAsync();
+        return (true, null, new ChatMessageDto { Id = message.Id, SenderUserId = userId, SenderName = sender.Name, Message = message.Message, SentAt = message.SentAt });
+    }
+
+    public async Task<(bool, string?)> UpdateArtisanLocationAsync(string userId, int requestId, double latitude, double longitude)
+    {
+        if (latitude is < -90 or > 90 || longitude is < -180 or > 180) return (false, "Location coordinates are invalid.");
+        var request = await context.ServiceRequests.Include(item => item.Artisan)
+            .FirstOrDefaultAsync(item => item.Id == requestId && item.Artisan != null && item.Artisan.UserId == userId);
+        if (request is null) return (false, "Assigned job not found.");
+        if (request.Status is not ("OnTheWay" or "Arrived")) return (false, "Location sharing is only available while travelling to the customer.");
+        request.ArtisanLatitude = latitude;
+        request.ArtisanLongitude = longitude;
+        request.LocationUpdatedAt = DateTime.UtcNow;
+        await context.SaveChangesAsync();
+        return (true, null);
+    }
+
+    public async Task<(bool, string?, List<AdditionalCostDto>?)> GetAdditionalCostsAsync(string userId, int requestId)
+    {
+        var request = await context.ServiceRequests.AsNoTracking().Include(item => item.Artisan)
+            .FirstOrDefaultAsync(item => item.Id == requestId);
+        if (request is null || (request.CustomerId != userId && request.Artisan?.UserId != userId)) return (false, "Request not found.", null);
+        var costs = await context.AdditionalCosts.AsNoTracking().Where(item => item.ServiceRequestId == requestId)
+            .OrderByDescending(item => item.CreatedAt).Select(item => new AdditionalCostDto
+            {
+                Id = item.ID, Amount = item.Cost, Reason = item.Reason, Status = item.Status, CreatedAt = item.CreatedAt
+            }).ToListAsync();
+        return (true, null, costs);
+    }
+
+    public async Task<(bool, string?)> RequestAdditionalCostAsync(string artisanUserId, int requestId, CreateAdditionalCostDto input)
+    {
+        if (input.Amount is < 1 or > 1000000 || string.IsNullOrWhiteSpace(input.Reason) || input.Reason.Length > 500)
+            return (false, "Enter a valid additional amount and explain why it is needed.");
+        var request = await context.ServiceRequests.Include(item => item.Artisan)
+            .FirstOrDefaultAsync(item => item.Id == requestId && item.Artisan != null && item.Artisan.UserId == artisanUserId);
+        if (request is null) return (false, "Assigned job not found.");
+        if (request.Status != "InProgress") return (false, "Additional costs can only be requested while work is in progress.");
+        context.AdditionalCosts.Add(new AdditionalCost { ServiceRequestId = requestId, Cost = input.Amount, Reason = input.Reason.Trim(), Status = "Pending" });
+        AddNotification(request.CustomerId, $"The artisan requested an additional EGP {input.Amount} for request #{request.Id}. Review it before work continues.");
+        await context.SaveChangesAsync();
+        return (true, "Additional cost sent to the customer for approval.");
+    }
+
+    public async Task<(bool, string?)> DecideAdditionalCostAsync(string customerUserId, int costId, AdditionalCostDecisionDto input)
+    {
+        var cost = await context.AdditionalCosts.Include(item => item.ServiceRequest)
+            .FirstOrDefaultAsync(item => item.ID == costId && item.ServiceRequest.CustomerId == customerUserId);
+        if (cost is null) return (false, "Additional cost request not found.");
+        if (cost.Status != "Pending") return (false, "This additional cost has already been decided.");
+        cost.Status = input.Approved ? "Approved" : "Rejected";
+        cost.CustomerNote = input.Note?.Trim();
+        cost.ResolvedAt = DateTime.UtcNow;
+        if (input.Approved)
+        {
+            var request = cost.ServiceRequest;
+            request.TotalPrice += cost.Cost;
+            var payment = await context.Payments.FirstOrDefaultAsync(item => item.ServiceRequestId == request.Id);
+            if (payment is not null)
+            {
+                payment.Amount += cost.Cost;
+                var setting = await context.PlatformSettings.AsNoTracking().FirstOrDefaultAsync(item => item.Key == "CommissionRate");
+                var rate = decimal.TryParse(setting?.Value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 0m, 0.5m) : 0.15m;
+                payment.PlatformRevenue = Math.Round(payment.Amount * rate, 2);
+                payment.CommissionRate = rate;
+                payment.ArtisanEarnings = payment.Amount - payment.PlatformRevenue;
+            }
+        }
+        var artisanUserId = await context.Artisans.Where(item => item.Id == cost.ServiceRequest.ArtisanId).Select(item => item.UserId).FirstOrDefaultAsync();
+        if (!string.IsNullOrWhiteSpace(artisanUserId)) AddNotification(artisanUserId, $"The customer {(input.Approved ? "approved" : "declined")} the additional cost for request #{cost.ServiceRequestId}.");
+        await context.SaveChangesAsync();
+        return (true, input.Approved ? "Additional cost approved." : "Additional cost declined.");
+    }
+
+    public async Task<(bool, string?, object?)> GetArtisanEarningsAsync(string userId)
+    {
+        var artisan = await context.Artisans.AsNoTracking().FirstOrDefaultAsync(item => item.UserId == userId);
+        if (artisan is null) return (false, "Artisan profile not found.", null);
+        var payments = await context.Payments.AsNoTracking().Where(payment => payment.ServiceRequest.ArtisanId == artisan.Id)
+            .OrderByDescending(payment => payment.CreatedAt).Select(payment => new { payment.ID, payment.Amount, payment.ArtisanEarnings, Status = payment.Status.ToString(), Method = payment.PaymentMethod.ToString(), payment.CreatedAt, payment.ServiceRequestId }).ToListAsync();
+        var payouts = await context.PayoutRequests.AsNoTracking().Where(item => item.ArtisanId == artisan.Id)
+            .OrderByDescending(item => item.CreatedAt).Select(item => new { item.Id, item.Amount, item.Method, item.Status, item.CreatedAt, item.AdminNote }).ToListAsync();
+        return (true, null, new
+        {
+            balance = artisan.Balance,
+            totalEarned = payments.Where(item => item.Status == PaymentStatus.Success.ToString()).Sum(item => item.ArtisanEarnings),
+            pendingAmount = payments.Where(item => item.Status == PaymentStatus.Pending.ToString()).Sum(item => item.ArtisanEarnings),
+            commissionPaid = payments.Where(item => item.Status == PaymentStatus.Success.ToString()).Sum(item => item.Amount - item.ArtisanEarnings),
+            payments,
+            payouts
+        });
+    }
+
+    public async Task<(bool, string?)> RequestPayoutAsync(string userId, RequestPayoutDto input)
+    {
+        if (input.Amount <= 0 || string.IsNullOrWhiteSpace(input.Method) || string.IsNullOrWhiteSpace(input.AccountDetails) || input.AccountDetails.Length > 300)
+            return (false, "Enter a valid amount, payout method, and account details.");
+        var artisan = await context.Artisans.FirstOrDefaultAsync(item => item.UserId == userId);
+        if (artisan is null) return (false, "Artisan profile not found.");
+        var reserved = await context.PayoutRequests.Where(item => item.ArtisanId == artisan.Id && item.Status == "Pending").SumAsync(item => (decimal?)item.Amount) ?? 0m;
+        if (input.Amount > artisan.Balance - reserved) return (false, "Requested amount exceeds your available balance.");
+        context.PayoutRequests.Add(new PayoutRequest { ArtisanId = artisan.Id, Amount = input.Amount, Method = input.Method.Trim(), AccountDetails = input.AccountDetails.Trim() });
+        await context.SaveChangesAsync();
+        return (true, "Payout request submitted for admin review.");
+    }
+
+    public async Task<(bool, string?)> ProcessPayoutAsync(int payoutId, bool approved, string? note)
+    {
+        var payout = await context.PayoutRequests.Include(item => item.Artisan).FirstOrDefaultAsync(item => item.Id == payoutId);
+        if (payout is null) return (false, "Payout request not found.");
+        if (payout.Status != "Pending") return (false, "Payout request was already processed.");
+        if (approved)
+        {
+            var reserved = await context.PayoutRequests.Where(item => item.ArtisanId == payout.ArtisanId && item.Status == "Pending" && item.Id != payout.Id).SumAsync(item => (decimal?)item.Amount) ?? 0m;
+            if (payout.Amount > payout.Artisan.Balance - reserved) return (false, "Artisan balance no longer covers this payout.");
+            payout.Artisan.Balance -= payout.Amount;
+            payout.Status = "Paid";
+        }
+        else payout.Status = "Rejected";
+        payout.AdminNote = note?.Trim();
+        payout.ProcessedAt = DateTime.UtcNow;
+        AddNotification(payout.Artisan.UserId, $"Your EGP {payout.Amount} payout request was {payout.Status.ToLowerInvariant()}.");
+        await context.SaveChangesAsync();
+        return (true, null);
+    }
+
+    public async Task<(bool, string?)> AddRequestImageAsync(string customerUserId, int requestId, string imageUrl)
+    {
+        var request = await context.ServiceRequests.FirstOrDefaultAsync(item => item.Id == requestId && item.CustomerId == customerUserId);
+        if (request is null) return (false, "Request not found.");
+        if (request.Status != "Open") return (false, "Request photos can only be added before an offer is accepted.");
+        if (request.Images.Count >= 5) return (false, "A request can have up to five photos.");
+        request.Images.Add(imageUrl);
+        await context.SaveChangesAsync();
+        return (true, null);
+    }
+
+    public async Task<(bool, string?)> AddArtisanJobPhotoAsync(string artisanUserId, int requestId, string stage, string imageUrl)
+    {
+        var request = await context.ServiceRequests.Include(item => item.Artisan)
+            .FirstOrDefaultAsync(item => item.Id == requestId && item.Artisan != null && item.Artisan.UserId == artisanUserId);
+        if (request is null) return (false, "Assigned job not found.");
+        var before = string.Equals(stage, "before", StringComparison.OrdinalIgnoreCase);
+        var after = string.Equals(stage, "after", StringComparison.OrdinalIgnoreCase);
+        if (!before && !after) return (false, "Photo stage must be before or after.");
+        if (before && request.Status is not ("Scheduled" or "OnTheWay" or "Arrived" or "InProgress")) return (false, "Before photos are not available for this job status.");
+        if (after && request.Status is not ("InProgress" or "Completed")) return (false, "After photos are only available during or after the job.");
+        var photos = before ? request.BeforePhotos : request.AfterPhotos;
+        if (photos.Count >= 10) return (false, "A job stage can have up to ten photos.");
+        photos.Add(imageUrl);
+        await context.SaveChangesAsync();
+        return (true, null);
+    }
+
     public async Task<(bool, string?, List<AddressDto>?)> GetAddressesAsync(string userId)
     {
         var addresses = await context.Addresses.AsNoTracking()
@@ -116,6 +336,8 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         };
         context.ServiceRequests.Add(request);
         await context.SaveChangesAsync();
+        context.ServiceRequestStatusHistory.Add(new ServiceRequestStatusHistory { ServiceRequestId = request.Id, ActorUserId = userId, Status = request.Status, Note = "Request created" });
+        await context.SaveChangesAsync();
         var saved = await RequestQuery().FirstAsync(item => item.Id == request.Id);
         return (true, null, MapRequest(saved));
     }
@@ -140,7 +362,14 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         if (artisan is null) return (false, "Artisan profile not found.", null);
         if (artisan.VerificationStatus != VerificationStatus.Approved)
             return (false, "Your artisan profile must be approved before receiving jobs.", new List<RequestSummaryDto>());
-        var requests = await RequestQuery().Where(request => request.Status == "Open" && request.ArtisanId == null)
+        var serviceIds = await context.Artisans.Where(item => item.Id == artisan.Id)
+            .SelectMany(item => item.SubCategories.Select(category => category.Id)).ToListAsync();
+        var cityIds = await context.Artisans.Where(item => item.Id == artisan.Id)
+            .SelectMany(item => item.ServedCities.Select(city => city.Id)).ToListAsync();
+        if (serviceIds.Count == 0 || cityIds.Count == 0) return (true, null, new List<RequestSummaryDto>());
+        var requests = await RequestQuery().Where(request => request.Status == "Open" && request.ArtisanId == null
+                && serviceIds.Contains(request.SubCategoryId)
+                && cityIds.Contains(request.Address!.Village!.CityId))
             .OrderByDescending(request => request.CreatedAt).ToListAsync();
         return (true, null, requests.Select(MapRequest).ToList());
     }
@@ -182,6 +411,11 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         if (offer is null) return (false, "Offer not found.");
         if (offer.ServiceRequest.Status != "Open" || offer.Status != "Pending") return (false, "This request is no longer open.");
 
+        var commissionSetting = await context.PlatformSettings.AsNoTracking().FirstOrDefaultAsync(item => item.Key == "CommissionRate");
+        var commissionRate = decimal.TryParse(commissionSetting?.Value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var configuredRate)
+            ? Math.Clamp(configuredRate, 0m, 0.5m)
+            : 0.15m;
+
         var request = offer.ServiceRequest;
         request.ArtisanId = offer.ArtisanId;
         request.TotalPrice = offer.Price;
@@ -189,7 +423,6 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         offer.Status = "Accepted";
         if (!await context.Payments.AnyAsync(payment => payment.ServiceRequestId == request.Id))
         {
-            const decimal commissionRate = 0.15m;
             context.Payments.Add(new Payment
             {
                 ServiceRequestId = request.Id,
@@ -206,6 +439,7 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         foreach (var otherOffer in otherOffers) otherOffer.Status = "Rejected";
         var artisanUserId = await context.Artisans.Where(item => item.Id == offer.ArtisanId).Select(item => item.UserId).FirstAsync();
         AddNotification(artisanUserId, $"Your offer for request #{request.Id} was accepted.");
+        context.ServiceRequestStatusHistory.Add(new ServiceRequestStatusHistory { ServiceRequestId = request.Id, ActorUserId = customerUserId, Status = request.Status, Note = "Offer accepted" });
         await context.SaveChangesAsync();
         return (true, "Offer accepted.");
     }
@@ -216,19 +450,28 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         if (request is null) return (false, "Request not found.");
         if (request.Status is not ("Open" or "Scheduled")) return (false, "This request can no longer be cancelled.");
         request.Status = "Cancelled";
+        context.ServiceRequestStatusHistory.Add(new ServiceRequestStatusHistory { ServiceRequestId = request.Id, ActorUserId = customerUserId, Status = request.Status, Note = "Cancelled by customer" });
         await context.SaveChangesAsync();
         return (true, "Request cancelled.");
     }
 
     public async Task<(bool, string?)> UpdateJobStatusAsync(string artisanUserId, int requestId, string status)
     {
-        if (status is not ("InProgress" or "Completed")) return (false, "Unsupported job status.");
+        if (status is not ("OnTheWay" or "Arrived" or "InProgress" or "Completed")) return (false, "Unsupported job status.");
         var request = await context.ServiceRequests.Include(item => item.Artisan)
             .FirstOrDefaultAsync(item => item.Id == requestId && item.Artisan!.UserId == artisanUserId);
         if (request is null) return (false, "Assigned job not found.");
-        if (status == "InProgress" && request.Status != "Scheduled") return (false, "Only scheduled jobs can be started.");
+        if (status == "OnTheWay" && request.Status != "Scheduled") return (false, "Only scheduled jobs can start travel.");
+        if (status == "Arrived" && request.Status != "OnTheWay") return (false, "Mark the job on the way before arrival.");
+        if (status == "InProgress" && request.Status != "Arrived") return (false, "Mark arrival before starting the job.");
         if (status == "Completed" && request.Status != "InProgress") return (false, "Start the job before marking it complete.");
+        if (status == "Completed" && (request.BeforePhotos.Count == 0 || request.AfterPhotos.Count == 0))
+            return (false, "Upload at least one before photo and one after photo before completing the job.");
         request.Status = status;
+        request.ArtisanLatitude = null;
+        request.ArtisanLongitude = null;
+        request.LocationUpdatedAt = null;
+        context.ServiceRequestStatusHistory.Add(new ServiceRequestStatusHistory { ServiceRequestId = request.Id, ActorUserId = artisanUserId, Status = status });
         if (status == "Completed")
         {
             request.Artisan!.CompletedJobs++;
@@ -322,6 +565,8 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         .Include(request => request.SubCategory)
         .Include(request => request.Address)!.ThenInclude(address => address!.Village)!.ThenInclude(village => village!.City)!.ThenInclude(city => city!.Governorate)
         .Include(request => request.Offers)
+        .Include(request => request.Payment)
+        .Include(request => request.StatusHistory)
         .Include(request => request.Artisan)!.ThenInclude(artisan => artisan!.User);
 
     private static AddressDto MapAddress(Address address) => new()
@@ -340,8 +585,15 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         SubCategoryId = request.SubCategoryId, SubCategory = request.SubCategory?.Name ?? "Service",
         AddressId = request.AddressId, AddressLabel = request.Address?.Label ?? string.Empty,
         Area = string.Join(", ", new[] { request.Address?.Village?.Name, request.Address?.Village?.City?.Name, request.Address?.Village?.City?.Governorate?.Name }.Where(value => !string.IsNullOrWhiteSpace(value))),
-        Notes = request.Notes, TotalPrice = request.TotalPrice, OfferCount = request.Offers?.Count ?? 0,
-        ArtisanName = request.Artisan?.User?.Name
+        Notes = request.Notes, TotalPrice = request.TotalPrice,
+        PaymentMethod = request.Payment?.PaymentMethod.ToString(),
+        PaymentStatus = request.Payment?.Status.ToString(),
+        OfferCount = request.Offers?.Count ?? 0,
+        ArtisanName = request.Artisan?.User?.Name,
+        Images = request.Images.ToList(), BeforePhotos = request.BeforePhotos.ToList(), AfterPhotos = request.AfterPhotos.ToList()
+        , ArtisanLatitude = request.ArtisanLatitude, ArtisanLongitude = request.ArtisanLongitude,
+        LocationUpdatedAt = request.LocationUpdatedAt,
+        StatusHistory = request.StatusHistory.OrderBy(eventItem => eventItem.CreatedAt).Select(eventItem => new RequestStatusEventDto { Status = eventItem.Status, CreatedAt = eventItem.CreatedAt, Note = eventItem.Note }).ToList()
     };
 
     private void AddNotification(string userId, string message) => context.Notifications.Add(new Notification

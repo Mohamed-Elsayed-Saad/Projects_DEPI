@@ -1386,8 +1386,60 @@ var AA;
             requestAnimationFrame(tick);
         });
     }
+    function initRegistrationLocation() {
+        const root = AA.$("[data-registration-location]");
+        if (!root) return;
+        const governorate = AA.$('[data-location-select="governorate"]', root);
+        const city = AA.$('[data-location-select="city"]', root);
+        const village = AA.$('[data-location-select="village"]', root);
+        const render = (select, placeholder) => {
+            const selected = select.value;
+            select.replaceChildren(new Option(placeholder, ""));
+            (select.locationItems || []).forEach(item => {
+                const label = AA.lang() === "ar" ? (item.nameAr || item.name) : item.name;
+                select.add(new Option(label, item.id));
+            });
+            if (selected) select.value = selected;
+            select.disabled = !select.locationItems?.length;
+        };
+        const fill = (select, items, placeholder) => {
+            select.locationItems = items;
+            select.locationPlaceholder = placeholder;
+            render(select, placeholder);
+        };
+        const resetChild = (select, placeholder) => {
+            select.locationItems = [];
+            select.locationPlaceholder = placeholder;
+            select.replaceChildren(new Option(placeholder, ""));
+            select.disabled = true;
+        };
+        const loadOptions = async (url, select, placeholder) => {
+            const response = await fetch(url, { credentials: "same-origin" });
+            if (!response.ok) throw new Error("Could not load locations.");
+            fill(select, await response.json(), placeholder);
+        };
+        document.addEventListener("click", event => {
+            if (!event.target.closest("[data-lang]")) return;
+            window.setTimeout(() => [governorate, city, village].forEach(select => render(select, select.locationPlaceholder || "Choose")), 0);
+        });
+        loadOptions("/Auth/Data/governorates", governorate, "Choose governorate")
+            .catch(error => AA.toast(error.message || "Could not load governorates."));
+        governorate.addEventListener("change", async () => {
+            resetChild(city, "Choose city"); resetChild(village, "Choose village");
+            if (!governorate.value) return;
+            try { await loadOptions(`/Auth/Data/cities?governorateId=${encodeURIComponent(governorate.value)}`, city, "Choose city"); }
+            catch (error) { AA.toast(error.message || "Could not load cities."); }
+        });
+        city.addEventListener("change", async () => {
+            resetChild(village, "Choose village");
+            if (!city.value) return;
+            try { await loadOptions(`/Auth/Data/villages?cityId=${encodeURIComponent(city.value)}`, village, "Choose village"); }
+            catch (error) { AA.toast(error.message || "Could not load villages."); }
+        });
+    }
     function boot() {
         AA.api.init();
+        initRegistrationLocation();
         AA.applyLanguage(AA.lang());
         AA.initFilterAreas();
         AA.initAdmin();

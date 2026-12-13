@@ -21,7 +21,7 @@
 <body data-role="auth" data-title-en="Create account · Aid Amena" data-title-ar="إنشاء حساب · إيد أمينة">
 
 <main class="auth-shell">
-  <section class="auth-panel artisan-panel">
+  <section class="auth-panel artisan-panel customer-register-panel">
     <a class="brand" href="/">
       <img src="/auth-assets/img/logo.png" alt="Aid Amena">
       <span class="brand-name" data-ar="إيد أمينة">Aid Amena</span>
@@ -72,20 +72,14 @@
             <label class="auth-label" data-ar="رقم الموبايل">Mobile number</label>
             <div class="input-pill"><span class="ms">call</span><input type="tel" name="phone" required placeholder="+20 10 0000 0000" autocomplete="tel"></div>
           </div>
-          <div class="flex flex-col gap-1.5">
-            <label class="auth-label" data-ar="المنطقة">Area</label>
-            <div class="input-pill"><span class="ms">location_on</span>
-              <select name="area">
-                <option data-ar="مدينة نصر">Nasr City</option>
-                <option data-ar="المعادي">Maadi</option>
-                <option data-ar="التجمع الخامس">New Cairo</option>
-                <option data-ar="الدقي">Dokki</option>
-                <option data-ar="المهندسين">Mohandessin</option>
-                <option data-ar="الهرم">Haram</option>
-              </select>
-            </div>
-          </div>
         </div>
+
+        <div class="grid grid-cols-3 gap-3" data-registration-location>
+          <div class="flex flex-col gap-1.5"><label class="auth-label" data-ar="المحافظة">Governorate</label><div class="input-pill"><span class="ms">location_on</span><select data-location-select="governorate" required><option value="">Choose governorate</option></select></div></div>
+          <div class="flex flex-col gap-1.5"><label class="auth-label" data-ar="المدينة أو المركز أو القسم">City / center / district</label><div class="input-pill"><select data-location-select="city" disabled required><option value="">Choose city / center / district</option></select></div></div>
+          <div class="flex flex-col gap-1.5"><label class="auth-label" data-ar="القرية أو الحي أو الشياخة">Village / neighborhood</label><div class="input-pill"><select data-location-select="village" name="VillageId" disabled required><option value="">Choose village / neighborhood</option></select></div></div>
+        </div>
+        <p class="auth-foot" data-ar="هنحفظ الموقع كعنوان مبدئي، وتقدر تكمل تفاصيل الشارع بعد التسجيل.">We’ll save this as your starter location; you can add street details after registration.</p>
 
         <label class="auth-label" data-ar="البريد الإلكتروني">Email address</label>
         <div class="input-pill">
@@ -126,6 +120,7 @@
 </main>
 
 <script src="/auth-assets/js/auth-video.js"></script>
+<script src="/account-assets/js/page-motion.js?v=4"></script>
 </body>
 </html>
 

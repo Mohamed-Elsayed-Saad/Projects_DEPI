@@ -1,12 +1,11 @@
 ﻿using AidAmena.BLL.Interfaces;
 using AidAmena.BLL.ViewModels.ArtisanViewmodel;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
+using AidAmena.PL.Filters;
 
 namespace AidAmena.PL.Controllers
 {
-    [Authorize(Roles = "Artisan")]
+    [SessionRole("Artisan")]
 
     public class CertificateController : Controller
     {
@@ -17,7 +16,7 @@ namespace AidAmena.PL.Controllers
             _certificateService = certificateService;
         }
 
-        private string? CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
+        private string? CurrentUserId => HttpContext.Session.GetString("Auth.UserId");
 
         // GET: /Certificate
         public IActionResult Index()

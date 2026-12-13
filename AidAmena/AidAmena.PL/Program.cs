@@ -7,8 +7,10 @@ using AidAmena.DAL.Repo.Implemention;
 using AidAmena.DAL.Repo.Impelementation;
 using AidAmena.DAL.Repo.Implementation;
 using AidAmena.PL.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace AidAmena.PL
 {
@@ -23,7 +25,36 @@ namespace AidAmena.PL
 
             var authentication = builder.Services.AddAuthentication(options =>
             {
+                options.DefaultAuthenticateScheme = "ApplicationCookie";
+                options.DefaultChallengeScheme = "ApplicationCookie";
                 options.DefaultSignInScheme = "ExternalCookie";
+            }).AddCookie("ApplicationCookie", options =>
+            {
+                options.Cookie.Name = ".AidAmena.Auth";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.ExpireTimeSpan = TimeSpan.FromDays(30);
+                options.SlidingExpiration = true;
+                options.Events.OnValidatePrincipal = async context =>
+                {
+                    var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                    var role = context.Principal?.FindFirstValue(ClaimTypes.Role);
+                    if (userId == "admin" && role == "Admin")
+                        return;
+
+                    var db = context.HttpContext.RequestServices.GetRequiredService<AidAmenaDbContext>();
+                    var user = await db.Users.AsNoTracking()
+                        .Where(candidate => candidate.Id == userId)
+                        .Select(candidate => new { candidate.Role, candidate.Stauts })
+                        .FirstOrDefaultAsync(context.HttpContext.RequestAborted);
+
+                    if (user is null || !string.Equals(user.Stauts, "Active", StringComparison.OrdinalIgnoreCase) ||
+                        !string.Equals(user.Role, role, StringComparison.OrdinalIgnoreCase))
+                    {
+                        context.RejectPrincipal();
+                        await context.HttpContext.SignOutAsync("ApplicationCookie");
+                    }
+                };
             }).AddCookie("ExternalCookie", options =>
             {
                 options.Cookie.Name = ".AidAmena.External";
@@ -53,6 +84,20 @@ namespace AidAmena.PL
                     options.CallbackPath = "/signin-facebook";
                     options.Fields.Add("email");
                     options.Scope.Add("email");
+                    options.Events.OnRemoteFailure = context =>
+                    {
+                        var role = "Customer";
+                        if (context.Properties is { } properties &&
+                            properties.Items.TryGetValue("role", out var requestedRole))
+                        {
+                            role = requestedRole;
+                        }
+                        role = string.IsNullOrWhiteSpace(role) ? "Customer" : role;
+
+                        context.HandleResponse();
+                        context.Response.Redirect($"/Auth/ExternalLoginCancelled?role={Uri.EscapeDataString(role)}");
+                        return Task.CompletedTask;
+                    };
                 });
 
             // Database
@@ -62,7 +107,7 @@ namespace AidAmena.PL
 
             // Prototype authentication (temporary in-memory account store)
             builder.Services.AddScoped<IAuthService, AuthService>();
-            builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
+            builder.Services.AddHttpClient<IEmailSender, EmailJsEmailSender>();
             builder.Services.AddDistributedMemoryCache();
             builder.Services.AddSession(options =>
             {
@@ -95,6 +140,13 @@ namespace AidAmena.PL
             builder.Services.AddScoped<IAddressService, AddressService>();
             builder.Services.AddScoped<IArtisanRepo, ArtisanRepo>();
             builder.Services.AddScoped<ICertificateRepo, CertificateRepo>();
+            builder.Services.AddScoped<IArtisanWorkingHourRepo, ArtisanWorkingHourRepo>();
+            builder.Services.AddScoped<IPortfolioItemRepo, PortfolioItemRepo>();
+            builder.Services.AddScoped<IArtisanService, ArtisanService>();
+            builder.Services.AddScoped<ICertificateService, CertificateService>();
+            builder.Services.AddScoped<IWorkingHourService, WorkingHourService>();
+            builder.Services.AddScoped<IPortfolioItemService, PortfolioItemService>();
+            builder.Services.AddScoped<IFileService, FileService>();
             builder.Services.AddScoped<IAdditionalCostRepo, AdditionalCostRepo>();
             builder.Services.AddScoped<IPaymentRepo, PaymentRepo>();
             builder.Services.AddScoped<IReviewRepo, ReviewRepo>();
@@ -116,6 +168,28 @@ namespace AidAmena.PL
             app.UseSession();
 
             app.UseAuthentication();
+            app.Use(async (context, next) =>
+            {
+                if (context.User.Identity?.IsAuthenticated == true &&
+                    string.IsNullOrWhiteSpace(context.Session.GetString("Auth.UserId")))
+                {
+                    var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                    var role = context.User.FindFirstValue(ClaimTypes.Role);
+                    var name = context.User.FindFirstValue(ClaimTypes.Name);
+                    var email = context.User.FindFirstValue(ClaimTypes.Email);
+                    var phone = context.User.FindFirstValue(ClaimTypes.MobilePhone);
+                    if (!string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(role))
+                    {
+                        context.Session.SetString("Auth.UserId", userId);
+                        context.Session.SetString("Auth.Role", role);
+                        context.Session.SetString("Auth.UserName", name ?? string.Empty);
+                        context.Session.SetString("Auth.Email", email ?? string.Empty);
+                        context.Session.SetString("Auth.Phone", phone ?? string.Empty);
+                    }
+                }
+
+                await next();
+            });
             app.UseAuthorization();
 
             app.MapStaticAssets();

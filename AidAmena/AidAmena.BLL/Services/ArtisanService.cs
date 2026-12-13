@@ -25,8 +25,10 @@ namespace AidAmena.BLL.Services
         {
             Id = a.Id,
             Name = a.User?.Name ?? string.Empty,
+            ProfileImageUrl = a.User?.ProfileImageUrl,
             Profession = a.Profession,
             AvgRating = a.AvgRating,
+            BasePrice = a.BasePrice,
             ExperienceYears = a.ExperienceYears,
             CompletedJobs = a.CompletedJobs,
             AvailabilityStatus = a.AvailabilityStatus
@@ -36,10 +38,12 @@ namespace AidAmena.BLL.Services
         {
             Id = a.Id,
             Name = a.User?.Name ?? string.Empty,
+            ProfileImageUrl = a.User?.ProfileImageUrl,
             Profession = a.Profession,
             ExperienceYears = a.ExperienceYears,
             AvailabilityStatus = a.AvailabilityStatus,
             AvgRating = a.AvgRating,
+            BasePrice = a.BasePrice,
             CompletedJobs = a.CompletedJobs,
             ServedCities = a.ServedCities.Select(c => c.Name).ToList(),
             SubCategories = a.SubCategories.Select(s => s.Name).ToList(),
@@ -79,6 +83,9 @@ namespace AidAmena.BLL.Services
                 filter.SubCategoryId,
                 filter.CityId,
                 filter.MinRating,
+                filter.MinPrice,
+                filter.MaxPrice,
+                filter.Profession,
                 filter.OnlyAvailable,
                 filter.Page,
                 filter.PageSize);
@@ -142,7 +149,8 @@ namespace AidAmena.BLL.Services
                 NationalId = artisan.NationalId,
                 Profession = artisan.Profession,
                 ExperienceYears = artisan.ExperienceYears,
-                AvailabilityStatus = artisan.AvailabilityStatus
+                AvailabilityStatus = artisan.AvailabilityStatus,
+                BasePrice = artisan.BasePrice
             });
         }
 
@@ -159,12 +167,16 @@ namespace AidAmena.BLL.Services
             if (!success || artisan == null)
                 return (false, message ?? "Artisan not found");
 
+            if (vm.AvailabilityStatus == AvailabilityStatus.Available && artisan.VerificationStatus != VerificationStatus.Approved)
+                return (false, "Your account must be approved before you can accept jobs.");
+
             var updated = new Artisan
             {
                 NationalId = vm.NationalId.Trim(),
                 Profession = vm.Profession.Trim(),
                 ExperienceYears = vm.ExperienceYears,
-                AvailabilityStatus = vm.AvailabilityStatus
+                AvailabilityStatus = vm.AvailabilityStatus,
+                BasePrice = vm.BasePrice
             };
 
             return _artisanRepo.Edit(updated, artisan.Id);

@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using AidAmena.PL.Filters;
 using AidAmena.BLL.DTOs;
 using AidAmena.BLL.Interfaces;
+using AidAmena.DAL.Database;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication;
 using System.Text.Encodings.Web;
 
 namespace AidAmena.PL.Controllers;
@@ -30,12 +33,16 @@ public sealed class CustomerController : Controller
     private readonly IWebHostEnvironment _environment;
     private readonly IAntiforgery _antiforgery;
     private readonly IMarketplaceService _marketplace;
+    private readonly IFileService _fileService;
+    private readonly AidAmenaDbContext _context;
 
-    public CustomerController(IWebHostEnvironment environment, IAntiforgery antiforgery, IMarketplaceService marketplace)
+    public CustomerController(IWebHostEnvironment environment, IAntiforgery antiforgery, IMarketplaceService marketplace, IFileService fileService, AidAmenaDbContext context)
     {
         _environment = environment;
         _antiforgery = antiforgery;
         _marketplace = marketplace;
+        _fileService = fileService;
+        _context = context;
     }
 
     public IActionResult Index() => Show(nameof(Index));
@@ -52,6 +59,14 @@ public sealed class CustomerController : Controller
     public IActionResult RequestPage(int? id = null) => Show("Request", id);
     public IActionResult Requests() => Show(nameof(Requests));
     public IActionResult Services() => Show(nameof(Services));
+
+    [HttpPost, ValidateAntiForgeryToken, SessionRole("Customer")]
+    public async Task<IActionResult> Favorite(string artisanId)
+    {
+        var result = await _marketplace.AddFavoriteAsync(CurrentUserId, artisanId);
+        TempData[result.Success ? "Success" : "Error"] = result.Message;
+        return RedirectToAction("Details", "Artisan", new { id = artisanId });
+    }
 
     [HttpGet("/Customer/Data/addresses")]
     public async Task<IActionResult> AddressData()
@@ -98,6 +113,15 @@ public sealed class CustomerController : Controller
         return result.Success ? Ok(new { success = true, data = result.Data }) : BadRequest(new { success = false, message = result.Message });
     }
 
+    [HttpPost("/Customer/Data/requests/{id:int}/images"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> UploadRequestImage(int id, IFormFile file)
+    {
+        var uploaded = _fileService.Upload(file, "requests", new[] { ".jpg", ".jpeg", ".png", ".webp" }, 10 * 1024 * 1024);
+        if (!uploaded.Item1 || uploaded.Item3 is null) return BadRequest(new { success = false, message = uploaded.Item2 });
+        var result = await _marketplace.AddRequestImageAsync(CurrentUserId, id, uploaded.Item3);
+        return result.Success ? Ok(new { success = true, url = uploaded.Item3 }) : BadRequest(new { success = false, message = result.Message });
+    }
+
     [HttpGet("/Customer/Data/requests/{id:int}")]
     public async Task<IActionResult> RequestData(int id)
     {
@@ -140,6 +164,51 @@ public sealed class CustomerController : Controller
         return Json(new { success = result.Success, data = result.Data });
     }
 
+    [HttpGet("/Customer/Data/favorites")]
+    public async Task<IActionResult> FavoriteData() => Json(await _marketplace.GetFavoritesAsync(CurrentUserId));
+
+    [HttpPost("/Customer/Data/favorites/{artisanId}"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddFavorite(string artisanId)
+    {
+        var result = await _marketplace.AddFavoriteAsync(CurrentUserId, artisanId);
+        return result.Success ? Ok(new { success = true, message = result.Message }) : BadRequest(new { success = false, message = result.Message });
+    }
+
+    [HttpDelete("/Customer/Data/favorites/{artisanId}"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveFavorite(string artisanId)
+    {
+        var result = await _marketplace.RemoveFavoriteAsync(CurrentUserId, artisanId);
+        return result.Success ? Ok(new { success = true, message = result.Message }) : NotFound(new { success = false, message = result.Message });
+    }
+
+    [HttpGet("/Customer/Data/requests/{id:int}/messages")]
+    public async Task<IActionResult> ChatMessages(int id)
+    {
+        var result = await _marketplace.GetChatMessagesAsync(CurrentUserId, id);
+        return result.Success ? Json(new { success = true, data = result.Data }) : NotFound(new { success = false, message = result.Message });
+    }
+
+    [HttpPost("/Customer/Data/requests/{id:int}/messages"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendChatMessage(int id, [FromBody] SendChatMessageDto model)
+    {
+        var result = await _marketplace.SendChatMessageAsync(CurrentUserId, id, model.Message);
+        return result.Success ? Ok(new { success = true, data = result.Data }) : BadRequest(new { success = false, message = result.Message });
+    }
+
+    [HttpGet("/Customer/Data/requests/{id:int}/additional-costs")]
+    public async Task<IActionResult> AdditionalCosts(int id)
+    {
+        var result = await _marketplace.GetAdditionalCostsAsync(CurrentUserId, id);
+        return result.Success ? Json(new { success = true, data = result.Data }) : NotFound(new { success = false, message = result.Message });
+    }
+
+    [HttpPost("/Customer/Data/additional-costs/{id:int}/decision"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DecideAdditionalCost(int id, [FromBody] AdditionalCostDecisionDto model)
+    {
+        var result = await _marketplace.DecideAdditionalCostAsync(CurrentUserId, id, model);
+        return result.Success ? Ok(new { success = true }) : BadRequest(new { success = false, message = result.Message });
+    }
+
     [HttpPost("/Customer/Data/notifications/{id}/read"), ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkNotificationRead(string id)
     {
@@ -154,7 +223,56 @@ public sealed class CustomerController : Controller
         return result.Success ? Ok(new { success = true, message = result.Message }) : BadRequest(new { success = false, message = result.Message });
     }
 
+    [HttpPost("/Customer/Data/profile-image"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> UploadProfileImage(IFormFile file)
+    {
+        if (file is null || !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { success = false, message = "Choose an image file." });
+        var uploaded = _fileService.Upload(file, "profiles", new[] { ".jpg", ".jpeg", ".png", ".webp" }, 5 * 1024 * 1024);
+        if (!uploaded.Item1 || uploaded.Item3 is null) return BadRequest(new { success = false, message = uploaded.Item2 });
+        var user = await _context.Users.FirstOrDefaultAsync(item => item.Id == CurrentUserId);
+        if (user is null) return NotFound(new { success = false, message = "Account not found." });
+        var oldImage = user.ProfileImageUrl;
+        user.ProfileImageUrl = uploaded.Item3;
+        await _context.SaveChangesAsync();
+        RemoveProfileImage(oldImage);
+        return Ok(new { success = true, url = uploaded.Item3 });
+    }
+
+    [HttpPost("/Customer/Data/delete-account"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteMyAccount()
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(item => item.Id == CurrentUserId && item.Role == "Customer");
+        if (user is null) return NotFound(new { success = false, message = "Account not found." });
+        var oldImage = user.ProfileImageUrl;
+        user.Name = "Deleted account";
+        user.Email = $"deleted-{Guid.NewGuid():N}@invalid.local";
+        user.Phone = string.Empty;
+        user.PasswordHash = Guid.NewGuid().ToString("N");
+        user.ProfileImageUrl = null;
+        user.Stauts = "Deleted";
+        var customer = await _context.Customers.FirstOrDefaultAsync(item => item.Id == user.Id);
+        if (customer is not null) customer.HomeVillageId = null;
+        var addresses = await _context.Addresses.Where(item => item.UserId == user.Id).ToListAsync();
+        foreach (var address in addresses) { address.Label = "Removed"; address.Street = "Removed"; address.Building = null; address.Apartment = null; address.Latitude = null; address.Longitude = null; }
+        await _context.SaveChangesAsync();
+        RemoveProfileImage(oldImage);
+        HttpContext.Session.Clear();
+        await HttpContext.SignOutAsync("ApplicationCookie");
+        return Ok(new { success = true, redirectUrl = Url.Action("CustomerLogin", "Auth") });
+    }
+
     private string CurrentUserId => HttpContext.Session.GetString("Auth.UserId") ?? string.Empty;
+
+    private void RemoveProfileImage(string? url)
+    {
+        const string prefix = "/uploads/profiles/";
+        if (string.IsNullOrWhiteSpace(url) || !url.StartsWith(prefix, StringComparison.Ordinal)) return;
+        var fileName = Path.GetFileName(url);
+        if (string.IsNullOrWhiteSpace(fileName)) return;
+        var path = Path.Combine(_environment.WebRootPath, "uploads", "profiles", fileName);
+        if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+    }
 
     private IActionResult Show(string page, int? requestId = null)
     {
@@ -168,6 +286,7 @@ public sealed class CustomerController : Controller
         var name = HtmlEncoder.Default.Encode(HttpContext.Session.GetString("Auth.UserName") ?? "Customer");
         var email = HtmlEncoder.Default.Encode(HttpContext.Session.GetString("Auth.Email") ?? string.Empty);
         var phone = HtmlEncoder.Default.Encode(HttpContext.Session.GetString("Auth.Phone") ?? string.Empty);
+        var profileImage = _context.Users.AsNoTracking().Where(item => item.Id == CurrentUserId).Select(item => item.ProfileImageUrl).FirstOrDefault();
 
         if (Pages[page] == "home.html")
             html = html.Replace("Good evening, Nour", $"Good evening, {name}", StringComparison.Ordinal)
@@ -176,6 +295,8 @@ public sealed class CustomerController : Controller
             html = html.Replace("Nour Abdallah", name, StringComparison.Ordinal)
                        .Replace("nour.abdallah@example.com", email, StringComparison.Ordinal)
                        .Replace("0100 123 4567", phone, StringComparison.Ordinal);
+        if (!string.IsNullOrWhiteSpace(profileImage))
+            html = html.Replace("/account-assets/img/c1.jpg", HtmlEncoder.Default.Encode(profileImage), StringComparison.Ordinal);
 
         html = InjectMarketplaceRuntime(html, requestId);
         return Content(AddLogoutForm(html), "text/html; charset=utf-8");
@@ -184,9 +305,9 @@ public sealed class CustomerController : Controller
     private string InjectMarketplaceRuntime(string html, int? requestId)
     {
         var token = _antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty;
-        var meta = $"<meta name=\"csrf-token\" content=\"{HtmlEncoder.Default.Encode(token)}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\">";
+        var meta = $"<meta name=\"csrf-token\" content=\"{HtmlEncoder.Default.Encode(token)}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\"><meta name=\"account-user-id\" content=\"{HtmlEncoder.Default.Encode(CurrentUserId)}\">";
         html = html.Replace("</head>", meta + "</head>", StringComparison.OrdinalIgnoreCase);
-        return html.Replace("</body>", "<script src=\"/account-assets/js/marketplace.js\"></script></body>", StringComparison.OrdinalIgnoreCase);
+        return html.Replace("</body>", "<script src=\"/account-assets/js/marketplace.js\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
     }
 
     private string AddLogoutForm(string html)

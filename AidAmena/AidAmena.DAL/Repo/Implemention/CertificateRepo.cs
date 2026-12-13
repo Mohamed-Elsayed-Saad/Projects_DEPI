@@ -45,7 +45,16 @@ public sealed class CertificateRepo(AidAmenaDbContext context) : ICertificateRep
     public (bool, string?, Certificate?) GetById(int certificateId)
     {
         var certificate = context.Certificates.AsNoTracking().Include(item => item.Artisan)
-            .FirstOrDefault(item => item.CertID == certificateId);
+            .FirstOrDefault(item => item.Id == certificateId);
         return certificate is null ? (false, "Certificate not found.", null) : (true, null, certificate);
+    }
+
+    public (bool, string?, List<Certificate>?) GetByArtisanId(string artisanId)
+    {
+        if (string.IsNullOrWhiteSpace(artisanId)) return (false, "Artisan ID is required.", null);
+        var certificates = context.Certificates.AsNoTracking()
+            .Where(item => item.ArtisanId == artisanId)
+            .OrderBy(item => item.CertificateName).ToList();
+        return (true, null, certificates);
     }
 }

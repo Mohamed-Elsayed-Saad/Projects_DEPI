@@ -50,7 +50,7 @@
       <h1 data-ar="الأرباح والمدفوعات">Earnings &amp; payouts</h1>
       <div class="head-actions">
         <button class="btn btn-ghost" type="button" data-export="earningsTable"><span class="ms">download</span><span data-ar="تصدير CSV">Export CSV</span></button>
-        <button class="btn btn-primary" type="button" data-action="demo" data-toast-en="Withdraw to InstaPay (design preview)" data-toast-ar="سحب على إنستاباي (معاينة تصميم)"><span class="ms">payments</span><span data-ar="اسحب أرباحك">Withdraw</span></button>
+        <button class="btn btn-primary" type="button" data-action="request-payout"><span class="ms">payments</span><span data-ar="اسحب أرباحك">Withdraw</span></button>
       </div>
     </div>
 
@@ -58,9 +58,9 @@
       <div style="display:flex;flex-direction:column;gap:18px">
         <div class="grid-4">
           <div class="stat-mini"><div class="k" data-ar="الرصيد المتاح">Available</div><div class="v">8,420 <small>EGP</small></div></div>
-          <div class="stat-mini"><div class="k" data-ar="قيد التسوية">Clearing</div><div class="v">1,200 <small>EGP</small></div></div>
-          <div class="stat-mini"><div class="k" data-ar="أرباح نوفمبر">November</div><div class="v">6,780 <small>EGP</small></div></div>
-          <div class="stat-mini"><div class="k" data-ar="عمولة مدفوعة">Commission paid</div><div class="v">1,196 <small>EGP</small></div></div>
+          <div class="stat-mini"><div class="k" data-ar="قيد التسوية">Pending settlement</div><div class="v">0 <small>EGP</small></div></div>
+          <div class="stat-mini"><div class="k" data-ar="إجمالي الأرباح">Total earned</div><div class="v">0 <small>EGP</small></div></div>
+          <div class="stat-mini"><div class="k" data-ar="عمولة مدفوعة">Commission paid</div><div class="v">0 <small>EGP</small></div></div>
         </div>
 
         <div data-filter-area="earnings">
@@ -79,7 +79,7 @@
 
           <div class="card" style="margin-top:14px;overflow:hidden">
             <div class="table-wrap">
-              <table class="data" id="earningsTable" style="min-width:860px">
+              <table class="data" id="earningsTable" data-earnings-table style="min-width:860px">
                 <thead>
                   <tr>
                     <th data-ar="التاريخ">Date</th>
@@ -193,7 +193,7 @@
             <div><b>EGP 6,780</b><span data-ar="أرباح نوفمبر">November</span></div>
           </div>
           <div class="row">
-            <button class="btn btn-accent btn-sm" type="button" data-action="demo" data-toast-en="Withdrawal request started (design preview)" data-toast-ar="تم بدء طلب السحب (معاينة تصميم)"><span class="ms">payments</span><span data-ar="اسحب الآن">Withdraw now</span></button>
+            <button class="btn btn-accent btn-sm" type="button" data-action="request-payout"><span class="ms">payments</span><span data-ar="اسحب الآن">Withdraw now</span></button>
           </div>
         </div>
 

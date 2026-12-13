@@ -59,7 +59,7 @@
         <a class="active" href="/Auth/ArtisanLogin"><span class="ms">handyman</span><span data-ar="حرفي">Artisan</span></a>
       </div>
 
-      <form asp-controller="Auth" asp-action="ArtisanLogin" method="post" class="auth-form" novalidate><div asp-validation-summary="ModelOnly" class="auth-validation-summary"></div>@if (TempData["AuthMessage"] is string authMessage) { <div class="auth-notice" role="status">@authMessage</div> }
+      <form asp-controller="Auth" asp-action="ArtisanLogin" method="post" class="auth-form" novalidate><div asp-validation-summary="ModelOnly" class="auth-validation-summary"></div>@if (TempData["AuthMessage"] is string authMessage) { var authMessageAr = TempData["AuthMessageAr"] as string ?? authMessage; <div class="auth-notice" role="status"><span data-ar="@authMessageAr">@authMessage</span></div> }
         <label class="auth-label" data-ar="رقم الموبايل أو البريد أو اسم المستخدم">Mobile, email or username</label>
         <div class="input-pill">
           <span class="ms">alternate_email</span>
@@ -74,7 +74,7 @@
         </div>
 
         <div class="auth-row">
-          <label class="check"><input type="checkbox" checked><span data-ar="افتحني دائمًا">Keep me signed in</span></label>
+          <label class="check"><input type="checkbox" name="RememberMe" value="true"><span data-ar="ابقني مسجل الدخول">Keep me signed in</span></label>
           <a href="@Url.Action("ForgotPassword", "Auth", new { role = "Artisan" })" data-ar="نسيت كلمة المرور؟">Forgot password?</a>
         </div>
 
@@ -105,6 +105,7 @@
 
 <script src="/auth-assets/js/aid-amena.js"></script>
 <script src="/auth-assets/js/auth-video.js"></script>
+<script src="/account-assets/js/page-motion.js?v=4"></script>
 </body>
 </html>
 

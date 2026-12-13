@@ -163,7 +163,9 @@
 
       <aside style="display:flex;flex-direction:column;gap:18px">
         <div class="card card-pad" style="text-align:center">
-          <img src="/account-assets/img/c1.jpg" alt="Nour Abdallah" style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto;border:3px solid #fff;box-shadow:var(--shadow-1)">
+          <img data-profile-image src="/account-assets/img/c1.jpg" alt="Profile photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto;border:3px solid #fff;box-shadow:var(--shadow-1)">
+          <input type="file" data-profile-image-file accept=".jpg,.jpeg,.png,.webp" hidden>
+          <button class="btn btn-ghost btn-sm" type="button" data-profile-image-pick style="margin:10px auto 0"><span data-ar="تغيير الصورة">Change photo</span></button>
           <h2 style="margin-top:12px;font-size:17px;font-weight:700;color:var(--ink)">Nour Abdallah</h2>
           <p style="font-size:11.5px;color:var(--muted);margin-top:3px">nour.abdallah@example.com</p>
           <div style="display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap">
@@ -187,7 +189,7 @@
         <div class="card card-pad" style="border-color:#f7dede;background:#fffafa">
           <h2 class="card-title sm" style="color:var(--coral-deep)" data-ar="منطقة الخطر">Danger zone</h2>
           <p style="font-size:11.5px;line-height:1.6;color:var(--muted-2);margin-top:6px" data-ar="حذف الحساب بيشيل تاريخ الطلبات والمفضلة نهائيًا.">Deleting your account permanently removes your request history and favorites.</p>
-          <button class="btn btn-danger btn-block" type="button" style="margin-top:12px;height:42px" data-action="demo" data-toast-en="Account deletion requires confirmation (design preview)" data-toast-ar="حذف الحساب بيحتاج تأكيد (معاينة تصميم)"><span class="ms">delete_forever</span><span data-ar="حذف الحساب">Delete account</span></button>
+          <button class="btn btn-danger btn-block" type="button" style="margin-top:12px;height:42px" data-delete-own-account><span class="ms">delete_forever</span><span data-ar="حذف الحساب">Delete account</span></button>
         </div>
       </aside>
     </div>

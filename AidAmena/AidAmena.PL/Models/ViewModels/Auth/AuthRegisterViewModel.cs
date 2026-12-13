@@ -12,6 +12,9 @@ namespace AidAmena.PL.Models.ViewModels.Auth
 
         public string Area { get; set; } = string.Empty;
 
+        [Range(1, int.MaxValue, ErrorMessage = "Select a village")]
+        public int VillageId { get; set; }
+
         [Required(ErrorMessage = "Email address is required")]
         [EmailAddress(ErrorMessage = "Enter a valid email address")]
         public string Email { get; set; } = string.Empty;

@@ -5,6 +5,7 @@ namespace AidAmena.BLL.DTOs.Auth
         public string Name { get; set; } = string.Empty;
         public string Phone { get; set; } = string.Empty;
         public string Area { get; set; } = string.Empty;
+        public int VillageId { get; set; }
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
