@@ -20,10 +20,12 @@
     if (root.querySelectorAll) found.push(...root.querySelectorAll(selectors));
 
     const unique = [...new Set(found)];
-    const candidateSet = new Set(unique);
-    return unique.filter(item => {
+    const candidates = unique.filter(item =>
+      !item.matches("main > section") || !item.querySelector(".card, .panel, .live-card, .req-card, .job-card, .table-card")
+    );
+    const candidateSet = new Set(candidates);
+    return candidates.filter(item => {
       if (item.dataset.motionPlayed || item.closest("[data-motion-exclude], .modal, dialog")) return false;
-      if (item.matches("main > section") && item.querySelector(".card, .panel, .live-card, .req-card, .job-card, .table-card")) return false;
       for (let parent = item.parentElement; parent; parent = parent.parentElement) {
         if (candidateSet.has(parent)) return false;
       }
