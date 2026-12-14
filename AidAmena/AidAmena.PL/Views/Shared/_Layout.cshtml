@@ -1,3 +1,10 @@
+@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+@{
+    var assistantRole = Context.Session.GetString("Auth.Role");
+    var assistantEnabled = assistantRole is "Customer" or "Artisan" or "Admin";
+    var assistantToken = Antiforgery.GetAndStoreTokens(Context).RequestToken ?? string.Empty;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +15,12 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/AidAmena.PL.styles.css" asp-append-version="true" />
+    @if (assistantEnabled)
+    {
+        <meta name="assistant-role" content="@assistantRole" />
+        <meta name="csrf-token" content="@assistantToken" />
+        <link rel="stylesheet" href="/account-assets/css/ai-assistant.css?v=8" />
+    }
 </head>
 <body>
     <header>
@@ -46,6 +59,10 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="/account-assets/js/page-motion.js" asp-append-version="true"></script>
+    @if (assistantEnabled)
+    {
+        <script src="/account-assets/js/ai-assistant.js?v=9"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

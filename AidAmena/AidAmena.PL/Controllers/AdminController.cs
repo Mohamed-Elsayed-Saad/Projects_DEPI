@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Encodings.Web;
 using AidAmena.BLL.Interfaces;
 using AidAmena.BLL.DTOs;
+using AidAmena.PL.Services;
 
 namespace AidAmena.PL.Controllers
 {
@@ -191,6 +192,49 @@ namespace AidAmena.PL.Controllers
             return PhysicalFile(path, contentType, enableRangeProcessing: true);
         }
 
+        [HttpPost("/Admin/Data/ai/verification-help"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerificationHelp([FromBody] AdminAssistantRequest model, [FromServices] GeminiAssistantService assistant)
+        {
+            if (string.IsNullOrWhiteSpace(model.ArtisanId) || string.IsNullOrWhiteSpace(model.Message) || model.Message.Length > 800)
+                return BadRequest(new { success = false, message = "Choose an artisan and ask a short question." });
+            try
+            {
+                var result = await assistant.HelpWithVerificationAsync(model.ArtisanId, model.Message, HttpContext.RequestAborted);
+                return result.Success
+                    ? Ok(new { success = true, message = result.Message })
+                    : NotFound(new { success = false, message = result.Message });
+            }
+            catch (InvalidOperationException exception)
+            {
+                return StatusCode(503, new { success = false, message = exception.Message });
+            }
+            catch (HttpRequestException exception)
+            {
+                return StatusCode(502, new { success = false, message = exception.Message });
+            }
+            catch (TaskCanceledException) when (!HttpContext.RequestAborted.IsCancellationRequested)
+            {
+                return StatusCode(504, new { success = false, message = "Gemini took too long to reply. Please try again." });
+            }
+        }
+
+        [HttpPost("/Admin/Data/ai/ask"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> AskAssistant([FromBody] SectionAssistantRequest model, [FromServices] GeminiAssistantService assistant)
+        {
+            if (model is null || model.Messages is null || model.Messages.Count == 0 || model.Messages.Count > 12)
+                return BadRequest(new { success = false, message = "Send a short question about what you want to find." });
+            try
+            {
+                var result = await assistant.AskAboutSectionAsync("Admin", HttpContext.Session.GetString("Auth.UserId") ?? string.Empty,
+                    model.Page, model.Messages, HttpContext.RequestAborted);
+                return Ok(new { success = true, message = result.Message, links = result.Links });
+            }
+            catch (InvalidOperationException exception) { return StatusCode(503, new { success = false, message = exception.Message }); }
+            catch (HttpRequestException exception) { return StatusCode(502, new { success = false, message = exception.Message }); }
+            catch (TaskCanceledException) when (!HttpContext.RequestAborted.IsCancellationRequested)
+            { return StatusCode(504, new { success = false, message = "The assistant took too long to reply. Please try again." }); }
+        }
+
         [HttpPost("/Admin/Data/artisans/{id}/verification"), ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyArtisan(string id, [FromBody] ArtisanVerificationDto model)
         {
@@ -274,8 +318,8 @@ namespace AidAmena.PL.Controllers
             if (!System.IO.File.Exists(path)) return NotFound();
             var html = System.IO.File.ReadAllText(path);
             var token = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
-            html = html.Replace("</head>", $"<meta name=\"csrf-token\" content=\"{token}\"></head>", StringComparison.OrdinalIgnoreCase)
-                       .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+            html = html.Replace("</head>", $"<meta name=\"assistant-role\" content=\"Admin\"><meta name=\"csrf-token\" content=\"{token}\"><link rel=\"stylesheet\" href=\"/account-assets/css/ai-assistant.css?v=8\"></head>", StringComparison.OrdinalIgnoreCase)
+                       .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
             var requestToken = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
             const string logoutUi = "<form id=\"aidamena-admin-logout-form\" method=\"post\" action=\"/Auth/Logout\" hidden><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"__CSRF__\"></form><button type=\"button\" class=\"btn btn-ghost btn-sm\" data-admin-logout><span class=\"ms\">logout</span><span data-ar=\"تسجيل الخروج\">Sign out</span></button><script>document.addEventListener('click',function(e){const b=e.target.closest('[data-admin-logout]');if(b)document.getElementById('aidamena-admin-logout-form').submit();});</script>";
             html = html.Replace("</div>\r\n  </header>", logoutUi.Replace("__CSRF__", requestToken, StringComparison.Ordinal) + "</div>\r\n  </header>", StringComparison.OrdinalIgnoreCase)

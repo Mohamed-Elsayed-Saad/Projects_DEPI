@@ -108,6 +108,7 @@ namespace AidAmena.PL
             // Prototype authentication (temporary in-memory account store)
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddHttpClient<IEmailSender, EmailJsEmailSender>();
+            builder.Services.AddHttpClient<GeminiAssistantService>(client => client.Timeout = TimeSpan.FromSeconds(45));
             builder.Services.AddDistributedMemoryCache();
             builder.Services.AddSession(options =>
             {
