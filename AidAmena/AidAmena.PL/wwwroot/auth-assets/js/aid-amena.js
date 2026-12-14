@@ -868,34 +868,35 @@ var AA;
             const input = AA.$("input[type=file]", tile);
             if (!input)
                 return;
-            tile.addEventListener("click", (e) => {
-                if (e.target.closest(".upload-item"))
-                    return;
-                input.click();
-            });
             input.addEventListener("change", () => {
-                const grid = tile.closest("[data-upload-grid]") || tile.parentElement;
-                Array.from(input.files || []).forEach((file) => {
-                    if (!/^image\//.test(file.type))
-                        return;
-                    const item = document.createElement("div");
-                    item.className = "upload-item";
-                    const img = document.createElement("img");
-                    img.alt = file.name;
-                    img.src = URL.createObjectURL(file);
-                    const remove = document.createElement("button");
-                    remove.type = "button";
-                    remove.className = "upload-remove";
-                    remove.innerHTML = '<span class="ms">close</span>';
-                    remove.addEventListener("click", (ev) => {
-                        ev.stopPropagation();
-                        item.remove();
-                    });
-                    item.appendChild(img);
-                    item.appendChild(remove);
-                    grid.insertBefore(item, tile);
+                const file = input.files && input.files[0];
+                let preview = AA.$(".upload-preview", tile);
+                if (!file) return;
+                if (!/^image\//.test(file.type)) { input.value = ""; return; }
+                if (!preview) {
+                    preview = document.createElement("div");
+                    preview.className = "upload-preview";
+                    tile.appendChild(preview);
+                }
+                preview.innerHTML = "";
+                const img = document.createElement("img");
+                img.alt = file.name;
+                img.src = URL.createObjectURL(file);
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "upload-remove";
+                remove.setAttribute("aria-label", "Remove selected file");
+                remove.innerHTML = '<span class="ms">close</span>';
+                remove.addEventListener("click", (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    URL.revokeObjectURL(img.src);
+                    input.value = "";
+                    preview.remove();
+                    tile.classList.remove("has-file");
                 });
-                input.value = "";
+                preview.append(img, remove);
+                tile.classList.add("has-file");
             });
         });
     }

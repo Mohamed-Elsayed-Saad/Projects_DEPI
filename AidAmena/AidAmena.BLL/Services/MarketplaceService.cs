@@ -311,20 +311,31 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
 
     public async Task<(bool, string?, RequestSummaryDto?)> CreateRequestAsync(string userId, CreateRequestDto input)
     {
-        if (string.IsNullOrWhiteSpace(input.Description) || input.Description.Trim().Length > 1000)
-            return (false, "Describe the issue in 1,000 characters or fewer.", null);
-        if (input.PreferredDate < DateOnly.FromDateTime(DateTime.Today))
+        var title = input.Title?.Trim() ?? string.Empty;
+        var description = input.Description?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(description))
+            return (false, "Add a title or describe the issue.", null);
+        if (title.Length > 120)
+            return (false, "Keep the request title within 120 characters.", null);
+        if (string.IsNullOrWhiteSpace(description)) description = title;
+        var storedDescription = string.IsNullOrWhiteSpace(title) ? description : $"{title}\n{description}";
+        if (storedDescription.Length > 1000)
+            return (false, "Keep the title and issue details within 1,000 characters.", null);
+        var todayInEgypt = GetTodayInEgypt();
+        if (input.PreferredDate == default || input.PreferredDate < todayInEgypt)
             return (false, "Choose today or a later date.", null);
         if (!await context.Customers.AnyAsync(customer => customer.Id == userId))
             return (false, "Customer profile not found.", null);
         if (!await context.SubCategories.AnyAsync(category => category.Id == input.SubCategoryId))
             return (false, "Selected service was not found.", null);
-        if (!await context.Addresses.AnyAsync(address => address.Id == input.AddressId && address.UserId == userId))
+        var addressCityId = await context.Addresses.Where(address => address.Id == input.AddressId && address.UserId == userId)
+            .Select(address => (int?)address.Village!.CityId).FirstOrDefaultAsync();
+        if (addressCityId is null)
             return (false, "Choose one of your saved addresses.", null);
 
         var request = new ServiceRequest
         {
-            Description = input.Description.Trim(),
+            Description = storedDescription,
             SubCategoryId = input.SubCategoryId,
             AddressId = input.AddressId,
             CustomerId = userId,
@@ -334,10 +345,21 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
             PreferredSchedule = new PreferredSchedule { Date = input.PreferredDate, Time = input.PreferredTime },
             CreatedAt = DateTime.UtcNow
         };
+        await using var transaction = await context.Database.BeginTransactionAsync();
         context.ServiceRequests.Add(request);
         await context.SaveChangesAsync();
         context.ServiceRequestStatusHistory.Add(new ServiceRequestStatusHistory { ServiceRequestId = request.Id, ActorUserId = userId, Status = request.Status, Note = "Request created" });
+
+        var matchingArtisanUserIds = await context.Artisans.AsNoTracking()
+            .Where(artisan => artisan.VerificationStatus == VerificationStatus.Approved
+                && artisan.SubCategories.Any(category => category.Id == input.SubCategoryId)
+                && artisan.ServedCities.Any(city => city.Id == addressCityId.Value))
+            .Select(artisan => artisan.UserId).ToListAsync();
+        foreach (var artisanUserId in matchingArtisanUserIds)
+            AddNotification(artisanUserId, "A new service request matching your trade and service area is available.");
+
         await context.SaveChangesAsync();
+        await transaction.CommitAsync();
         var saved = await RequestQuery().FirstAsync(item => item.Id == request.Id);
         return (true, null, MapRequest(saved));
     }
@@ -389,8 +411,13 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         var artisan = await context.Artisans.FirstOrDefaultAsync(item => item.UserId == artisanUserId);
         if (artisan is null) return (false, "Artisan profile not found.");
         if (artisan.VerificationStatus != VerificationStatus.Approved) return (false, "Your artisan profile is awaiting approval.");
-        var request = await context.ServiceRequests.FirstOrDefaultAsync(item => item.Id == input.ServiceRequestId && item.Status == "Open" && item.ArtisanId == null);
+        var request = await context.ServiceRequests.Include(item => item.Address).ThenInclude(address => address!.Village)
+            .FirstOrDefaultAsync(item => item.Id == input.ServiceRequestId && item.Status == "Open" && item.ArtisanId == null);
         if (request is null) return (false, "This request is no longer accepting offers.");
+        var canServeRequest = await context.Artisans.AnyAsync(item => item.Id == artisan.Id
+            && item.SubCategories.Any(category => category.Id == request.SubCategoryId)
+            && item.ServedCities.Any(city => city.Id == request.Address!.Village!.CityId));
+        if (!canServeRequest) return (false, "This request is outside your approved services or service area.");
         if (await context.Offers.AnyAsync(offer => offer.ServiceRequestId == request.Id && offer.ArtisanId == artisan.Id))
             return (false, "You already sent an offer for this request.");
 
@@ -580,7 +607,10 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
 
     private static RequestSummaryDto MapRequest(ServiceRequest request) => new()
     {
-        Id = request.Id, Description = request.Description, Status = request.Status, Urgency = request.Urgency,
+        Id = request.Id,
+        Title = GetRequestTitle(request),
+        Description = GetRequestDescription(request),
+        Status = request.Status, Urgency = request.Urgency,
         CreatedAt = request.CreatedAt, PreferredDate = request.PreferredSchedule.Date, PreferredTime = request.PreferredSchedule.Time,
         SubCategoryId = request.SubCategoryId, SubCategory = request.SubCategory?.Name ?? "Service",
         AddressId = request.AddressId, AddressLabel = request.Address?.Label ?? string.Empty,
@@ -596,8 +626,38 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         StatusHistory = request.StatusHistory.OrderBy(eventItem => eventItem.CreatedAt).Select(eventItem => new RequestStatusEventDto { Status = eventItem.Status, CreatedAt = eventItem.CreatedAt, Note = eventItem.Note }).ToList()
     };
 
+    private static string GetRequestTitle(ServiceRequest request)
+    {
+        var separator = request.Description.IndexOf('\n');
+        return separator > 0 ? request.Description[..separator] : request.SubCategory?.Name ?? "Service";
+    }
+
+    private static string GetRequestDescription(ServiceRequest request)
+    {
+        var separator = request.Description.IndexOf('\n');
+        return separator >= 0 ? request.Description[(separator + 1)..] : request.Description;
+    }
+
     private void AddNotification(string userId, string message) => context.Notifications.Add(new Notification
     {
         Id = Guid.NewGuid().ToString(), UserId = userId, Message = message, CreatedAt = DateTime.UtcNow
     });
+
+    private static DateOnly GetTodayInEgypt()
+    {
+        try
+        {
+            var timeZoneId = OperatingSystem.IsWindows() ? "Egypt Standard Time" : "Africa/Cairo";
+            var egyptNow = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(timeZoneId));
+            return DateOnly.FromDateTime(egyptNow.DateTime);
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return DateOnly.FromDateTime(DateTime.Today);
+        }
+        catch (InvalidTimeZoneException)
+        {
+            return DateOnly.FromDateTime(DateTime.Today);
+        }
+    }
 }

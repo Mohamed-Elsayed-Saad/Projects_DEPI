@@ -168,8 +168,28 @@ namespace AidAmena.PL.Controllers
         }
 
         [HttpGet("/Admin/Data/artisans")]
-        public async Task<IActionResult> ArtisanData() => Json(await _context.Artisans.AsNoTracking().Include(a => a.User).OrderBy(a => a.User.Name)
-            .Select(a => new { a.Id, a.UserId, name = a.User.Name, email = a.User.Email, a.Profession, a.ExperienceYears, verificationStatus = a.VerificationStatus.ToString(), availability = a.AvailabilityStatus.ToString() }).ToListAsync());
+        public async Task<IActionResult> ArtisanData() => Json(await _context.Artisans.AsNoTracking().Include(a => a.User).Include(a => a.Certificates).OrderBy(a => a.User.Name)
+            .Select(a => new { a.Id, a.UserId, name = a.User.Name, email = a.User.Email, a.Profession, a.ExperienceYears, a.BasePrice, a.NationalId, a.NationalIdExpiry, verificationStatus = a.VerificationStatus.ToString(), availability = a.AvailabilityStatus.ToString(), documents = a.Certificates.OrderBy(c => c.Id).Select(c => new { c.Id, name = c.CertificateName }) }).ToListAsync());
+
+        [HttpGet("/Admin/Data/artisans/{artisanId}/documents/{documentId:int}")]
+        public async Task<IActionResult> ArtisanDocument(string artisanId, int documentId)
+        {
+            var document = await _context.Certificates.AsNoTracking()
+                .Where(item => item.ArtisanId == artisanId && item.Id == documentId)
+                .Select(item => item.FileUrl).FirstOrDefaultAsync();
+            if (string.IsNullOrWhiteSpace(document) || Path.GetFileName(document) != document)
+                return NotFound();
+            var path = Path.Combine(_environment.ContentRootPath, ".app-data", "verification-documents", artisanId, document);
+            if (!System.IO.File.Exists(path)) return NotFound();
+            var contentType = Path.GetExtension(path).ToLowerInvariant() switch
+            {
+                ".jpg" => "image/jpeg",
+                ".png" => "image/png",
+                ".webp" => "image/webp",
+                _ => "application/octet-stream"
+            };
+            return PhysicalFile(path, contentType, enableRangeProcessing: true);
+        }
 
         [HttpPost("/Admin/Data/artisans/{id}/verification"), ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyArtisan(string id, [FromBody] ArtisanVerificationDto model)
@@ -255,7 +275,7 @@ namespace AidAmena.PL.Controllers
             var html = System.IO.File.ReadAllText(path);
             var token = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
             html = html.Replace("</head>", $"<meta name=\"csrf-token\" content=\"{token}\"></head>", StringComparison.OrdinalIgnoreCase)
-                       .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+                       .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
             var requestToken = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
             const string logoutUi = "<form id=\"aidamena-admin-logout-form\" method=\"post\" action=\"/Auth/Logout\" hidden><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"__CSRF__\"></form><button type=\"button\" class=\"btn btn-ghost btn-sm\" data-admin-logout><span class=\"ms\">logout</span><span data-ar=\"تسجيل الخروج\">Sign out</span></button><script>document.addEventListener('click',function(e){const b=e.target.closest('[data-admin-logout]');if(b)document.getElementById('aidamena-admin-logout-form').submit();});</script>";
             html = html.Replace("</div>\r\n  </header>", logoutUi.Replace("__CSRF__", requestToken, StringComparison.Ordinal) + "</div>\r\n  </header>", StringComparison.OrdinalIgnoreCase)

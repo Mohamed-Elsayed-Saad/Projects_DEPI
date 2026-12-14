@@ -307,7 +307,7 @@ public sealed class CustomerController : Controller
         var token = _antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty;
         var meta = $"<meta name=\"csrf-token\" content=\"{HtmlEncoder.Default.Encode(token)}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\"><meta name=\"account-user-id\" content=\"{HtmlEncoder.Default.Encode(CurrentUserId)}\">";
         html = html.Replace("</head>", meta + "</head>", StringComparison.OrdinalIgnoreCase);
-        return html.Replace("</body>", "<script src=\"/account-assets/js/marketplace.js\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+        return html.Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
     }
 
     private string AddLogoutForm(string html)

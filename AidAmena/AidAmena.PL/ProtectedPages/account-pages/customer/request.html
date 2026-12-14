@@ -48,10 +48,10 @@
 
     <div class="page-head" style="margin-top:16px">
       <div>
-        <h1 data-ar="تغيير لوحة كهرباء">Replace breaker panel</h1>
+        <h1 data-request-title data-ar="عنوان الطلب">Request title</h1>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px">
-          <span class="status status-amber" id="requestStatus"><span class="dot"></span><span data-ar="مفتوح · 5 عروض">Open · 5 offers</span></span>
-          <span class="muted" style="font-size:12px">#AM-2474 · <span data-ar="اتنشر النهاردة 2:15 م">Posted today 2:15 PM</span></span>
+          <span class="status status-amber" id="requestStatus"><span class="dot"></span><span data-request-status data-en="Open · 0 offers" data-ar="مفتوح · 0 عروض">Open · 0 offers</span></span>
+          <span class="muted" style="font-size:12px"><span data-request-number>#</span> · <span data-request-created data-en="Created date" data-ar="تاريخ الإنشاء">Created date</span></span>
         </div>
       </div>
       <div class="head-actions">
@@ -71,36 +71,31 @@
           <div class="card-head">
             <div>
               <h2 class="card-title sm" data-ar="تفاصيل المشكلة">Job description</h2>
-              <p class="card-sub" data-ar="اللوحة القديمة بتفصل كتير وبتسخن.">The old panel trips constantly and gets hot.</p>
+              <p class="card-sub" data-request-description data-ar="تفاصيل الطلب">Request details</p>
             </div>
-            <span class="pill pill-soft"><span class="ms">bolt</span><span data-ar="كهرباء">Electrical</span></span>
+            <span class="pill pill-soft"><span class="ms">bolt</span><span data-request-category data-ar="الخدمة">Service</span></span>
           </div>
-          <p style="margin-top:12px;font-size:13px;line-height:1.75;color:var(--muted-2)" data-ar="لوحة الكهرباء الرئيسية في الشقة قديمة وبقالها ٢٠ سنة. القواطع بتفصل كل ما نشغّل التكييف مع الغسالة، وبتحصل سخونة في السلك الرئيسي. محتاج لوحة جديدة بقواطع أوتوماتيك وتأريض سليم، وفحص كامل للدايرة.">The main panel in the apartment is 20 years old. Breakers trip whenever the AC and washing machine run together, and the main cable gets hot. I need a new panel with automatic breakers, proper grounding and a full circuit check.</p>
+          <p data-request-description style="margin-top:12px;font-size:13px;line-height:1.75;color:var(--muted-2)" data-ar="تفاصيل الطلب">Request details</p>
 
           <div class="grid-4" style="margin-top:18px;gap:10px">
             <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
               <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الموقع">Location</div>
-              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="المعادي، القاهرة">Maadi, Cairo</div>
+              <div data-request-area style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="العنوان">Address</div>
             </div>
             <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
               <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الموعد">Schedule</div>
-              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="30 نوفمبر · مساءً">30 Nov · afternoon</div>
+              <div data-request-schedule style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="الموعد">Schedule</div>
             </div>
             <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
               <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الاستعجال">Urgency</div>
-              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="خلال ٤٨ ساعة">Within 48 hours</div>
+              <div data-request-urgency style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="الاستعجال">Urgency</div>
             </div>
             <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
               <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الأسعار">Offers</div>
-              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px">EGP 790 – 900</div>
+              <div data-request-offer-range style="font-size:12.5px;font-weight:600;color:var(--ink)">No offers yet</div>
             </div>
           </div>
 
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <img src="/account-assets/img/work-panel-old.jpg" alt="Old distribution board" style="width:96px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">
-            <img src="/account-assets/img/work-panel-detail.jpg" alt="Burned breaker" style="width:96px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">
-            <img src="/account-assets/img/work-wall-before.jpg" alt="Panel wall location" style="width:96px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">
-          </div>
         </section>
 
         <section>
@@ -109,10 +104,10 @@
               <h2 class="card-title sm" data-ar="العروض الواصلة">Incoming offers</h2>
               <p class="card-sub" data-ar="العروض بتنتهي خلال 22 ساعة — اقبل اللي يناسبك.">Offers close in 22 hours — accept the one that fits.</p>
             </div>
-            <span class="pill pill-amber">5</span>
+            <span class="pill pill-amber" data-request-offer-count>0</span>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:12px">
+          <div data-offers-list style="display:flex;flex-direction:column;gap:12px">
             <div class="offer-card" data-offer-name="Tarek Hassan" data-offer-price="EGP 790" data-offer-eta="Today · 2–3 hours" data-offer-eta-ar="النهاردة · 2–3 ساعات">
               <img class="thumb" src="/account-assets/img/a3.jpg" alt="">
               <div class="who">

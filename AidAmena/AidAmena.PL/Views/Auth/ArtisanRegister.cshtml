@@ -123,8 +123,8 @@
             </div>
             <div class="field"><label data-ar="نبذة قصيرة عن شغلك">Short bio</label><textarea name="bio" placeholder="Certified plumber, 8 years installing and repairing sanitary ware across Nasr City and Heliopolis.">@Model.Bio</textarea></div>
             <div class="grid grid-cols-2 gap-3">
-              <div class="stat-mini"><div class="k" data-ar="سعر الأساس المقترح">Suggested base tariff</div><div class="v">EGP 150 <small data-ar="للزيارة">per visit</small></div></div>
-              <div class="stat-mini"><div class="k" data-ar="عمولة المنصة">Platform commission</div><div class="v">15% <small data-ar="على كل شغل مكتمل">per closed job</small></div></div>
+              <div class="field"><label for="BasePrice" data-ar="سعرك الأساسي للزيارة بالجنيه">Your base visit price (EGP)</label><input id="BasePrice" name="BasePrice" type="number" min="1" max="100000" step="0.01" value="@(Model.BasePrice.HasValue && Model.BasePrice.Value > 0 ? Model.BasePrice.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" required placeholder="Example: 250"><small class="sub" data-ar="أنت تحدد سعرك، وتُحسب عمولة المنصة بعد إتمام الطلب.">You set your price; platform commission is applied after a completed job.</small></div>
+              <div class="stat-mini"><div class="k" data-ar="عمولة المنصة">Platform commission</div><div class="v">15% <small data-ar="تُحسب بعد إتمام الطلب">applied after job completion</small></div></div>
             </div>
           </div>
         </div>
@@ -142,8 +142,8 @@
             <div>
               <label class="auth-label" data-ar="صور البطاقة (أمام وخلف)">National ID (front &amp; back)</label>
               <div class="upload-grid mt-2" data-upload-grid>
-                <label class="upload-tile" data-upload><input type="file" name="NationalIdFront" accept="image/*"><span class="ms">add_photo_alternate</span><span data-ar="أمام البطاقة">Front ID</span></label>
-                <label class="upload-tile" data-upload><input type="file" name="NationalIdBack" accept="image/*"><span class="ms">add_photo_alternate</span><span data-ar="خلف البطاقة">Back ID</span></label>
+                <label class="upload-tile" data-upload><input type="file" name="NationalIdFront" accept="image/*" required><span class="ms">add_photo_alternate</span><span data-ar="أمام البطاقة">Front ID</span></label>
+                <label class="upload-tile" data-upload><input type="file" name="NationalIdBack" accept="image/*" required><span class="ms">add_photo_alternate</span><span data-ar="خلف البطاقة">Back ID</span></label>
                 <label class="upload-tile" data-upload><input type="file" name="CriminalRecord" accept="image/*"><span class="ms">description</span><span data-ar="السجل الجنائي">Criminal record</span></label>
                 <label class="upload-tile" data-upload><input type="file" name="TradeLicense" accept="image/*"><span class="ms">workspace_premium</span><span data-ar="شهادة المهنة">Trade licence</span></label>
               </div>
@@ -175,7 +175,7 @@
               <div class="card card-pad" style="box-shadow:none">
                 <div class="card-title sm" data-ar="الملف المهني">Trade file</div>
                 <div class="mt-3 flex flex-col gap-2 text-[12.5px] muted">
-                  <span data-ar="الفاتورة الأساسية: 150 جنيه">Base tariff: EGP 150</span>
+                  <span data-ar="السعر الأساسي الذي حددته: @Model.BasePrice جنيه">Your base price: EGP @Model.BasePrice</span>
                   <span data-ar="العمولة: 15%">Commission: 15%</span>
                   <span data-ar="الدفع: بعد تأكيد العميل">Payout: after customer confirmation</span>
                 </div>

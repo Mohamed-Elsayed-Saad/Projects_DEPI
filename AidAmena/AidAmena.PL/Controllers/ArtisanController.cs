@@ -360,7 +360,7 @@ public sealed class ArtisanController : Controller
             html = html.Replace("/account-assets/img/a2.jpg", HtmlEncoder.Default.Encode(profileImage), StringComparison.Ordinal);
         var requestToken = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
         html = html.Replace("</head>", $"<meta name=\"csrf-token\" content=\"{requestToken}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\"><meta name=\"account-user-id\" content=\"{HtmlEncoder.Default.Encode(CurrentUserId ?? string.Empty)}\"><meta name=\"account-name\" content=\"{name}\"><meta name=\"account-email\" content=\"{email}\"><meta name=\"account-phone\" content=\"{phone}\"></head>", StringComparison.OrdinalIgnoreCase)
-            .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+            .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
 
         if (html.Contains("data-action=\"logout\"", StringComparison.Ordinal))
         {

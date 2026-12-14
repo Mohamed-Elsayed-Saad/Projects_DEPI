@@ -32,6 +32,42 @@
     if (villageSelect) villageSelect.innerHTML = '<option value="">Choose area</option>' + options.villages.map(v => `<option value="${v.id}">${esc(v.name)} — ${esc(v.city)}, ${esc(v.governorate)}</option>`).join("");
   }
 
+  function initializeRequestDate(form) {
+    const input = form.querySelector("#reqDate");
+    if (!input) return;
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    const localToday = now.toISOString().slice(0, 10);
+    input.min = localToday;
+    if (!input.value) input.value = localToday;
+  }
+
+  function setPreviewText(element, english, arabic = english) {
+    if (!element) return;
+    element.dataset.en = english;
+    element.dataset.ar = arabic;
+    element.textContent = document.documentElement.lang === "ar" ? arabic : english;
+  }
+
+  function updateRequestPreview(form) {
+    const title = form.querySelector("#reqTitle")?.value.trim() || "Your request title";
+    const description = form.querySelector("#reqDesc")?.value.trim() || "Your issue details will appear here.";
+    const category = form.querySelector("#reqCategory option:checked")?.textContent.trim() || "Service";
+    const dateValue = form.querySelector("#reqDate")?.value;
+    const arabic = document.documentElement.lang === "ar";
+    let dateLabel = arabic ? "النهاردة" : "Today";
+    if (dateValue) {
+      const date = new Date(`${dateValue}T12:00:00`);
+      dateLabel = new Intl.DateTimeFormat(arabic ? "ar-EG" : "en-EG", { dateStyle: "medium" }).format(date);
+    }
+    const address = form.querySelector("#reqAddress option:checked")?.textContent.trim() || "";
+    setPreviewText(form.querySelector("[data-request-preview-title]"), title);
+    setPreviewText(form.querySelector("[data-request-preview-description]"), description, description);
+    setPreviewText(form.querySelector("[data-request-preview-service]"), category);
+    setPreviewText(form.querySelector("[data-request-preview-date]"), dateLabel, dateLabel);
+    setPreviewText(form.querySelector("[data-request-preview-address]"), address || "Choose an address", address || "اختار عنوان");
+  }
+
   async function loadAddresses() {
     const list = document.querySelector("[data-address-list]"); if (!list) return;
     const result = await api("/Customer/Data/addresses");
@@ -60,18 +96,51 @@
   async function loadCustomerRequests() {
     const list = document.querySelector(".requests-list"); if (!list) return;
     const result = await api("/Customer/Data/requests");
-    list.innerHTML = (result.data || []).map(r => `<a class="request-card" href="${r.status === "Completed" ? "/Customer/RequestCompleted" : "/Customer/Request"}?id=${r.id}"><span class="req-icon"><span class="ms">home_repair_service</span></span><div class="req-body"><div class="req-title">${esc(r.subCategory)} <span class="pill">${esc(statusText(r.status))}</span></div><div class="req-meta">${esc(r.area)} · #${r.id} · ${esc(new Date(r.createdAt).toLocaleDateString())}</div><p>${esc(r.description)}</p></div></a>`).join("") || "<p>No requests yet.</p>";
+    list.innerHTML = (result.data || []).map(r => `<a class="request-card" href="${r.status === "Completed" ? "/Customer/RequestCompleted" : "/Customer/Request"}?id=${r.id}"><span class="req-icon"><span class="ms">home_repair_service</span></span><div class="req-body"><div class="req-title">${esc(r.title || r.subCategory)} <span class="pill">${esc(statusText(r.status))}</span></div><div class="req-meta">${esc(r.subCategory)} · ${esc(r.area)} · #${r.id} · ${esc(new Date(r.createdAt).toLocaleDateString())}</div><p>${esc(r.description)}</p></div></a>`).join("") || "<p>No requests yet.</p>";
   }
 
   async function loadCustomerRequest() {
     if (!requestId || path !== "/customer/request") return;
-    const result = await api(`/Customer/Data/requests/${requestId}`);
-    const list = document.querySelector(".offer-card")?.parentElement;
-    if (list) list.innerHTML = (result.offers || []).map(o => `<div class="offer-card" data-offer-id="${o.id}" data-offer-name="${esc(o.artisanName)}" data-offer-price="EGP ${o.price}"><b>${esc(o.artisanName)}</b><span>EGP ${o.price}</span><span class="pill">${esc(o.status)}</span>${o.status === "Pending" ? '<button class="btn btn-primary btn-sm" type="button" data-action="accept-offer">Accept</button>' : ""}</div>`).join("") || "<p>No offers yet.</p>";
-    const state = document.querySelector("#requestStatus"); if (state) state.textContent = `${statusText(result.request.status)} · ${(result.offers || []).length} offers`;
-    renderLiveLocation(result.request);
+    const list = document.querySelector("[data-offers-list]");
+    if (list && list.dataset.loaded !== "true") list.innerHTML = "<p>Loading real offers…</p>";
+    let result;
+    try { result = await api(`/Customer/Data/requests/${requestId}`); }
+    catch (error) {
+      if (list && list.dataset.loaded !== "true") list.innerHTML = "<p>Offers could not be loaded. Refresh the page and try again.</p>";
+      throw error;
+    }
+    const request = result.request;
+    const title = document.querySelector("[data-request-title]"); setPreviewText(title, request.title || request.subCategory);
+    document.querySelectorAll("[data-request-description]").forEach(element => setPreviewText(element, request.description));
+    const category = document.querySelector("[data-request-category]"); setPreviewText(category, request.subCategory);
+    const number = document.querySelector("[data-request-number]"); if (number) number.textContent = `#${request.id}`;
+    const createdAt = new Date(request.createdAt);
+    const created = document.querySelector("[data-request-created]");
+    setPreviewText(created, createdAt.toLocaleString("en-EG"), createdAt.toLocaleString("ar-EG"));
+    const area = document.querySelector("[data-request-area]"); setPreviewText(area, request.area || request.addressLabel);
+    const scheduleAt = new Date(`${request.preferredDate}T12:00:00`);
+    const schedule = document.querySelector("[data-request-schedule]");
+    setPreviewText(schedule, `${scheduleAt.toLocaleDateString("en-EG")} · ${request.preferredTime}`, `${scheduleAt.toLocaleDateString("ar-EG")} · ${request.preferredTime}`);
+    const urgency = document.querySelector("[data-request-urgency]");
+    const urgencyAr = ({ Today: "النهاردة", "Within 48h": "خلال ٤٨ ساعة", Flexible: "مرن" })[request.urgency] || request.urgency;
+    setPreviewText(urgency, request.urgency, urgencyAr);
+    if (list) {
+      list.innerHTML = (result.offers || []).map(o => `<div class="offer-card" data-offer-id="${o.id}" data-offer-name="${esc(o.artisanName)}" data-offer-price="EGP ${o.price}"><b>${esc(o.artisanName)}</b><span>EGP ${o.price}</span><span class="pill">${esc(o.status)}</span>${o.status === "Pending" ? '<button class="btn btn-primary btn-sm" type="button" data-action="accept-offer">Accept</button>' : ""}</div>`).join("") || "<p>No offers yet.</p>";
+      list.dataset.loaded = "true";
+    }
+    const offerCount = document.querySelector("[data-request-offer-count]"); if (offerCount) offerCount.textContent = String((result.offers || []).length);
+    const offers = result.offers || [];
+    const offerRange = document.querySelector("[data-request-offer-range]");
+    if (offerRange) {
+      const prices = offers.map(offer => Number(offer.price)).filter(Number.isFinite);
+      offerRange.textContent = prices.length ? `EGP ${Math.min(...prices)} – ${Math.max(...prices)}` : "No offers yet";
+    }
+    const state = document.querySelector("[data-request-status]");
+    const statusAr = ({ Open: "مفتوح", Scheduled: "مجدول", OnTheWay: "في الطريق", Arrived: "وصل الحرفي", InProgress: "جاري التنفيذ", Completed: "مكتمل", Cancelled: "ملغي" })[request.status] || request.status;
+    setPreviewText(state, `${statusText(request.status)} · ${offers.length} offers`, `${statusAr} · ${offers.length} عروض`);
+    renderLiveLocation(request);
     const gallery = document.querySelector("[data-request-gallery]");
-    if (gallery) gallery.innerHTML = `<h2>Request and work photos</h2>${photosMarkup("Issue photos", result.request.images)}${photosMarkup("Before work", result.request.beforePhotos)}${photosMarkup("After work", result.request.afterPhotos)}`;
+    if (gallery) gallery.innerHTML = `<h2>Request and work photos</h2>${photosMarkup("Issue photos", request.images)}${photosMarkup("Before work", request.beforePhotos)}${photosMarkup("After work", request.afterPhotos)}`;
     const costs = await api(`/Customer/Data/requests/${requestId}/additional-costs`);
     const costList = document.querySelector("[data-additional-costs]");
     if (costList) costList.innerHTML = (costs.data || []).map(cost => `<div class="card card-pad"><b>EGP ${Number(cost.amount).toFixed(2)} · ${esc(cost.status)}</b><p>${esc(cost.reason)}</p>${cost.status === "Pending" ? `<button class="btn btn-primary" data-additional-cost-decision="${cost.id}" data-approved="true">Approve</button> <button class="btn btn-ghost" data-additional-cost-decision="${cost.id}" data-approved="false">Decline</button>` : ""}</div>`).join("") || "<p>No additional cost requests.</p>";
@@ -114,15 +183,22 @@
   }
 
   async function loadAvailableRequests() {
-    const list = document.querySelector("#artisanRequestCard")?.parentElement; if (!list) return;
-    const result = await api("/Artisan/Data/requests");
-    list.innerHTML = (result.data || []).map(r => `<article class="card card-pad" data-request-id="${r.id}"><div class="card-head"><div><b>${esc(r.subCategory)}</b><p class="card-sub">${esc(r.area)} · #${r.id}</p></div><span class="status status-amber">Open</span></div><p>${esc(r.description)}</p><p>${esc(r.preferredDate)} · ${esc(r.preferredTime)}</p><button class="btn btn-primary" type="button" data-open-modal="offerModal" data-offer-request="${r.id}">Send offer</button></article>`).join("") || "<p>No open requests available.</p>";
+    const list = document.querySelector("[data-available-requests]"); if (!list) return;
+    if (list.dataset.loaded !== "true") list.innerHTML = "<p>Loading nearby requests…</p>";
+    let result;
+    try { result = await api("/Artisan/Data/requests"); }
+    catch (error) {
+      if (list.dataset.loaded !== "true") list.innerHTML = "<p>Requests could not be loaded. Refresh the page and try again.</p>";
+      throw error;
+    }
+    list.innerHTML = (result.data || []).map(r => `<article class="card card-pad" data-request-id="${r.id}"><div class="card-head"><div><b>${esc(r.title || r.subCategory)}</b><p class="card-sub">${esc(r.subCategory)} · ${esc(r.area)} · #${r.id}</p></div><span class="status status-amber">Open</span></div><p>${esc(r.description)}</p><p>${esc(r.preferredDate)} · ${esc(r.preferredTime)}</p><button class="btn btn-primary" type="button" data-open-modal="offerModal" data-offer-request="${r.id}">Send offer</button></article>`).join("") || "<p>No open requests available.</p>";
+    list.dataset.loaded = "true";
   }
 
   async function loadArtisanJobs() {
     const cards = document.querySelectorAll(".job-card"); if (!cards.length) return;
     const result = await api("/Artisan/Data/jobs"); const parent = cards[0].parentElement;
-    parent.innerHTML = (result.data || []).map(r => `<article class="card card-pad job-card" data-job-id="${r.id}"><div class="card-head"><b>${esc(r.subCategory)} · #${r.id}</b><span class="pill">${esc(statusText(r.status))}</span></div><p>${esc(r.description)} · ${esc(r.area)}</p>${r.status === "Scheduled" ? `<button class="btn btn-primary" data-job-status="OnTheWay" data-job-id="${r.id}">Start travel</button>` : ""}${r.status === "OnTheWay" ? `<button class="btn btn-soft" data-location-sharing="${r.id}">Share live location</button><button class="btn btn-primary" data-job-status="Arrived" data-job-id="${r.id}">Arrived</button>` : ""}${r.status === "Arrived" ? `<button class="btn btn-primary" data-job-status="InProgress" data-job-id="${r.id}">Start work</button>` : ""}${r.status === "InProgress" ? `<button class="btn btn-primary" data-job-status="Completed" data-job-id="${r.id}">Mark complete</button>` : ""}<a class="btn btn-ghost" href="/Artisan/Job?id=${r.id}">Open job</a></article>`).join("") || "<p>No assigned jobs yet.</p>";
+    parent.innerHTML = (result.data || []).map(r => `<article class="card card-pad job-card" data-job-id="${r.id}"><div class="card-head"><b>${esc(r.title || r.subCategory)} · #${r.id}</b><span class="pill">${esc(statusText(r.status))}</span></div><p>${esc(r.subCategory)} · ${esc(r.description)} · ${esc(r.area)}</p>${r.status === "Scheduled" ? `<button class="btn btn-primary" data-job-status="OnTheWay" data-job-id="${r.id}">Start travel</button>` : ""}${r.status === "OnTheWay" ? `<button class="btn btn-soft" data-location-sharing="${r.id}">Share live location</button><button class="btn btn-primary" data-job-status="Arrived" data-job-id="${r.id}">Arrived</button>` : ""}${r.status === "Arrived" ? `<button class="btn btn-primary" data-job-status="InProgress" data-job-id="${r.id}">Start work</button>` : ""}${r.status === "InProgress" ? `<button class="btn btn-primary" data-job-status="Completed" data-job-id="${r.id}">Mark complete</button>` : ""}<a class="btn btn-ghost" href="/Artisan/Job?id=${r.id}">Open job</a></article>`).join("") || "<p>No assigned jobs yet.</p>";
   }
 
   async function loadArtisanJob() {
@@ -130,7 +206,14 @@
     const result = await api("/Artisan/Data/jobs");
     const request = (result.data || []).find(job => Number(job.id) === requestId);
     if (!request) { toast("This assigned job was not found."); return; }
-    const state = document.querySelector("[data-job-status-label]"); if (state) state.textContent = statusText(request.status);
+    const title = document.querySelector("[data-job-title]"); setPreviewText(title, request.title || request.subCategory);
+    document.querySelectorAll("[data-job-description]").forEach(element => { element.textContent = request.description; });
+    const category = document.querySelector("[data-job-category]"); setPreviewText(category, request.subCategory);
+    const area = document.querySelector("[data-job-area]"); setPreviewText(area, request.area);
+    const scheduleAt = new Date(`${request.preferredDate}T12:00:00`);
+    const schedule = document.querySelector("[data-job-schedule]");
+    setPreviewText(schedule, `${scheduleAt.toLocaleDateString("en-EG")} · ${request.preferredTime}`, `${scheduleAt.toLocaleDateString("ar-EG")} · ${request.preferredTime}`);
+    const state = document.querySelector("[data-job-status-label]"); setPreviewText(state, statusText(request.status));
     const gallery = document.querySelector("[data-job-gallery]");
     if (gallery) gallery.innerHTML = `${photosMarkup("Customer issue photos", request.images)}${photosMarkup("Before photos", request.beforePhotos)}${photosMarkup("After photos", request.afterPhotos)}`;
   }
@@ -138,7 +221,16 @@
   async function loadAdminArtisans() {
     const grid = document.querySelector(".artisan-grid"); if (!grid) return;
     const data = await api("/Admin/Data/artisans");
-    grid.innerHTML = data.map(a => `<article class="card artisan-card" data-artisan-id="${esc(a.id)}"><h3>${esc(a.name)}</h3><p>${esc(a.email)} · ${esc(a.profession)} · ${a.experienceYears} years</p><p>${esc(a.verificationStatus)}</p>${["UnderReview", "Pending"].includes(a.verificationStatus) ? `<button class="btn btn-primary" data-verify-artisan="Approved" data-artisan-id="${esc(a.id)}">Approve</button> <button class="btn btn-reject" data-verify-artisan="Rejected" data-artisan-id="${esc(a.id)}">Reject</button>` : ""}</article>`).join("") || "<p>No artisans yet.</p>";
+    grid.innerHTML = data.map(a => {
+      const documents = a.documents || [];
+      const docsMarkup = documents.length
+        ? documents.map(doc => {
+          const url = `/Admin/Data/artisans/${encodeURIComponent(a.id)}/documents/${Number(doc.id)}`;
+          return `<a class="doc" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${esc(doc.name)}"><span>${esc(doc.name)}</span></a>`;
+        }).join("")
+        : "<p>No identity documents submitted.</p>";
+      return `<article class="card artisan-card" data-artisan-id="${esc(a.id)}"><h3>${esc(a.name)}</h3><p>${esc(a.email)} · ${esc(a.profession)} · ${a.experienceYears} years · EGP ${Number(a.basePrice || 0).toFixed(2)}</p><p>${esc(a.verificationStatus)}</p><div class="docs"><b>Submitted verification documents</b><div class="doc-pair">${docsMarkup}</div><p>ID: ${esc(a.nationalId || "—")} · Expires: ${esc(a.nationalIdExpiry || "—")}</p></div>${["UnderReview", "Pending"].includes(a.verificationStatus) ? `<button class="btn btn-primary" data-verify-artisan="Approved" data-artisan-id="${esc(a.id)}">Approve</button> <button class="btn btn-reject" data-verify-artisan="Rejected" data-artisan-id="${esc(a.id)}">Reject</button>` : ""}</article>`;
+    }).join("") || "<p>No artisans yet.</p>";
   }
 
   async function loadAdminData() {
@@ -277,22 +369,42 @@
   document.addEventListener("DOMContentLoaded", async () => {
     installActionOverrides();
     try {
+      if (path === "/customer/requestnew") {
+        const requestForm = document.querySelector("[data-wizard]");
+        if (requestForm) {
+          initializeRequestDate(requestForm);
+          requestForm.addEventListener("input", () => updateRequestPreview(requestForm));
+          requestForm.addEventListener("change", () => updateRequestPreview(requestForm));
+          updateRequestPreview(requestForm);
+        }
+      }
       if (path === "/customer/requestnew" || path === "/customer/addresses") await loadRequestOptions();
+      if (path === "/customer/requestnew") {
+        const requestForm = document.querySelector("[data-wizard]");
+        if (requestForm) updateRequestPreview(requestForm);
+      }
       if (path === "/customer/addresses") await loadAddresses();
       if (path === "/customer/favorites") await loadFavorites();
       if (path === "/customer/artisans") await loadCustomerArtisans();
       if (path === "/customer/requests") await loadCustomerRequests();
-      if (path === "/customer/request") await loadCustomerRequest();
+      if (path === "/customer/request") {
+        await loadCustomerRequest().catch(notify);
+        window.setInterval(() => loadCustomerRequest().catch(notify), 20000);
+      }
       if (path === "/customer/requestcompleted") await loadCustomerCompletedRequest();
       if (path === "/customer/request" || path === "/artisan/job") await loadChat();
-      if (path === "/artisan/available") await loadAvailableRequests();
+      if (path === "/artisan/available") {
+        await loadAvailableRequests().catch(notify);
+        window.setInterval(() => loadAvailableRequests().catch(notify), 30000);
+      }
       if (path === "/artisan/jobs") await loadArtisanJobs();
       if (path === "/artisan/job") await loadArtisanJob();
       if (path === "/artisan/earnings") await loadArtisanEarnings();
       if (path === "/admin/artisans") await loadAdminArtisans();
       if (path.startsWith("/admin")) await loadAdminData();
       if (path === "/customer/notifications" || path === "/artisan/notifications") await loadNotifications();
-      if (path === "/customer/request") window.setInterval(() => loadCustomerRequest().catch(notify), 20000);
+      if (path === "/customer/request" && new URLSearchParams(location.search).get("photos") === "failed")
+        toast("Your request was sent, but some photos could not be uploaded.");
     } catch (err) { notify(err); }
   });
 
@@ -320,13 +432,26 @@
     if (path === "/customer/requestnew" && form.matches("[data-wizard]")) {
       event.preventDefault();
       try {
+        const preferredDate = form.querySelector("#reqDate")?.value || "";
+        const localNow = new Date();
+        localNow.setMinutes(localNow.getMinutes() - localNow.getTimezoneOffset());
+        const localToday = localNow.toISOString().slice(0, 10);
+        if (!preferredDate || preferredDate < localToday) {
+          toast(!preferredDate ? "Choose a preferred date." : "Choose today or a later date.");
+          form.querySelector("#reqDate")?.focus();
+          return;
+        }
         const selectedTime = form.querySelector("#reqTime")?.value || "09:00";
         const time = selectedTime.match(/^\d{2}:\d{2}/)?.[0] || "09:00";
         const urgency = form.querySelector('[role="radiogroup"] .active')?.innerText.trim() || "Flexible";
-        const data = await api("/Customer/Data/requests", "POST", { description: form.querySelector("#reqDesc")?.value || form.querySelector("#reqTitle")?.value || "", subCategoryId: Number(form.querySelector("#reqCategory")?.value), addressId: Number(form.querySelector("#reqAddress")?.value), urgency, preferredDate: form.querySelector("#reqDate")?.value, preferredTime: `${time}:00`, notes: form.querySelector("#reqNotes")?.value || null });
+        const data = await api("/Customer/Data/requests", "POST", { title: form.querySelector("#reqTitle")?.value || "", description: form.querySelector("#reqDesc")?.value || "", subCategoryId: Number(form.querySelector("#reqCategory")?.value), addressId: Number(form.querySelector("#reqAddress")?.value), urgency, preferredDate, preferredTime: `${time}:00`, notes: form.querySelector("#reqNotes")?.value || null });
         const requestImages = [...form.querySelectorAll('[data-request-image] input[type="file"]')].flatMap(input => [...(input.files || [])]);
-        for (const file of requestImages) await upload(`/Customer/Data/requests/${data.data.id}/images`, file);
-        location.assign(`/Customer/Request?id=${data.data.id}`);
+        let imageUploadFailed = false;
+        for (const file of requestImages) {
+          try { await upload(`/Customer/Data/requests/${data.data.id}/images`, file); }
+          catch { imageUploadFailed = true; }
+        }
+        location.assign(`/Customer/Request?id=${data.data.id}${imageUploadFailed ? "&photos=failed" : ""}`);
       } catch (err) { notify(err); }
     }
   }, true);

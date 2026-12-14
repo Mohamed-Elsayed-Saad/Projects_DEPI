@@ -25,6 +25,8 @@ namespace AidAmena.PL.Models.ViewModels.Auth
 
         public string? ConfirmPassword { get; set; }
         public string? Profession { get; set; }
+        [Range(typeof(decimal), "1", "100000", ErrorMessage = "Enter a base price between EGP 1 and EGP 100,000")]
+        public decimal? BasePrice { get; set; }
         public string? NationalId { get; set; }
         public string? NationalIdExpiry { get; set; }
         public string? ExperienceRange { get; set; }

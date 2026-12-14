@@ -90,6 +90,7 @@ namespace AidAmena.BLL.Services
                         ServedCities = new List<City> { homeVillage.City },
                         NationalId = request.NationalId!.Trim(),
                         Profession = request.Profession!.Trim(),
+                        BasePrice = request.BasePrice,
                         Bio = request.Bio?.Trim(),
                         NationalIdExpiry = DateTime.TryParse(request.NationalIdExpiry, out var expiry) ? expiry : null,
                         ExperienceYears = request.ExperienceYears ?? 0,

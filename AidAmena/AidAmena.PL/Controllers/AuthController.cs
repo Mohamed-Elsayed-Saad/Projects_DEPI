@@ -393,10 +393,22 @@ namespace AidAmena.PL.Controllers
                 ModelState.AddModelError(nameof(model.ConfirmPassword), "Passwords do not match");
             if (string.IsNullOrWhiteSpace(model.Profession))
                 ModelState.AddModelError(nameof(model.Profession), "Select your trade");
+            if (model.BasePrice is null or < 1 or > 100000)
+                ModelState.AddModelError(nameof(model.BasePrice), "Enter a base price between EGP 1 and EGP 100,000");
             if (string.IsNullOrWhiteSpace(model.NationalId))
                 ModelState.AddModelError(nameof(model.NationalId), "National ID is required");
             if (string.IsNullOrWhiteSpace(model.NationalIdExpiry))
                 ModelState.AddModelError(nameof(model.NationalIdExpiry), "ID expiry is required");
+            if (model.NationalIdFront is null || model.NationalIdFront.Length == 0)
+                ModelState.AddModelError(nameof(model.NationalIdFront), "Upload the front of your national ID");
+            if (model.NationalIdBack is null || model.NationalIdBack.Length == 0)
+                ModelState.AddModelError(nameof(model.NationalIdBack), "Upload the back of your national ID");
+            foreach (var (field, file) in new[] { (nameof(model.NationalIdFront), model.NationalIdFront), (nameof(model.NationalIdBack), model.NationalIdBack), (nameof(model.CriminalRecord), model.CriminalRecord), (nameof(model.TradeLicense), model.TradeLicense) })
+            {
+                if (file is null || file.Length == 0) continue;
+                if (file.Length > 8 * 1024 * 1024 || file.ContentType.ToLowerInvariant() is not ("image/jpeg" or "image/png" or "image/webp"))
+                    ModelState.AddModelError(field, "Documents must be JPEG, PNG, or WebP images up to 8 MB each");
+            }
             if (!model.TermsAccepted)
                 ModelState.AddModelError(string.Empty, "Accept the terms to submit your application");
             if (!ModelState.IsValid)
@@ -415,6 +427,7 @@ namespace AidAmena.PL.Controllers
                 ViewBag.WizardStep = 1;
                 return View(model);
             }
+            await SaveArtisanDocuments(result.User.Id, model);
             StorePendingUser(result.User);
             await SendInitialOtp(result.User);
             return RedirectToAction(nameof(Verify), new { role = "Artisan", flow = "registration" });
@@ -481,11 +494,53 @@ namespace AidAmena.PL.Controllers
             Password = model.Password,
             Role = role,
             Profession = model.Profession,
+            BasePrice = model.BasePrice ?? 0,
             NationalId = model.NationalId,
             NationalIdExpiry = model.NationalIdExpiry,
             ExperienceYears = ParseExperience(model.ExperienceRange),
             Bio = model.Bio
         };
+
+        private async Task SaveArtisanDocuments(string userId, AuthRegisterViewModel model)
+        {
+            var artisan = await _db.Artisans.FirstOrDefaultAsync(item => item.UserId == userId);
+            if (artisan is null) return;
+
+            var uploadsRoot = Path.Combine(_environment.ContentRootPath, ".app-data", "verification-documents", artisan.Id);
+            Directory.CreateDirectory(uploadsRoot);
+            var files = new (string Name, IFormFile? File)[]
+            {
+                ("National ID front", model.NationalIdFront),
+                ("National ID back", model.NationalIdBack),
+                ("Criminal record", model.CriminalRecord),
+                ("Trade licence", model.TradeLicense)
+            };
+
+            foreach (var (name, file) in files)
+            {
+                if (file is null || file.Length == 0) continue;
+                if (file.Length > 8 * 1024 * 1024)
+                    continue;
+                var extension = file.ContentType.ToLowerInvariant() switch
+                {
+                    "image/jpeg" => ".jpg",
+                    "image/png" => ".png",
+                    "image/webp" => ".webp",
+                    _ => string.Empty
+                };
+                if (string.IsNullOrEmpty(extension)) continue;
+                var storedName = $"{Guid.NewGuid():N}{extension}";
+                await using (var stream = System.IO.File.Create(Path.Combine(uploadsRoot, storedName)))
+                    await file.CopyToAsync(stream, HttpContext.RequestAborted);
+                _db.Certificates.Add(new AidAmena.DAL.Entities.Certificate
+                {
+                    CertificateName = name,
+                    FileUrl = storedName,
+                    ArtisanId = artisan.Id
+                });
+            }
+            await _db.SaveChangesAsync(HttpContext.RequestAborted);
+        }
 
         private static int? ParseExperience(string? range)
         {

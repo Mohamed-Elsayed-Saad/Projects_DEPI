@@ -11,6 +11,7 @@ public sealed class CreateAddressDto
 
 public sealed class CreateRequestDto
 {
+    public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public int SubCategoryId { get; set; }
     public int AddressId { get; set; }
@@ -23,6 +24,7 @@ public sealed class CreateRequestDto
 public sealed class RequestSummaryDto
 {
     public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public string Urgency { get; set; } = string.Empty;

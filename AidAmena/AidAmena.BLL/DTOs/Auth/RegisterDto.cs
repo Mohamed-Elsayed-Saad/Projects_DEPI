@@ -12,6 +12,7 @@ namespace AidAmena.BLL.DTOs.Auth
 
         // Used when registering an artisan; ignored for customer accounts.
         public string? Profession { get; set; }
+        public decimal BasePrice { get; set; }
         public string? NationalId { get; set; }
         public string? NationalIdExpiry { get; set; }
         public int? ExperienceYears { get; set; }
