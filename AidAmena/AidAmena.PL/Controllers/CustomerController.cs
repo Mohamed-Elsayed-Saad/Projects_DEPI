@@ -4,6 +4,7 @@ using AidAmena.PL.Filters;
 using AidAmena.BLL.DTOs;
 using AidAmena.BLL.Interfaces;
 using AidAmena.DAL.Database;
+using AidAmena.PL.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication;
 using System.Text.Encodings.Web;
@@ -262,6 +263,50 @@ public sealed class CustomerController : Controller
         return Ok(new { success = true, redirectUrl = Url.Action("CustomerLogin", "Auth") });
     }
 
+    [HttpPost("/Customer/Data/ai/find-artisan"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> FindArtisanWithAi([FromBody] AssistantChatRequest model, [FromServices] GeminiAssistantService assistant)
+    {
+        if (model.Messages is null || model.Messages.Count == 0 || model.Messages.Count > 12)
+            return BadRequest(new { success = false, message = "Send a short message about the service and area you need." });
+
+        try
+        {
+            var result = await assistant.FindArtisansAsync(model.Messages, HttpContext.RequestAborted);
+            return Ok(new { success = result.Success, message = result.Message, matches = result.Matches });
+        }
+        catch (InvalidOperationException exception)
+        {
+            return StatusCode(503, new { success = false, message = exception.Message });
+        }
+        catch (HttpRequestException exception)
+        {
+            return StatusCode(502, new { success = false, message = exception.Message });
+        }
+        catch (TaskCanceledException) when (!HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            return StatusCode(504, new { success = false, message = "Gemini took too long to reply. Please try again." });
+        }
+    }
+
+    [HttpPost("/Customer/Data/ai/ask"), ValidateAntiForgeryToken]
+    public Task<IActionResult> AskAssistant([FromBody] SectionAssistantRequest model, [FromServices] GeminiAssistantService assistant) =>
+        AskAssistantCore(model, assistant);
+
+    private async Task<IActionResult> AskAssistantCore(SectionAssistantRequest model, GeminiAssistantService assistant)
+    {
+        if (model is null || model.Messages is null || model.Messages.Count == 0 || model.Messages.Count > 12)
+            return BadRequest(new { success = false, message = "Send a short question about what you want to find." });
+        try
+        {
+            var result = await assistant.AskAboutSectionAsync("Customer", CurrentUserId, model.Page, model.Messages, HttpContext.RequestAborted);
+            return Ok(new { success = true, message = result.Message, links = result.Links });
+        }
+        catch (InvalidOperationException exception) { return StatusCode(503, new { success = false, message = exception.Message }); }
+        catch (HttpRequestException exception) { return StatusCode(502, new { success = false, message = exception.Message }); }
+        catch (TaskCanceledException) when (!HttpContext.RequestAborted.IsCancellationRequested)
+        { return StatusCode(504, new { success = false, message = "The assistant took too long to reply. Please try again." }); }
+    }
+
     private string CurrentUserId => HttpContext.Session.GetString("Auth.UserId") ?? string.Empty;
 
     private void RemoveProfileImage(string? url)
@@ -305,9 +350,9 @@ public sealed class CustomerController : Controller
     private string InjectMarketplaceRuntime(string html, int? requestId)
     {
         var token = _antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty;
-        var meta = $"<meta name=\"csrf-token\" content=\"{HtmlEncoder.Default.Encode(token)}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\"><meta name=\"account-user-id\" content=\"{HtmlEncoder.Default.Encode(CurrentUserId)}\">";
-        html = html.Replace("</head>", meta + "</head>", StringComparison.OrdinalIgnoreCase);
-        return html.Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+        var meta = $"<meta name=\"assistant-role\" content=\"Customer\"><meta name=\"csrf-token\" content=\"{HtmlEncoder.Default.Encode(token)}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\"><meta name=\"account-user-id\" content=\"{HtmlEncoder.Default.Encode(CurrentUserId)}\">";
+        html = html.Replace("</head>", meta + "<link rel=\"stylesheet\" href=\"/account-assets/css/ai-assistant.css?v=8\"></head>", StringComparison.OrdinalIgnoreCase);
+        return html.Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
     }
 
     private string AddLogoutForm(string html)

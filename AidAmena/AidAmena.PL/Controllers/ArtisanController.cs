@@ -8,6 +8,7 @@ using System.Text.Encodings.Web;
 using AidAmena.DAL.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication;
+using AidAmena.PL.Services;
 
 namespace AidAmena.PL.Controllers;
 
@@ -289,6 +290,23 @@ public sealed class ArtisanController : Controller
         return Json(new { success = result.Success, data = result.Data });
     }
 
+    [HttpPost("/Artisan/Data/ai/ask"), ValidateAntiForgeryToken, SessionRole("Artisan")]
+    public async Task<IActionResult> AskAssistant([FromBody] SectionAssistantRequest model, [FromServices] GeminiAssistantService assistant)
+    {
+        if (model is null || model.Messages is null || model.Messages.Count == 0 || model.Messages.Count > 12)
+            return BadRequest(new { success = false, message = "Send a short question about what you want to find." });
+        try
+        {
+            var result = await assistant.AskAboutSectionAsync("Artisan", CurrentUserId ?? string.Empty,
+                model.Page, model.Messages, HttpContext.RequestAborted);
+            return Ok(new { success = true, message = result.Message, links = result.Links });
+        }
+        catch (InvalidOperationException exception) { return StatusCode(503, new { success = false, message = exception.Message }); }
+        catch (HttpRequestException exception) { return StatusCode(502, new { success = false, message = exception.Message }); }
+        catch (TaskCanceledException) when (!HttpContext.RequestAborted.IsCancellationRequested)
+        { return StatusCode(504, new { success = false, message = "The assistant took too long to reply. Please try again." }); }
+    }
+
     [HttpPost("/Artisan/Data/notifications/{id}/read"), ValidateAntiForgeryToken, SessionRole("Artisan")]
     public async Task<IActionResult> MarkNotificationRead(string id)
     {
@@ -360,7 +378,8 @@ public sealed class ArtisanController : Controller
             html = html.Replace("/account-assets/img/a2.jpg", HtmlEncoder.Default.Encode(profileImage), StringComparison.Ordinal);
         var requestToken = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
         html = html.Replace("</head>", $"<meta name=\"csrf-token\" content=\"{requestToken}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\"><meta name=\"account-user-id\" content=\"{HtmlEncoder.Default.Encode(CurrentUserId ?? string.Empty)}\"><meta name=\"account-name\" content=\"{name}\"><meta name=\"account-email\" content=\"{email}\"><meta name=\"account-phone\" content=\"{phone}\"></head>", StringComparison.OrdinalIgnoreCase)
-            .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+            .Replace("</head>", "<meta name=\"assistant-role\" content=\"Artisan\"><link rel=\"stylesheet\" href=\"/account-assets/css/ai-assistant.css?v=8\"></head>", StringComparison.OrdinalIgnoreCase)
+            .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
 
         if (html.Contains("data-action=\"logout\"", StringComparison.Ordinal))
         {
