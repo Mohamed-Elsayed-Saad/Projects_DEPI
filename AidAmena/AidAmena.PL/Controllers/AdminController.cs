@@ -265,6 +265,8 @@ namespace AidAmena.PL.Controllers
                 .FirstOrDefaultAsync(item => item.ID == id);
             if (payment is null) return NotFound(new { success = false, message = "Payment not found." });
             if (payment.Status != PaymentStatus.Pending) return BadRequest(new { success = false, message = "Only pending payments can be processed." });
+            if (payment.PaymentMethod == AidAmena.DAL.Enum.PaymentMethod.Online && status == PaymentStatus.Success)
+                return BadRequest(new { success = false, message = "Online payments can only be confirmed by the verified payment-provider notification." });
             payment.Status = status;
             if (status == PaymentStatus.Success && payment.ServiceRequest.Artisan is not null)
             {
@@ -319,7 +321,7 @@ namespace AidAmena.PL.Controllers
             var html = System.IO.File.ReadAllText(path);
             var token = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
             html = html.Replace("</head>", $"<meta name=\"assistant-role\" content=\"Admin\"><meta name=\"csrf-token\" content=\"{token}\"><link rel=\"stylesheet\" href=\"/account-assets/css/ai-assistant.css?v=8\"></head>", StringComparison.OrdinalIgnoreCase)
-                       .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+                       .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=19\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
             var requestToken = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
             const string logoutUi = "<form id=\"aidamena-admin-logout-form\" method=\"post\" action=\"/Auth/Logout\" hidden><input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"__CSRF__\"></form><button type=\"button\" class=\"btn btn-ghost btn-sm\" data-admin-logout><span class=\"ms\">logout</span><span data-ar=\"تسجيل الخروج\">Sign out</span></button><script>document.addEventListener('click',function(e){const b=e.target.closest('[data-admin-logout]');if(b)document.getElementById('aidamena-admin-logout-form').submit();});</script>";
             html = html.Replace("</div>\r\n  </header>", logoutUi.Replace("__CSRF__", requestToken, StringComparison.Ordinal) + "</div>\r\n  </header>", StringComparison.OrdinalIgnoreCase)

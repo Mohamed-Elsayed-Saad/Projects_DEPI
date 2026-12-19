@@ -27,6 +27,7 @@ namespace AidAmena.DAL.Database
             modelBuilder.Entity<Payment>().Property(payment => payment.CommissionRate).HasPrecision(18, 2);
             modelBuilder.Entity<Payment>().Property(payment => payment.ArtisanEarnings).HasPrecision(18, 2);
             modelBuilder.Entity<Payment>().Property(payment => payment.PlatformRevenue).HasPrecision(18, 2);
+            modelBuilder.Entity<Payment>().HasIndex(payment => payment.MerchantReference).IsUnique().HasFilter("[MerchantReference] IS NOT NULL");
             modelBuilder.Entity<UsedMaterial>().Property(material => material.Cost).HasPrecision(18, 2);
             modelBuilder.Entity<AdditionalCost>().Property(cost => cost.Cost).HasPrecision(18, 2);
             modelBuilder.Entity<AdditionalCost>().Property(cost => cost.Status).HasDefaultValue("Pending");

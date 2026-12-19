@@ -16,6 +16,8 @@ namespace AidAmena.DAL.Entities
 
         public PaymentStatus Status { get; set; } = PaymentStatus.Pending;
         public PaymentMethod PaymentMethod { get; set; }
+        [MaxLength(80)] public string? MerchantReference { get; set; }
+        [MaxLength(80)] public string? ProviderReference { get; set; }
         public int ServiceRequestId { get; set; }
         public ServiceRequest ServiceRequest { get; set; } = null!;
     }

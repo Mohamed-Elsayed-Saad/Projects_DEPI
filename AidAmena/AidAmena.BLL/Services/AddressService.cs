@@ -26,6 +26,7 @@ namespace AidAmena.BLL.Services
                 Latitude = address.Latitude,
                 Longitude = address.Longitude,
                 VillageId = address.VillageId,
+                CityId = address.Village?.CityId ?? 0,
                 VillageName = address.Village?.Name,
                 CityName = address.Village?.City?.Name,
                 GovernorateName = address.Village?.City?.Governorate?.Name,

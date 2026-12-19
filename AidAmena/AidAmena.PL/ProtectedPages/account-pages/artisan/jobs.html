@@ -191,6 +191,21 @@
   </main>
 </div>
 
+<!-- Offer modal for requests assigned directly by a customer -->
+<div class="modal-backdrop" id="offerModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="txt"><h2 data-ar="ابعت عرضك">Send your offer</h2><p data-ar="السعر اللي هتبعته هيوصل للعميل عشان يراجعه ويقبله أو يرفضه.">The customer can review and accept or decline your price.</p></div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label data-ar="قيمة العرض (جنيه)" for="jobOfferRate">Offer amount (EGP)</label><input id="jobOfferRate" type="number" name="rate" min="1" step="0.01" required placeholder="e.g. 250"></div>
+      <div class="auth-note"><span class="ms">info</span><span data-ar="الحرفي المعتمد فقط يقدر يبعت عرض، والعميل لازم يوافق قبل بدء الشغل.">Only approved artisans can send offers. The customer must accept before work starts.</span></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" type="button" data-close-modal data-ar="إلغاء">Cancel</button><button class="btn btn-primary" type="button" data-action="submit-offer"><span data-ar="إرسال العرض">Send offer</span><span class="ms">send</span></button></div>
+  </div>
+</div>
+
 <!-- Chat modal -->
 <div class="modal-backdrop" id="chatModal">
   <div class="modal">

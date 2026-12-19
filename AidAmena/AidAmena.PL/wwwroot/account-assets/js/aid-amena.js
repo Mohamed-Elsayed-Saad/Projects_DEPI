@@ -141,7 +141,7 @@ var AA;
                 el.textContent = AA.$$("[data-filter-item]", area).length;
             }
             else {
-                el.textContent = AA.$$('[data-filter-item][data-filter-value="' + key + '"]', area).length;
+                el.textContent = AA.$$('[data-filter-item]', area).filter((item) => (item.dataset.filterValue || "").split(/\s+/).includes(key)).length;
             }
         });
     }
@@ -152,8 +152,8 @@ var AA;
         const active = (activeBtn && activeBtn.dataset.filter) || "all";
         let visible = 0;
         AA.$$("[data-filter-item]", area).forEach((item) => {
-            const val = item.dataset.filterValue || "all";
-            const matchTab = active === "all" || val === active || val === "all";
+            const values = (item.dataset.filterValue || "all").split(/\s+/);
+            const matchTab = active === "all" || values.includes(active) || values.includes("all");
             const matchQuery = !q || (item.textContent || "").toLowerCase().indexOf(q) !== -1;
             const show = matchTab && matchQuery;
             item.classList.toggle("is-filtered-out", !show);
@@ -889,13 +889,18 @@ var AA;
                     remove.innerHTML = '<span class="ms">close</span>';
                     remove.addEventListener("click", (ev) => {
                         ev.stopPropagation();
+                        const remaining = Array.from(input.files || []).filter((selected) => selected !== file);
+                        if (typeof DataTransfer !== "undefined") {
+                            const transfer = new DataTransfer();
+                            remaining.forEach((selected) => transfer.items.add(selected));
+                            input.files = transfer.files;
+                        }
                         item.remove();
                     });
                     item.appendChild(img);
                     item.appendChild(remove);
                     grid.insertBefore(item, tile);
                 });
-                input.value = "";
             });
         });
     }
@@ -1020,6 +1025,10 @@ var AA;
             };
             fill("#acceptName", card.dataset.offerName || "");
             fill("#acceptPrice", card.dataset.offerPrice || "");
+            const offeredAmount = Number(card.dataset.offerPriceValue || String(card.dataset.offerPrice || "").replace(/[^0-9.,]/g, "").replace(/,/g, ""));
+            fill("[data-accept-total]", Number.isFinite(offeredAmount) && offeredAmount > 0
+                ? `EGP ${offeredAmount.toLocaleString("en-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                : "—");
             fill("#acceptEta", AA.t(card.dataset.offerEta || "", card.dataset.offerEtaAr || card.dataset.offerEta || ""));
             const avatar = AA.$("#acceptAvatar");
             const thumb = AA.$("img.thumb", card);

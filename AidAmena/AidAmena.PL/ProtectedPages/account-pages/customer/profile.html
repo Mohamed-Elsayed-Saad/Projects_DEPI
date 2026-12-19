@@ -81,20 +81,16 @@
             <div class="field-row" style="margin-top:12px">
               <div class="field">
                 <label data-ar="المحافظة">Governorate</label>
-                <select>
-                  <option data-ar="القاهرة">Cairo</option>
-                  <option data-ar="الجيزة">Giza</option>
-                </select>
+                <select id="profileGovernorate" disabled><option value="">Loading your location…</option></select>
               </div>
               <div class="field">
-                <label data-ar="المنطقة">Area</label>
-                <select>
-                  <option data-ar="المعادي">Maadi</option>
-                  <option data-ar="مدينة نصر">Nasr City</option>
-                  <option data-ar="الدقي">Dokki</option>
-                  <option data-ar="المهندسين">Mohandessin</option>
-                </select>
+                <label data-ar="المدينة">City</label>
+                <select id="profileCity" disabled><option value="">Loading your location…</option></select>
               </div>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label data-ar="القرية / الحي">Village / district</label>
+              <select id="profileVillage" disabled><option value="">Loading your location…</option></select>
             </div>
             <div class="field" style="margin-top:12px">
               <label data-ar="لغة الواجهة">Interface language</label>

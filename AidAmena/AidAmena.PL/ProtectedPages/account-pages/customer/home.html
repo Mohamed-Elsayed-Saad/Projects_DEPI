@@ -44,7 +44,7 @@
   </header>
 
   <main class="page">
-    <div class="eyebrow"><span class="dot"></span><span data-ar="السبت، 28 نوفمبر 2026">Saturday, 28 November 2026</span></div>
+    <div class="eyebrow"><span class="dot"></span><span data-dashboard-date data-ar="اليوم">Today</span></div>
 
     <div class="page-head">
       <h1 data-ar="مساء الخير، نور">Good evening, Nour</h1>
@@ -58,59 +58,60 @@
       <article class="card kpi">
         <div class="kpi-top">
           <span class="icon-round"><span class="ms">assignment</span></span>
-          <span class="trend"><span class="ms">bolt</span><span data-ar="+1 اليوم">+1 today</span></span>
+          <span class="trend"><span class="ms">bolt</span><span data-dashboard-active-trend data-ar="0 اليوم">0 today</span></span>
         </div>
         <div class="kpi-label" data-ar="طلبات نشطة">Active requests</div>
-        <div class="kpi-value">2</div>
-        <div class="kpi-foot" data-ar="حرفي في الطريق إليك">One artisan on the way</div>
+        <div class="kpi-value" data-dashboard-active-count>0</div>
+        <div class="kpi-foot" data-dashboard-active-foot data-ar="طلباتك النشطة على المنصة">Your active requests</div>
       </article>
 
       <article class="card kpi">
         <div class="kpi-top">
           <span class="icon-round amber"><span class="ms">handshake</span></span>
-          <span class="trend amber" data-ar="يحتاج قرار">Needs decision</span>
+          <span class="trend amber" data-dashboard-offer-trend data-ar="لا توجد عروض معلقة">No pending offers</span>
         </div>
         <div class="kpi-label" data-ar="عروض جديدة">New offers</div>
-        <div class="kpi-value">5</div>
-        <div class="kpi-foot" data-ar="تنتهي خلال 22 ساعة">Expire in 22 hours</div>
+        <div class="kpi-value" data-dashboard-offer-count>0</div>
+        <div class="kpi-foot" data-dashboard-offer-foot data-ar="العروض التي تنتظر قرارك">Offers waiting for your decision</div>
       </article>
 
       <article class="card kpi">
         <div class="kpi-top">
           <span class="icon-round"><span class="ms">lock</span></span>
-          <span class="trend" data-ar="محمي">Protected</span>
+          <span class="trend" data-dashboard-escrow-trend data-ar="آمن">Secure</span>
         </div>
         <div class="kpi-label" data-ar="محتجز في الضمان">Held in escrow</div>
-        <div class="kpi-value"><span class="cur">EGP</span>2,150</div>
-        <div class="kpi-foot" data-ar="بيتحرر بعد تأكيد الإنجاز">Released after you confirm</div>
+        <div class="kpi-value"><span class="cur">EGP</span><span data-dashboard-escrow>0</span></div>
+        <div class="kpi-foot" data-ar="إجمالي المبالغ المحتجزة على طلباتك">Total held for your requests</div>
       </article>
 
       <article class="card kpi">
         <div class="kpi-top">
           <span class="icon-round"><span class="ms">favorite</span></span>
-          <span class="trend" data-ar="2 متاحون">2 available</span>
+          <span class="trend" data-dashboard-favorite-trend data-ar="0 متاحون">0 available</span>
         </div>
         <div class="kpi-label" data-ar="حرفيون محفوظون">Saved artisans</div>
-        <div class="kpi-value">4</div>
-        <div class="kpi-foot" data-ar="في منطقتك">In your area</div>
+        <div class="kpi-value" data-dashboard-favorite-count>0</div>
+          <div class="kpi-foot" data-ar="حرفيون محفوظون في حسابك">Artisans saved in your account</div>
       </article>
     </section>
 
     <div class="split-wide section-gap" style="margin-top:22px">
       <div>
-        <div class="live-card">
-          <div class="eyebrow" style="color:rgba(255,255,255,.55);margin-top:0"><span class="dot"></span><span data-ar="شغل جاري · AM-2481">Live job · #AM-2481</span></div>
-          <h2 data-ar="تسريب في حوض المطبخ — سباكة">Kitchen sink leak — Plumbing</h2>
-          <p class="meta" data-ar="محمود السيد · يوصل خلال 18 دقيقة · سعر ثابت EGP 320">Mahmoud El-Sayed · arriving in 18 min · fixed price EGP 320</p>
-          <div class="live-steps" aria-label="Job progress">
-            <span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span>
+        <div class="live-card" data-customer-active-job hidden>
+          <div class="eyebrow" style="color:rgba(255,255,255,.55);margin-top:0"><span class="dot"></span><span data-dashboard-active-meta>Active job</span></div>
+          <h2 data-dashboard-active-title>—</h2>
+          <p class="meta" data-dashboard-active-description>—</p>
+          <div class="live-steps" aria-label="Job progress" data-dashboard-active-steps>
+            <span></span><span></span><span></span><span></span><span></span>
           </div>
           <div class="row">
-            <a class="btn btn-accent btn-sm" href="/Customer/Request"><span class="ms">near_me</span><span data-ar="تتبع الطلب">Track job</span></a>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="open-chat"><span class="ms">chat</span><span data-ar="محادثة">Chat</span></button>
+            <a class="btn btn-accent btn-sm" href="/Customer/Request" data-dashboard-active-link><span class="ms">near_me</span><span data-ar="تتبع الطلب">Track job</span></a>
+            <a class="btn btn-ghost btn-sm" href="/Customer/Requests" data-dashboard-active-chat><span class="ms">chat</span><span data-ar="محادثة">Chat</span></a>
             <button class="btn btn-ghost btn-sm" type="button" data-action="call"><span class="ms">call</span><span data-ar="اتصال">Call</span></button>
           </div>
         </div>
+        <div class="card card-pad" data-customer-active-empty style="margin-bottom:22px"><b data-ar="لا يوجد شغل نشط حاليًا">No active job right now</b><p class="card-sub" data-ar="لما تبعت طلب وتوافق على عرض، هتلاقي تفاصيل الشغل هنا.">When you send a request and accept an offer, the job details will appear here.</p></div>
 
         <section style="margin-top:26px">
           <div class="card-head" style="margin-bottom:14px">
@@ -121,34 +122,7 @@
             <a class="sec-link" href="/Customer/Requests"><span data-ar="عرض الكل">View all</span><span class="ms">arrow_forward</span></a>
           </div>
 
-          <div class="requests-list">
-            <a class="request-card" href="/Customer/Request">
-              <span class="req-icon amber"><span class="ms">water_drop</span></span>
-              <div class="req-body">
-                <div class="req-title"><span data-ar="تسريب حوض المطبخ">Kitchen sink leak</span><span class="pill pill-mint"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="اليوم 6:30 م">Today 6:30 PM</span></span></div>
-                <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2481</span></div>
-              </div>
-              <div class="req-amount"><b>EGP 320</b><span data-ar="سعر ثابت">Fixed price</span></div>
-            </a>
-
-            <a class="request-card" href="/Customer/Request">
-              <span class="req-icon amber"><span class="ms">bolt</span></span>
-              <div class="req-body">
-                <div class="req-title"><span data-ar="تغيير لوحة كهرباء">Replace breaker panel</span><span class="pill pill-amber"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="5 عروض">5 offers</span></span></div>
-                <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2474</span></div>
-              </div>
-              <div class="req-amount"><b>EGP 850</b><span data-ar="تقدير أساسي">Base estimate</span></div>
-            </a>
-
-            <a class="request-card" href="/Customer/Request">
-              <span class="req-icon soft"><span class="ms">ac_unit</span></span>
-              <div class="req-body">
-                <div class="req-title"><span data-ar="تنظيف تكييف سبليت">Split AC deep clean</span><span class="pill pill-soft"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor"></span><span data-ar="مكتمل">Completed</span></span></div>
-                <div class="req-meta"><span class="ms">location_on</span><span data-ar="المعادي، القاهرة">Maadi, Cairo</span><span>·</span><span>#AM-2402</span></div>
-              </div>
-              <div class="req-amount"><b>EGP 450</b><span data-ar="مدفوع">Paid</span></div>
-            </a>
-          </div>
+          <div class="requests-list" data-customer-home-requests><p class="card-sub" data-ar="لا توجد طلبات حتى الآن. ابدأ بطلب جديد. ">No requests yet. Start by creating a new request.</p></div>
         </section>
       </div>
 
@@ -157,23 +131,12 @@
           <div class="card-head" style="margin-bottom:14px">
             <div>
               <h2 class="card-title sm" data-ar="عروض في انتظارك">Offers waiting on you</h2>
-              <p class="card-sub" data-ar="طلب: تغيير لوحة الكهرباء">Request: replace breaker panel</p>
+              <p class="card-sub" data-dashboard-offer-caption data-ar="عروض على طلباتك">Offers on your requests</p>
             </div>
-            <span class="pill pill-amber">5</span>
+            <span class="pill pill-amber" data-dashboard-offer-badge>0</span>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px">
-            <div class="offer-card" style="padding:12px 14px">
-              <img class="thumb" src="/account-assets/img/a3.jpg" alt="">
-              <div class="who"><b>Tarek Hassan <span class="ms">verified</span></b><span data-ar="كهرباء · الدقي · 4.8★">Electrical · Dokki · 4.8★</span></div>
-              <div class="amount"><b>EGP 790</b><span data-ar="اليوم">Today</span></div>
-            </div>
-            <div class="offer-card" style="padding:12px 14px">
-              <img class="thumb" src="/account-assets/img/p2.jpg" alt="">
-              <div class="who"><b>Kareem Fawzy <span class="ms">verified</span></b><span data-ar="كهرباء · المعادي · 4.9★">Electrical · Maadi · 4.9★</span></div>
-              <div class="amount"><b>EGP 840</b><span data-ar="بكرة">Tomorrow</span></div>
-            </div>
-          </div>
-          <a class="btn btn-primary btn-block" href="/Customer/Request" style="margin-top:14px;height:42px"><span data-ar="راجع العروض">Review offers</span><span class="ms">arrow_forward</span></a>
+          <div data-customer-home-offers style="display:flex;flex-direction:column;gap:10px"><p class="card-sub" data-ar="لا توجد عروض جديدة حتى الآن.">No new offers yet.</p></div>
+          <a class="btn btn-primary btn-block" data-dashboard-offer-link href="/Customer/Requests" style="margin-top:14px;height:42px"><span data-ar="راجع العروض">Review offers</span><span class="ms">arrow_forward</span></a>
         </div>
 
         <div class="card card-pad">
@@ -184,24 +147,7 @@
             </div>
             <a class="sec-link" href="/Customer/Favorites"><span class="ms">favorite</span></a>
           </div>
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="pro-top">
-              <img src="/account-assets/img/a2.jpg" alt="">
-              <div style="flex:1">
-                <div class="name">Mahmoud El-Sayed <span class="ms">verified</span></div>
-                <div class="sub" data-ar="سباكة · ساكنة وشيخ زايد">Plumbing · Nasr City</div>
-              </div>
-              <span class="pill pill-mint" data-ar="متاح">Available</span>
-            </div>
-            <div class="pro-top">
-              <img src="/account-assets/img/a5.jpg" alt="">
-              <div style="flex:1">
-                <div class="name">Ahmed Mostafa <span class="ms">verified</span></div>
-                <div class="sub" data-ar="نجارة · المعادي">Carpentry · Maadi</div>
-              </div>
-              <span class="pill pill-mint" data-ar="متاح">Available</span>
-            </div>
-          </div>
+          <div data-customer-home-favorites style="display:flex;flex-direction:column;gap:12px"><p class="card-sub" data-ar="لم تحفظ أي حرفي في المفضلة بعد.">No saved artisans yet.</p></div>
           <a class="btn btn-ghost btn-block" href="/Customer/Favorites" style="margin-top:14px;height:42px"><span data-ar="كل المفضلات">All favorites</span></a>
         </div>
       </aside>
@@ -225,29 +171,6 @@
       </div>
     </section>
   </main>
-</div>
-
-<!-- Chat modal -->
-<div class="modal-backdrop" id="chatModal">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="txt">
-        <h2 data-ar="محادثة محمية">Secure chat</h2>
-        <p data-ar="محمود السيد · سباكة · في الطريق إليك">Mahmoud El-Sayed · Plumbing · on the way</p>
-      </div>
-      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><span class="ms">close</span></button>
-    </div>
-    <div class="modal-body">
-      <div class="chat-list" id="chatList">
-        <div class="bubble"><span data-ar="أهلًا نور، أنا في الطريق وهأوصل خلال ١٨ دقيقة.">Hi Nour, I'm on my way and should arrive in 18 minutes.</span><span class="time">6:12 PM</span></div>
-        <div class="bubble me"><span data-ar="تمام، الدور الأرضي والجرس بيدق.">Great — ground floor, the bell works.</span><span class="time">6:14 PM</span></div>
-      </div>
-      <form class="chat-form" data-chat-form="#chatList">
-        <div class="input-pill"><span class="ms">chat</span><input type="text" placeholder="Write a message…" data-ar-ph="اكتب رسالتك…" aria-label="Message"></div>
-        <button class="btn btn-primary" type="submit" aria-label="Send"><span class="ms">send</span></button>
-      </form>
-    </div>
-  </div>
 </div>
 
 <script src="/account-assets/js/aid-amena.js"></script>

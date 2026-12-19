@@ -18,11 +18,16 @@ namespace AidAmena.BLL.DTOs
 
         public int VillageId { get; set; }
 
+        public int CityId { get; set; }
+
         public string? VillageName { get; set; }
+        public string? VillageNameAr { get; set; }
 
         public string? CityName { get; set; }
+        public string? CityNameAr { get; set; }
 
         public string? GovernorateName { get; set; }
+        public string? GovernorateNameAr { get; set; }
 
         public string UserId { get; set; } = string.Empty;
 

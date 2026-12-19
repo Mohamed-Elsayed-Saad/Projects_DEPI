@@ -37,18 +37,35 @@ namespace AidAmena.PL
                 options.SlidingExpiration = true;
                 options.Events.OnValidatePrincipal = async context =>
                 {
+                    // Logout must always be able to clear the browser cookie, even if the
+                    // database is unavailable or the browser cancels another request.
+                    if (context.HttpContext.Request.Path.Equals("/Auth/Logout", StringComparison.OrdinalIgnoreCase))
+                        return;
+
                     var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
                     var role = context.Principal?.FindFirstValue(ClaimTypes.Role);
                     if (userId == "admin" && role == "Admin")
                         return;
 
                     var db = context.HttpContext.RequestServices.GetRequiredService<AidAmenaDbContext>();
-                    var user = await db.Users.AsNoTracking()
-                        .Where(candidate => candidate.Id == userId)
-                        .Select(candidate => new { candidate.Role, candidate.Stauts })
-                        .FirstOrDefaultAsync(context.HttpContext.RequestAborted);
+                    var user = (Role: (string?)null, Stauts: (string?)null, Exists: false);
+                    try
+                    {
+                        var userRecord = await db.Users.AsNoTracking()
+                            .Where(candidate => candidate.Id == userId)
+                            .Select(candidate => new { candidate.Role, candidate.Stauts })
+                            .FirstOrDefaultAsync(context.HttpContext.RequestAborted);
+                        if (userRecord is not null)
+                            user = (userRecord.Role, userRecord.Stauts, true);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        // Request cancellation is normal during navigation/logout. Do not let
+                        // it escape the cookie event and become an unhandled exception.
+                        return;
+                    }
 
-                    if (user is null || !string.Equals(user.Stauts, "Active", StringComparison.OrdinalIgnoreCase) ||
+                    if (!user.Exists || !string.Equals(user.Stauts, "Active", StringComparison.OrdinalIgnoreCase) ||
                         !string.Equals(user.Role, role, StringComparison.OrdinalIgnoreCase))
                     {
                         context.RejectPrincipal();
@@ -108,6 +125,8 @@ namespace AidAmena.PL
             // Prototype authentication (temporary in-memory account store)
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddHttpClient<IEmailSender, EmailJsEmailSender>();
+            builder.Services.AddHttpClient("Stripe", client => client.Timeout = TimeSpan.FromSeconds(30));
+            builder.Services.AddScoped<StripeCheckoutService>();
             builder.Services.AddHttpClient<GeminiAssistantService>(client => client.Timeout = TimeSpan.FromSeconds(45));
             builder.Services.AddDistributedMemoryCache();
             builder.Services.AddSession(options =>
@@ -155,6 +174,15 @@ namespace AidAmena.PL
             builder.Services.AddScoped<IMarketplaceService, MarketplaceService>();
 
             var app = builder.Build();
+
+            // Keep the local Development database schema in sync with the EF model
+            // before authenticated requests query entities that use newly added columns.
+            if (app.Environment.IsDevelopment())
+            {
+                using var scope = app.Services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<AidAmenaDbContext>();
+                db.Database.Migrate();
+            }
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

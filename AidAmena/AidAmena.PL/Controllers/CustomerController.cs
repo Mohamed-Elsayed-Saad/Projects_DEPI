@@ -23,6 +23,7 @@ public sealed class CustomerController : Controller
         ["Artisans"] = "artisans.html",
         ["Favorites"] = "favorites.html",
         ["Notifications"] = "notifications.html",
+        ["Payment"] = "request-completed.html",
         ["Profile"] = "profile.html",
         ["RequestCompleted"] = "request-completed.html",
         ["RequestNew"] = "request-new.html",
@@ -36,14 +37,16 @@ public sealed class CustomerController : Controller
     private readonly IMarketplaceService _marketplace;
     private readonly IFileService _fileService;
     private readonly AidAmenaDbContext _context;
+    private readonly StripeCheckoutService _stripe;
 
-    public CustomerController(IWebHostEnvironment environment, IAntiforgery antiforgery, IMarketplaceService marketplace, IFileService fileService, AidAmenaDbContext context)
+    public CustomerController(IWebHostEnvironment environment, IAntiforgery antiforgery, IMarketplaceService marketplace, IFileService fileService, AidAmenaDbContext context, StripeCheckoutService stripe)
     {
         _environment = environment;
         _antiforgery = antiforgery;
         _marketplace = marketplace;
         _fileService = fileService;
         _context = context;
+        _stripe = stripe;
     }
 
     public IActionResult Index() => Show(nameof(Index));
@@ -53,6 +56,7 @@ public sealed class CustomerController : Controller
     public IActionResult Artisans() => Show(nameof(Artisans));
     public IActionResult Favorites() => Show(nameof(Favorites));
     public IActionResult Notifications() => Show(nameof(Notifications));
+    public IActionResult Payment(int? id = null) => Show(nameof(Payment), id);
     public IActionResult Profile() => Show(nameof(Profile));
     public IActionResult RequestCompleted(int? id = null) => Show(nameof(RequestCompleted), id);
     public IActionResult RequestNew() => Show(nameof(RequestNew));
@@ -98,7 +102,13 @@ public sealed class CustomerController : Controller
     }
 
     [HttpGet("/Customer/Data/request-options")]
-    public async Task<IActionResult> RequestFormOptions() => Json(await _marketplace.GetRequestFormOptionsAsync(CurrentUserId));
+    public async Task<IActionResult> RequestFormOptions([FromQuery] string? artisanId)
+    {
+        var options = await _marketplace.GetRequestFormOptionsAsync(CurrentUserId, artisanId);
+        if (!string.IsNullOrWhiteSpace(artisanId) && options.SelectedArtisan is null)
+            return NotFound(new { success = false, message = "This artisan is unavailable. Choose another artisan." });
+        return Json(options);
+    }
 
     [HttpGet("/Customer/Data/requests")]
     public async Task<IActionResult> RequestData()
@@ -128,6 +138,68 @@ public sealed class CustomerController : Controller
     {
         var result = await _marketplace.GetCustomerRequestAsync(CurrentUserId, id);
         return result.Success ? Json(new { success = true, request = result.Data, offers = result.Offers }) : NotFound(new { success = false, message = result.Message });
+    }
+
+    [HttpPost("/Customer/Data/requests/{id:int}/payment/checkout"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> StartPaymentCheckout(int id, CancellationToken cancellationToken)
+    {
+        if (!_stripe.IsConfigured)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, message = "Stripe checkout is not configured yet. Add the Stripe server key, webhook signing secret, and HTTPS URL (localhost is allowed in Development) in User Secrets." });
+
+        var request = await _context.ServiceRequests.Include(item => item.Payment)
+            .Include(item => item.SubCategory)
+            .Include(item => item.Customer).ThenInclude(item => item.User)
+            .FirstOrDefaultAsync(item => item.Id == id && item.CustomerId == CurrentUserId, cancellationToken);
+        if (request is null) return NotFound(new { success = false, message = "Request not found." });
+        if (request.Status != "Completed") return BadRequest(new { success = false, message = "Payment is available after the artisan completes the job." });
+        if (request.Payment is null || request.Payment.Status == AidAmena.DAL.Enum.PaymentStatus.Success)
+            return BadRequest(new { success = false, message = "This request has no unpaid balance." });
+
+        var payment = request.Payment;
+        var previousSessionId = payment.MerchantReference;
+        if (payment.Status == AidAmena.DAL.Enum.PaymentStatus.Pending && !string.IsNullOrWhiteSpace(payment.MerchantReference))
+        {
+            var existing = await _stripe.ResumeCheckoutAsync(payment.MerchantReference, cancellationToken);
+            if (existing.Success && existing.CheckoutUrl is not null)
+                return Ok(new { success = true, checkoutUrl = existing.CheckoutUrl });
+            if (!existing.Expired)
+                return Conflict(new { success = false, message = existing.Error ?? "The existing Stripe checkout is still being processed." });
+            payment.MerchantReference = null;
+            payment.ProviderReference = null;
+        }
+
+        if (payment.Status == AidAmena.DAL.Enum.PaymentStatus.Failed)
+        {
+            payment.MerchantReference = null;
+            payment.ProviderReference = null;
+        }
+        payment.Status = AidAmena.DAL.Enum.PaymentStatus.Pending;
+        payment.PaymentMethod = AidAmena.DAL.Enum.PaymentMethod.Online;
+        await _context.SaveChangesAsync(cancellationToken);
+        var checkoutAttempt = string.IsNullOrWhiteSpace(previousSessionId) ? "initial" : previousSessionId;
+        var checkout = await _stripe.CreateCheckoutAsync(payment, request, request.Customer.User, checkoutAttempt, cancellationToken);
+        if (!checkout.Success || checkout.CheckoutUrl is null)
+            return StatusCode(StatusCodes.Status502BadGateway, new { success = false, message = checkout.Error ?? "Could not start checkout." });
+        payment.MerchantReference = checkout.SessionId;
+        payment.ProviderReference = checkout.PaymentIntentId;
+        await _context.SaveChangesAsync(cancellationToken);
+        return Ok(new { success = true, checkoutUrl = checkout.CheckoutUrl });
+    }
+
+    [HttpPost("/Customer/Data/requests/{id:int}/payment/cash"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> SelectCashPayment(int id, CancellationToken cancellationToken)
+    {
+        var request = await _context.ServiceRequests.Include(item => item.Payment)
+            .FirstOrDefaultAsync(item => item.Id == id && item.CustomerId == CurrentUserId, cancellationToken);
+        if (request is null) return NotFound(new { success = false, message = "Request not found." });
+        if (request.Status != "Completed") return BadRequest(new { success = false, message = "Cash payment can be recorded after the artisan completes the job." });
+        if (request.Payment is null || request.Payment.Status != AidAmena.DAL.Enum.PaymentStatus.Pending)
+            return BadRequest(new { success = false, message = "There is no pending payment for this request." });
+        request.Payment.PaymentMethod = AidAmena.DAL.Enum.PaymentMethod.Cash;
+        request.Payment.MerchantReference = null;
+        request.Payment.ProviderReference = null;
+        await _context.SaveChangesAsync(cancellationToken);
+        return Ok(new { success = true, message = "Cash selected. Ask the artisan or support to confirm receipt after payment." });
     }
 
     [HttpPost("/Customer/Data/offers/{offerId:int}/accept"), ValidateAntiForgeryToken]
@@ -352,7 +424,7 @@ public sealed class CustomerController : Controller
         var token = _antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty;
         var meta = $"<meta name=\"assistant-role\" content=\"Customer\"><meta name=\"csrf-token\" content=\"{HtmlEncoder.Default.Encode(token)}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\"><meta name=\"account-user-id\" content=\"{HtmlEncoder.Default.Encode(CurrentUserId)}\">";
         html = html.Replace("</head>", meta + "<link rel=\"stylesheet\" href=\"/account-assets/css/ai-assistant.css?v=8\"></head>", StringComparison.OrdinalIgnoreCase);
-        return html.Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+        return html.Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=22\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
     }
 
     private string AddLogoutForm(string html)

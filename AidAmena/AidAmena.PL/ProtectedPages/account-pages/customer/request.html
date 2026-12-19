@@ -63,7 +63,7 @@
     </div>
     <div class="card card-pad" data-live-location style="margin-top:12px">Live location appears after the artisan starts travelling.</div>
     <section class="card card-pad" data-request-gallery style="margin-top:12px"></section>
-    <section class="card card-pad" data-additional-costs style="margin-top:12px"><h2>Additional cost requests</h2></section>
+    <section class="card card-pad" data-additional-costs aria-live="polite" style="margin-top:12px"><h2 data-ar="التكاليف الإضافية المطلوبة من الحرفي">Additional costs requested by the artisan</h2><p class="card-sub" data-ar="أي مبلغ إضافي يحتاج موافقتك قبل إضافته لإجمالي الشغل.">Any extra amount needs your approval before it is added to the job total.</p><p data-costs-empty data-ar="لا توجد تكاليف إضافية مطلوبة حتى الآن.">No additional costs requested.</p></section>
 
     <div class="split">
       <div style="display:flex;flex-direction:column;gap:18px">
@@ -151,10 +151,10 @@
         <div class="card card-pad">
           <h2 class="card-title sm" data-ar="ملخص الدفع">Payment summary</h2>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--muted-2)">
-            <div style="display:flex;justify-content:space-between"><span data-ar="السعر الأساسي">Base tariff</span><b class="tnum" style="color:var(--ink)">EGP 850</b></div>
+            <div style="display:flex;justify-content:space-between"><span data-ar="السعر الأساسي">Base tariff</span><b class="tnum" data-request-agreed-price style="color:var(--ink)">Not agreed yet</b></div>
             <div style="display:flex;justify-content:space-between"><span data-ar="رسوم خدمة العميل">Customer service fee</span><b style="color:var(--mint-deep)" data-ar="مجانًا">Free</b></div>
             <div style="display:flex;justify-content:space-between"><span data-ar="الضمان">Escrow protection</span><b style="color:var(--mint-deep)">100%</b></div>
-            <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline"><span style="color:var(--ink);font-weight:600" data-ar="الإجمالي المحتجز">Total held</span><b class="tnum" style="font-size:20px;color:var(--ink)">EGP 850</b></div>
+            <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline"><span style="color:var(--ink);font-weight:600" data-ar="الإجمالي المحتجز">Total held</span><b class="tnum" data-request-total-price style="font-size:20px;color:var(--ink)">—</b></div>
           </div>
           <div class="auth-note" style="margin-top:12px">
             <span class="ms">lock</span>
@@ -164,7 +164,7 @@
 
         <div class="card card-pad">
           <h2 class="card-title sm" data-ar="خط سير الطلب">Request timeline</h2>
-          <div class="timeline" style="margin-top:16px">
+          <div class="timeline" data-request-timeline style="margin-top:16px">
             <div class="tl-item done">
               <span class="tl-dot"><span class="ms">check</span></span>
               <div class="tl-body"><b data-ar="الطلب اتنشر">Request posted</b><span data-ar="النهاردة 2:15 م">Today 2:15 PM</span></div>
@@ -277,7 +277,7 @@
         <div class="amount"><b id="acceptPrice">EGP 790</b><span data-ar="سعر ثابت">Fixed price</span></div>
       </div>
       <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--muted-2)">
-        <div style="display:flex;justify-content:space-between"><span data-ar="الإجمالي المحتجز">Total held in escrow</span><b class="tnum" style="color:var(--ink)">EGP 850</b></div>
+        <div style="display:flex;justify-content:space-between"><span data-ar="الإجمالي المحتجز">Total held in escrow</span><b class="tnum" style="color:var(--ink)" data-accept-total>—</b></div>
         <div style="display:flex;justify-content:space-between"><span data-ar="رسوم الإلغاء">Cancellation fee</span><b style="color:var(--mint-deep)" data-ar="مجانًا قبل بدء الشغل">Free before work starts</b></div>
       </div>
       <div class="auth-note" style="margin-top:12px">
