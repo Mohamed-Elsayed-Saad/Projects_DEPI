@@ -1,12 +1,4 @@
-﻿using AidAmena.BLL.Interfaces;
-using AidAmena.BLL.ViewModels.ArtisanViewmodel;
-using AidAmena.DAL.Entities;
-using AidAmena.DAL.Enum;
-using AidAmena.DAL.Repo.Abstraction;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 
 namespace AidAmena.BLL.Services
 {

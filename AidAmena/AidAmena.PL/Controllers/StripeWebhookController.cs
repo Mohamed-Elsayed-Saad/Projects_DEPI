@@ -1,12 +1,3 @@
-using System.Globalization;
-using System.Data;
-using System.Text.Json;
-using AidAmena.DAL.Database;
-using AidAmena.DAL.Entities;
-using AidAmena.DAL.Enum;
-using AidAmena.PL.Services;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace AidAmena.PL.Controllers;
 

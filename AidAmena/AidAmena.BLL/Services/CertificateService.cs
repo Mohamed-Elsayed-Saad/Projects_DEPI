@@ -1,11 +1,4 @@
-﻿using AidAmena.BLL.Interfaces;
-using AidAmena.BLL.ViewModels.ArtisanViewmodel;
-using AidAmena.DAL.Entities;
-using AidAmena.DAL.Repo.Abstraction;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 namespace AidAmena.BLL.Services
 {
     public class CertificateService : ICertificateService

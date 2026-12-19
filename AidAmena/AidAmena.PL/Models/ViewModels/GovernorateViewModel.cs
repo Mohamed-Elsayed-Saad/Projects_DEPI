@@ -1,6 +1,4 @@
 
-using System.ComponentModel.DataAnnotations;
-
 namespace AidAmena.PL.Models.ViewModels
 {
     public class GovernorateViewModel

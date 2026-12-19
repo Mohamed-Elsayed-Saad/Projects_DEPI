@@ -1,5 +1,4 @@
 ﻿
-using Microsoft.EntityFrameworkCore;
 
 namespace AidAmena.DAL.Entities
 {

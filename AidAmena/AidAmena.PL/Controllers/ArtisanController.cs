@@ -1,14 +1,3 @@
-using AidAmena.BLL.DTOs;
-using AidAmena.BLL.Interfaces;
-using AidAmena.BLL.ViewModels.ArtisanViewmodel;
-using AidAmena.PL.Filters;
-using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Mvc;
-using System.Text.Encodings.Web;
-using AidAmena.DAL.Database;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication;
-using AidAmena.PL.Services;
 
 namespace AidAmena.PL.Controllers;
 

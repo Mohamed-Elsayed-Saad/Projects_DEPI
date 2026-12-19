@@ -1,8 +1,4 @@
-﻿using AidAmena.BLL.Interfaces;
-using AidAmena.BLL.ViewModels.ArtisanViewmodel;
-using Microsoft.AspNetCore.Mvc;
-using AidAmena.PL.Filters;
-
+﻿
 namespace AidAmena.PL.Controllers
 {
     [SessionRole("Artisan")]

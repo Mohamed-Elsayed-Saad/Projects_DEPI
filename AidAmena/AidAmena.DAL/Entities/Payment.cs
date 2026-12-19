@@ -1,5 +1,4 @@
-﻿using AidAmena.DAL.Enum;
-using System.ComponentModel.DataAnnotations;
+﻿
 namespace AidAmena.DAL.Entities
 {
     public class Payment

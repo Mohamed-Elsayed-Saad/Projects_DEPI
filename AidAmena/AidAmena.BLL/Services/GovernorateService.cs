@@ -1,7 +1,3 @@
-using AidAmena.BLL.DTOs;
-using AidAmena.BLL.Interfaces;
-using AidAmena.DAL.Entities;
-using AidAmena.DAL.Repo.Abstraction;
 
 namespace AidAmena.BLL.Services
 {
