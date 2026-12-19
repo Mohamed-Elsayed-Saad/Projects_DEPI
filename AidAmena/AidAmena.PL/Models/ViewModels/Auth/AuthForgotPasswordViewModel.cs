@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 
 namespace AidAmena.PL.Models.ViewModels.Auth;
 

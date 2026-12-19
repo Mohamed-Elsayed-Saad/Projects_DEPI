@@ -1,8 +1,4 @@
-﻿using AidAmena.BLL.ViewModels.ArtisanViewmodel;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 namespace AidAmena.BLL.Interfaces
 {
     public interface ICertificateService

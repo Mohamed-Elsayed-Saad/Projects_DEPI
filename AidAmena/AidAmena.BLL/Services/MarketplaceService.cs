@@ -1,9 +1,3 @@
-using AidAmena.BLL.DTOs;
-using AidAmena.BLL.Interfaces;
-using AidAmena.DAL.Database;
-using AidAmena.DAL.Entities;
-using AidAmena.DAL.Enum;
-using Microsoft.EntityFrameworkCore;
 
 namespace AidAmena.BLL.Services;
 
@@ -19,6 +13,7 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
             ArtisanId = item.ArtisanId,
             Name = item.Artisan.User.Name,
             Profession = item.Artisan.Profession,
+            ProfileImageUrl = item.Artisan.User.ProfileImageUrl,
             Rating = item.Artisan.AvgRating,
             BasePrice = item.Artisan.BasePrice,
             CompletedJobs = item.Artisan.CompletedJobs,
@@ -109,10 +104,12 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
     {
         if (input.Amount is < 1 or > 1000000 || string.IsNullOrWhiteSpace(input.Reason) || input.Reason.Length > 500)
             return (false, "Enter a valid additional amount and explain why it is needed.");
-        var request = await context.ServiceRequests.Include(item => item.Artisan)
+        var request = await context.ServiceRequests.Include(item => item.Artisan).Include(item => item.Payment)
             .FirstOrDefaultAsync(item => item.Id == requestId && item.Artisan != null && item.Artisan.UserId == artisanUserId);
         if (request is null) return (false, "Assigned job not found.");
         if (request.Status != "InProgress") return (false, "Additional costs can only be requested while work is in progress.");
+        if (request.Payment is not null && request.Payment.Status != PaymentStatus.Pending)
+            return (false, "The payment has already been processed, so the job total can no longer be changed.");
         context.AdditionalCosts.Add(new AdditionalCost { ServiceRequestId = requestId, Cost = input.Amount, Reason = input.Reason.Trim(), Status = "Pending" });
         AddNotification(request.CustomerId, $"The artisan requested an additional EGP {input.Amount} for request #{request.Id}. Review it before work continues.");
         await context.SaveChangesAsync();
@@ -125,23 +122,35 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
             .FirstOrDefaultAsync(item => item.ID == costId && item.ServiceRequest.CustomerId == customerUserId);
         if (cost is null) return (false, "Additional cost request not found.");
         if (cost.Status != "Pending") return (false, "This additional cost has already been decided.");
+        var payment = await context.Payments.FirstOrDefaultAsync(item => item.ServiceRequestId == cost.ServiceRequestId);
+        if (input.Approved && payment is not null && payment.Status != PaymentStatus.Pending)
+            return (false, "The payment has already been processed, so this extra cost cannot be added.");
         cost.Status = input.Approved ? "Approved" : "Rejected";
         cost.CustomerNote = input.Note?.Trim();
         cost.ResolvedAt = DateTime.UtcNow;
         if (input.Approved)
         {
             var request = cost.ServiceRequest;
-            request.TotalPrice += cost.Cost;
-            var payment = await context.Payments.FirstOrDefaultAsync(item => item.ServiceRequestId == request.Id);
-            if (payment is not null)
+            var acceptedOfferPrice = await context.Offers.AsNoTracking()
+                .Where(offer => offer.ServiceRequestId == request.Id && offer.Status == "Accepted")
+                .Select(offer => (decimal?)offer.Price).FirstOrDefaultAsync();
+            var previouslyApprovedCosts = await context.AdditionalCosts.AsNoTracking()
+                .Where(item => item.ServiceRequestId == request.Id && item.ID != cost.ID && item.Status == "Approved")
+                .SumAsync(item => (decimal?)item.Cost) ?? 0m;
+            var basePrice = acceptedOfferPrice ?? Math.Max(0m, request.TotalPrice - previouslyApprovedCosts);
+            request.TotalPrice = basePrice + previouslyApprovedCosts + cost.Cost;
+
+            var setting = await context.PlatformSettings.AsNoTracking().FirstOrDefaultAsync(item => item.Key == "CommissionRate");
+            var rate = decimal.TryParse(setting?.Value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 0m, 0.5m) : 0.15m;
+            if (payment is null)
             {
-                payment.Amount += cost.Cost;
-                var setting = await context.PlatformSettings.AsNoTracking().FirstOrDefaultAsync(item => item.Key == "CommissionRate");
-                var rate = decimal.TryParse(setting?.Value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 0m, 0.5m) : 0.15m;
-                payment.PlatformRevenue = Math.Round(payment.Amount * rate, 2);
-                payment.CommissionRate = rate;
-                payment.ArtisanEarnings = payment.Amount - payment.PlatformRevenue;
+                payment = new Payment { ServiceRequestId = request.Id, PaymentMethod = PaymentMethod.Cash, Status = PaymentStatus.Pending };
+                context.Payments.Add(payment);
             }
+            payment.Amount = request.TotalPrice;
+            payment.PlatformRevenue = Math.Round(payment.Amount * rate, 2);
+            payment.CommissionRate = rate;
+            payment.ArtisanEarnings = payment.Amount - payment.PlatformRevenue;
         }
         var artisanUserId = await context.Artisans.Where(item => item.Id == cost.ServiceRequest.ArtisanId).Select(item => item.UserId).FirstOrDefaultAsync();
         if (!string.IsNullOrWhiteSpace(artisanUserId)) AddNotification(artisanUserId, $"The customer {(input.Approved ? "approved" : "declined")} the additional cost for request #{cost.ServiceRequestId}.");
@@ -157,9 +166,10 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
             .OrderByDescending(payment => payment.CreatedAt).Select(payment => new { payment.ID, payment.Amount, payment.ArtisanEarnings, Status = payment.Status.ToString(), Method = payment.PaymentMethod.ToString(), payment.CreatedAt, payment.ServiceRequestId }).ToListAsync();
         var payouts = await context.PayoutRequests.AsNoTracking().Where(item => item.ArtisanId == artisan.Id)
             .OrderByDescending(item => item.CreatedAt).Select(item => new { item.Id, item.Amount, item.Method, item.Status, item.CreatedAt, item.AdminNote }).ToListAsync();
+        var reservedPayouts = payouts.Where(item => item.Status == "Pending").Sum(item => item.Amount);
         return (true, null, new
         {
-            balance = artisan.Balance,
+            balance = Math.Max(0m, artisan.Balance - reservedPayouts),
             totalEarned = payments.Where(item => item.Status == PaymentStatus.Success.ToString()).Sum(item => item.ArtisanEarnings),
             pendingAmount = payments.Where(item => item.Status == PaymentStatus.Pending.ToString()).Sum(item => item.ArtisanEarnings),
             commissionPaid = payments.Where(item => item.Status == PaymentStatus.Success.ToString()).Sum(item => item.Amount - item.ArtisanEarnings),
@@ -170,13 +180,18 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
 
     public async Task<(bool, string?)> RequestPayoutAsync(string userId, RequestPayoutDto input)
     {
-        if (input.Amount <= 0 || string.IsNullOrWhiteSpace(input.Method) || string.IsNullOrWhiteSpace(input.AccountDetails) || input.AccountDetails.Length > 300)
+        var method = input.Method?.Trim();
+        if (input.Amount <= 0 || method is null || !new[] { "InstaPay", "Fawry", "Vodafone Cash" }.Contains(method, StringComparer.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(input.AccountDetails) || input.AccountDetails.Length > 300)
             return (false, "Enter a valid amount, payout method, and account details.");
+        if (method.Equals("Vodafone Cash", StringComparison.OrdinalIgnoreCase) && !System.Text.RegularExpressions.Regex.IsMatch(input.AccountDetails.Trim(), @"^(?:\+?20)?1[0125]\d{8}$|^01[0125]\d{8}$"))
+            return (false, "Enter a valid Egyptian mobile number for Vodafone Cash.");
+        if (method.Equals("Fawry", StringComparison.OrdinalIgnoreCase) && !System.Text.RegularExpressions.Regex.IsMatch(input.AccountDetails.Trim(), @"^(?:\+?20)?1[0125]\d{8}$|^01[0125]\d{8}$"))
+            return (false, "Enter the Egyptian mobile number registered with Fawry.");
         var artisan = await context.Artisans.FirstOrDefaultAsync(item => item.UserId == userId);
         if (artisan is null) return (false, "Artisan profile not found.");
         var reserved = await context.PayoutRequests.Where(item => item.ArtisanId == artisan.Id && item.Status == "Pending").SumAsync(item => (decimal?)item.Amount) ?? 0m;
         if (input.Amount > artisan.Balance - reserved) return (false, "Requested amount exceeds your available balance.");
-        context.PayoutRequests.Add(new PayoutRequest { ArtisanId = artisan.Id, Amount = input.Amount, Method = input.Method.Trim(), AccountDetails = input.AccountDetails.Trim() });
+        context.PayoutRequests.Add(new PayoutRequest { ArtisanId = artisan.Id, Amount = input.Amount, Method = method, AccountDetails = input.AccountDetails.Trim() });
         await context.SaveChangesAsync();
         return (true, "Payout request submitted for admin review.");
     }
@@ -242,17 +257,30 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
     {
         if (string.IsNullOrWhiteSpace(request.Label) || string.IsNullOrWhiteSpace(request.Street) || request.VillageId <= 0)
             return (false, "Enter an address label, street, and area.");
-        if (!await context.Customers.AnyAsync(customer => customer.Id == userId))
+        var customer = await context.Customers.FirstOrDefaultAsync(item => item.Id == userId);
+        if (customer is null)
             return (false, "Customer profile not found.");
         if (!await context.Villages.AnyAsync(village => village.Id == request.VillageId))
             return (false, "Selected area was not found.");
 
+        var label = request.Label.Trim();
+        var street = request.Street.Trim();
+        var existingAddress = await context.Addresses.FirstOrDefaultAsync(address => address.UserId == userId
+            && address.VillageId == request.VillageId && address.Label == label && address.Street == street);
+        if (existingAddress is not null)
+        {
+            customer.HomeVillageId ??= request.VillageId;
+            await context.SaveChangesAsync();
+            return (true, "Address already saved.");
+        }
+
         context.Addresses.Add(new Address
         {
-            Label = request.Label.Trim(), Street = request.Street.Trim(),
+            Label = label, Street = street,
             Building = request.Building?.Trim(), Apartment = request.Apartment?.Trim(),
             VillageId = request.VillageId, UserId = userId
         });
+        customer.HomeVillageId ??= request.VillageId;
         await context.SaveChangesAsync();
         return (true, "Address saved.");
     }
@@ -293,18 +321,56 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         return (true, null, requests.Select(MapRequest).ToList());
     }
 
-    public async Task<RequestFormOptionsDto> GetRequestFormOptionsAsync(string userId)
+    public async Task<RequestFormOptionsDto> GetRequestFormOptionsAsync(string userId, string? artisanId = null)
     {
+        var customer = await context.Customers.FirstOrDefaultAsync(item => item.Id == userId);
+        var homeVillageId = customer?.HomeVillageId;
         var addresses = await GetAddressesAsync(userId);
-        var services = await context.SubCategories.AsNoTracking().OrderBy(item => item.Name)
-            .Select(item => new ServiceOptionDto { Id = item.Id, Name = item.Name }).ToListAsync();
+        var savedAddresses = addresses.Item3 ?? new List<AddressDto>();
+        // Older accounts may have a saved address but no HomeVillageId. Use their
+        // home-labeled address (or first saved address) as the default location.
+        homeVillageId ??= savedAddresses.FirstOrDefault(address =>
+            string.Equals(address.Label, "Home", StringComparison.OrdinalIgnoreCase))?.VillageId
+            ?? savedAddresses.FirstOrDefault()?.VillageId;
+        if (customer is not null && customer.HomeVillageId is null && homeVillageId.HasValue)
+            customer.HomeVillageId = homeVillageId.Value;
+        if (homeVillageId.HasValue && !(addresses.Item3 ?? new List<AddressDto>()).Any(address => address.VillageId == homeVillageId.Value))
+        {
+            context.Addresses.Add(new Address { Label = "Home", Street = "Home address", VillageId = homeVillageId.Value, UserId = userId });
+            if (customer is not null) customer.HomeVillageId ??= homeVillageId.Value;
+            await context.SaveChangesAsync();
+            addresses = await GetAddressesAsync(userId);
+        }
+        else if (context.ChangeTracker.HasChanges())
+        {
+            await context.SaveChangesAsync();
+        }
+        var orderedAddresses = (addresses.Item3 ?? new List<AddressDto>())
+            .OrderByDescending(address => homeVillageId.HasValue && address.VillageId == homeVillageId.Value).ToList();
+        var services = await context.SubCategories.AsNoTracking().Include(item => item.Category).OrderBy(item => item.Name)
+            .Select(item => new ServiceOptionDto { Id = item.Id, Name = item.Name, CategoryName = item.Category!.Name }).ToListAsync();
+        var selectedArtisan = string.IsNullOrWhiteSpace(artisanId) ? null : await context.Artisans.AsNoTracking()
+            .Where(artisan => artisan.Id == artisanId && artisan.VerificationStatus == VerificationStatus.Approved)
+            .Select(artisan => new ArtisanPricingOptionDto
+            {
+                Id = artisan.Id, Name = artisan.User.Name, Profession = artisan.Profession, BasePrice = artisan.BasePrice,
+                ServiceIds = artisan.SubCategories.Select(service => service.Id).ToList(),
+                CityIds = artisan.ServedCities.Select(city => city.Id).ToList()
+            })
+            .FirstOrDefaultAsync();
+        if (selectedArtisan is not null && selectedArtisan.ServiceIds.Count == 0)
+            selectedArtisan.ServiceIds = services.Where(service => TradeServiceMatcher.Matches(selectedArtisan.Profession, service.Name, service.CategoryName))
+                .Select(service => service.Id).ToList();
+
         return new RequestFormOptionsDto
         {
             Services = services,
-            Addresses = addresses.Item3 ?? new List<AddressDto>(),
+            Addresses = orderedAddresses,
+            SelectedArtisan = selectedArtisan,
+            HomeVillageId = homeVillageId,
             Villages = await context.Villages.AsNoTracking().Include(village => village.City)!.ThenInclude(city => city!.Governorate)
                 .OrderBy(village => village.Name)
-                .Select(village => new LocationOptionDto { Id = village.Id, Name = village.Name, City = village.City!.Name, Governorate = village.City.Governorate!.Name })
+                .Select(village => new LocationOptionDto { Id = village.Id, Name = village.Name, NameAr = village.NameAr, CityId = village.CityId, GovernorateId = village.City!.GovernorateId, City = village.City!.Name, CityAr = village.City.NameAr, Governorate = village.City.Governorate!.Name, GovernorateAr = village.City.Governorate.NameAr })
                 .ToListAsync()
         };
     }
@@ -321,17 +387,34 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         var storedDescription = string.IsNullOrWhiteSpace(title) ? description : $"{title}\n{description}";
         if (storedDescription.Length > 1000)
             return (false, "Keep the title and issue details within 1,000 characters.", null);
+        if (input.CustomerBudget is < 0 or > 10000000m)
+            return (false, "Enter a valid customer budget.", null);
         var todayInEgypt = GetTodayInEgypt();
         if (input.PreferredDate == default || input.PreferredDate < todayInEgypt)
             return (false, "Choose today or a later date.", null);
         if (!await context.Customers.AnyAsync(customer => customer.Id == userId))
             return (false, "Customer profile not found.", null);
-        if (!await context.SubCategories.AnyAsync(category => category.Id == input.SubCategoryId))
+        var requestedService = await context.SubCategories.AsNoTracking().Where(category => category.Id == input.SubCategoryId)
+            .Select(category => new { category.Name, CategoryName = category.Category!.Name }).FirstOrDefaultAsync();
+        if (requestedService is null)
             return (false, "Selected service was not found.", null);
-        var addressCityId = await context.Addresses.Where(address => address.Id == input.AddressId && address.UserId == userId)
-            .Select(address => (int?)address.Village!.CityId).FirstOrDefaultAsync();
-        if (addressCityId is null)
+        var requestLocation = await context.Addresses.Where(address => address.Id == input.AddressId && address.UserId == userId)
+            .Select(address => new { CityId = (int?)address.Village!.CityId, GovernorateId = (int?)address.Village.City!.GovernorateId })
+            .FirstOrDefaultAsync();
+        if (requestLocation?.CityId is null || requestLocation.GovernorateId is null)
             return (false, "Choose one of your saved addresses.", null);
+
+        if (!string.IsNullOrWhiteSpace(input.ArtisanId))
+        {
+            var selectedArtisan = await context.Artisans.AsNoTracking().Include(artisan => artisan.SubCategories).ThenInclude(service => service.Category)
+                .Include(artisan => artisan.ServedCities).FirstOrDefaultAsync(artisan => artisan.Id == input.ArtisanId && artisan.VerificationStatus == VerificationStatus.Approved);
+            var selectedService = await context.SubCategories.AsNoTracking().Include(service => service.Category).FirstOrDefaultAsync(service => service.Id == input.SubCategoryId);
+            var serviceMatches = selectedArtisan is not null && (selectedArtisan.SubCategories.Count > 0
+                ? selectedArtisan.SubCategories.Any(service => service.Id == input.SubCategoryId)
+                : selectedService is not null && TradeServiceMatcher.Matches(selectedArtisan.Profession, selectedService.Name, selectedService.Category?.Name));
+            if (!serviceMatches || selectedArtisan is null || selectedArtisan.ServedCities.All(city => city.Id != requestLocation.CityId.Value))
+                return (false, "This artisan does not serve the selected service in your address area.", null);
+        }
 
         var request = new ServiceRequest
         {
@@ -339,9 +422,11 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
             SubCategoryId = input.SubCategoryId,
             AddressId = input.AddressId,
             CustomerId = userId,
+            ArtisanId = string.IsNullOrWhiteSpace(input.ArtisanId) ? null : input.ArtisanId,
             Urgency = string.IsNullOrWhiteSpace(input.Urgency) ? "Flexible" : input.Urgency.Trim(),
             Status = "Open",
             Notes = input.Notes?.Trim(),
+            CustomerBudget = input.CustomerBudget,
             PreferredSchedule = new PreferredSchedule { Date = input.PreferredDate, Time = input.PreferredTime },
             CreatedAt = DateTime.UtcNow
         };
@@ -350,13 +435,13 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         await context.SaveChangesAsync();
         context.ServiceRequestStatusHistory.Add(new ServiceRequestStatusHistory { ServiceRequestId = request.Id, ActorUserId = userId, Status = request.Status, Note = "Request created" });
 
-        var matchingArtisanUserIds = await context.Artisans.AsNoTracking()
+        var candidateArtisans = await context.Artisans.AsNoTracking()
             .Where(artisan => artisan.VerificationStatus == VerificationStatus.Approved
-                && artisan.SubCategories.Any(category => category.Id == input.SubCategoryId)
-                && artisan.ServedCities.Any(city => city.Id == addressCityId.Value))
-            .Select(artisan => artisan.UserId).ToListAsync();
-        foreach (var artisanUserId in matchingArtisanUserIds)
-            AddNotification(artisanUserId, "A new service request matching your trade and service area is available.");
+                && (string.IsNullOrWhiteSpace(input.ArtisanId) || artisan.Id == input.ArtisanId)
+                && artisan.ServedCities.Any(city => city.GovernorateId == requestLocation.GovernorateId.Value))
+            .Select(artisan => artisan.UserId).Distinct().ToListAsync();
+        foreach (var artisanUserId in candidateArtisans)
+            AddNotification(artisanUserId, "A new service request is available in your governorate.");
 
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -373,6 +458,8 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         {
             Id = offer.Id, ServiceRequestId = offer.ServiceRequestId, ArtisanId = offer.ArtisanId,
             ArtisanName = offer.Artisan?.User?.Name ?? "Artisan", Price = offer.Price,
+            ArtisanProfileImageUrl = offer.Artisan?.User?.ProfileImageUrl,
+            ArtisanProfession = offer.Artisan?.Profession,
             Status = offer.Status, CreatedAt = offer.CreatedAt
         }).ToList();
         return (true, null, MapRequest(request), offers);
@@ -384,41 +471,69 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         if (artisan is null) return (false, "Artisan profile not found.", null);
         if (artisan.VerificationStatus != VerificationStatus.Approved)
             return (false, "Your artisan profile must be approved before receiving jobs.", new List<RequestSummaryDto>());
-        var serviceIds = await context.Artisans.Where(item => item.Id == artisan.Id)
-            .SelectMany(item => item.SubCategories.Select(category => category.Id)).ToListAsync();
-        var cityIds = await context.Artisans.Where(item => item.Id == artisan.Id)
-            .SelectMany(item => item.ServedCities.Select(city => city.Id)).ToListAsync();
-        if (serviceIds.Count == 0 || cityIds.Count == 0) return (true, null, new List<RequestSummaryDto>());
+        var governorateIds = await context.Artisans.Where(item => item.Id == artisan.Id)
+            .SelectMany(item => item.ServedCities.Select(city => city.GovernorateId)).Distinct().ToListAsync();
+        if (governorateIds.Count == 0)
+            return (true, "No service area is selected on your profile. Add at least one city before browsing requests.", new List<RequestSummaryDto>());
         var requests = await RequestQuery().Where(request => request.Status == "Open" && request.ArtisanId == null
-                && serviceIds.Contains(request.SubCategoryId)
-                && cityIds.Contains(request.Address!.Village!.CityId))
+                && governorateIds.Contains(request.Address!.Village!.City!.GovernorateId))
             .OrderByDescending(request => request.CreatedAt).ToListAsync();
-        return (true, null, requests.Select(MapRequest).ToList());
+        var mapped = requests.Select(request =>
+        {
+            var dto = MapRequest(request);
+            dto.ArtisanOfferStatus = request.Offers.FirstOrDefault(offer => offer.ArtisanId == artisan.Id)?.Status;
+            return dto;
+        }).ToList();
+        return (true, mapped.Count == 0 ? "No open requests are available in your governorates yet." : null, mapped);
     }
 
     public async Task<(bool, string?, List<RequestSummaryDto>?)> GetArtisanJobsAsync(string artisanUserId)
     {
         var artisan = await context.Artisans.AsNoTracking().FirstOrDefaultAsync(item => item.UserId == artisanUserId);
         if (artisan is null) return (false, "Artisan profile not found.", null);
-        var requests = await RequestQuery().Where(request => request.ArtisanId == artisan.Id)
+        if (artisan.VerificationStatus != VerificationStatus.Approved)
+            return (false, "Your artisan profile must be approved before receiving jobs.", new List<RequestSummaryDto>());
+        var requests = await RequestQuery().Where(request => request.ArtisanId == artisan.Id ||
+                request.Offers.Any(offer => offer.ArtisanId == artisan.Id && offer.Status == "Pending"))
             .OrderByDescending(request => request.CreatedAt).ToListAsync();
-        return (true, null, requests.Select(MapRequest).ToList());
+        var mapped = requests.Select(request =>
+        {
+            var dto = MapRequest(request);
+            dto.ArtisanOfferStatus = request.Offers.FirstOrDefault(offer => offer.ArtisanId == artisan.Id)?.Status;
+            return dto;
+        }).ToList();
+        return (true, null, mapped);
+    }
+
+    public async Task<(bool, string?, RequestSummaryDto?)> GetArtisanJobAsync(string artisanUserId, int requestId)
+    {
+        var request = await RequestQuery().FirstOrDefaultAsync(item => item.Id == requestId &&
+            item.Artisan != null && item.Artisan.VerificationStatus == VerificationStatus.Approved &&
+            (item.Artisan.UserId == artisanUserId || item.Offers.Any(offer => offer.Artisan.UserId == artisanUserId && offer.Status == "Pending")));
+        return request is null
+            ? (false, "Assigned job not found.", null)
+            : (true, null, MapRequest(request));
     }
 
     public async Task<(bool, string?)> CreateOfferAsync(string artisanUserId, CreateOfferDto input)
     {
         if (input.Price <= 0) return (false, "Offer price must be greater than zero.");
-        var artisan = await context.Artisans.FirstOrDefaultAsync(item => item.UserId == artisanUserId);
+        var artisan = await context.Artisans.Include(item => item.SubCategories).ThenInclude(service => service.Category)
+            .Include(item => item.ServedCities).FirstOrDefaultAsync(item => item.UserId == artisanUserId);
         if (artisan is null) return (false, "Artisan profile not found.");
         if (artisan.VerificationStatus != VerificationStatus.Approved) return (false, "Your artisan profile is awaiting approval.");
-        var request = await context.ServiceRequests.Include(item => item.Address).ThenInclude(address => address!.Village)
-            .FirstOrDefaultAsync(item => item.Id == input.ServiceRequestId && item.Status == "Open" && item.ArtisanId == null);
+        var request = await context.ServiceRequests.Include(item => item.SubCategory).ThenInclude(service => service!.Category)
+            .Include(item => item.Address).ThenInclude(address => address!.Village)
+            .FirstOrDefaultAsync(item => item.Id == input.ServiceRequestId && item.Status == "Open"
+                && (item.ArtisanId == null || item.ArtisanId == artisan.Id));
         if (request is null) return (false, "This request is no longer accepting offers.");
-        var canServeRequest = await context.Artisans.AnyAsync(item => item.Id == artisan.Id
-            && item.SubCategories.Any(category => category.Id == request.SubCategoryId)
-            && item.ServedCities.Any(city => city.Id == request.Address!.Village!.CityId));
+        var hasConfiguredServices = artisan.SubCategories.Count > 0;
+        var canServeRequest = hasConfiguredServices
+            ? artisan.SubCategories.Any(category => category.Id == request.SubCategoryId)
+            : TradeServiceMatcher.Matches(artisan.Profession, request.SubCategory.Name, request.SubCategory.Category?.Name);
+        canServeRequest = canServeRequest && artisan.ServedCities.Any(city => city.Id == request.Address!.Village!.CityId);
         if (!canServeRequest) return (false, "This request is outside your approved services or service area.");
-        if (await context.Offers.AnyAsync(offer => offer.ServiceRequestId == request.Id && offer.ArtisanId == artisan.Id))
+        if (await context.Offers.AnyAsync(offer => offer.ServiceRequestId == request.Id && offer.ArtisanId == artisan.Id && offer.Status == "Pending"))
             return (false, "You already sent an offer for this request.");
 
         context.Offers.Add(new Offer
@@ -429,6 +544,23 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         AddNotification(request.CustomerId, "A new artisan offer is ready to review.");
         await context.SaveChangesAsync();
         return (true, "Offer sent.");
+    }
+
+    public async Task<(bool, string?)> DeclineAssignedRequestAsync(string artisanUserId, int requestId)
+    {
+        var artisan = await context.Artisans.FirstOrDefaultAsync(item => item.UserId == artisanUserId);
+        if (artisan is null) return (false, "Artisan profile not found.");
+        if (artisan.VerificationStatus != VerificationStatus.Approved) return (false, "Your artisan profile is awaiting approval.");
+        var request = await context.ServiceRequests.Include(item => item.Offers)
+            .FirstOrDefaultAsync(item => item.Id == requestId && item.Status == "Open" &&
+                (item.ArtisanId == artisan.Id || item.Offers.Any(offer => offer.ArtisanId == artisan.Id && offer.Status == "Pending")));
+        if (request is null) return (false, "This request is no longer assigned to you or is no longer open.");
+        var pendingOffer = request.Offers.FirstOrDefault(offer => offer.ArtisanId == artisan.Id && offer.Status == "Pending");
+        if (pendingOffer is not null) pendingOffer.Status = "Rejected";
+        if (request.ArtisanId == artisan.Id) request.ArtisanId = null;
+        AddNotification(request.CustomerId, $"The artisan withdrew their offer for request #{request.Id}. Your request remains available to other approved artisans.");
+        await context.SaveChangesAsync();
+        return (true, "Request declined and returned to the available marketplace.");
     }
 
     public async Task<(bool, string?)> AcceptOfferAsync(string customerUserId, int offerId)
@@ -486,11 +618,11 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
     {
         if (status is not ("OnTheWay" or "Arrived" or "InProgress" or "Completed")) return (false, "Unsupported job status.");
         var request = await context.ServiceRequests.Include(item => item.Artisan)
-            .FirstOrDefaultAsync(item => item.Id == requestId && item.Artisan!.UserId == artisanUserId);
+            .FirstOrDefaultAsync(item => item.Id == requestId && item.Artisan!.UserId == artisanUserId && item.Artisan.VerificationStatus == VerificationStatus.Approved);
         if (request is null) return (false, "Assigned job not found.");
         if (status == "OnTheWay" && request.Status != "Scheduled") return (false, "Only scheduled jobs can start travel.");
         if (status == "Arrived" && request.Status != "OnTheWay") return (false, "Mark the job on the way before arrival.");
-        if (status == "InProgress" && request.Status != "Arrived") return (false, "Mark arrival before starting the job.");
+        if (status == "InProgress" && request.Status is not ("OnTheWay" or "Arrived")) return (false, "Start travelling before starting the job.");
         if (status == "Completed" && request.Status != "InProgress") return (false, "Start the job before marking it complete.");
         if (status == "Completed" && (request.BeforePhotos.Count == 0 || request.AfterPhotos.Count == 0))
             return (false, "Upload at least one before photo and one after photo before completing the job.");
@@ -502,7 +634,7 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         if (status == "Completed")
         {
             request.Artisan!.CompletedJobs++;
-            AddNotification(request.CustomerId, $"Request #{request.Id} was marked complete. You can now leave a review.");
+            AddNotification(request.CustomerId, $"Request #{request.Id} was marked complete. Review the payment and leave a review.");
         }
         await context.SaveChangesAsync();
         return (true, "Job status updated.");
@@ -556,7 +688,22 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         user.Name = profile.Name.Trim();
         user.Phone = profile.Phone.Trim();
         var artisan = await context.Artisans.FirstOrDefaultAsync(item => item.UserId == userId);
-        if (artisan is not null) artisan.Bio = profile.Bio?.Trim();
+        if (artisan is not null)
+        {
+            artisan.Bio = profile.Bio?.Trim();
+            if (profile.Profession is not null)
+            {
+                if (string.IsNullOrWhiteSpace(profile.Profession) || profile.Profession.Trim().Length > 100)
+                    return (false, "Enter a trade name up to 100 characters.");
+                artisan.Profession = profile.Profession.Trim();
+            }
+            if (profile.ExperienceYears is < 0 or > 60)
+                return (false, "Experience must be between 0 and 60 years.");
+            if (profile.ExperienceYears.HasValue) artisan.ExperienceYears = profile.ExperienceYears.Value;
+            if (profile.BasePrice is < 0)
+                return (false, "Base price cannot be negative.");
+            if (profile.BasePrice.HasValue) artisan.BasePrice = profile.BasePrice.Value;
+        }
         await context.SaveChangesAsync();
         return (true, "Profile updated.");
     }
@@ -576,7 +723,14 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
     {
         var notifications = await context.Notifications.AsNoTracking().Where(item => item.UserId == userId)
             .OrderByDescending(item => item.CreatedAt).ToListAsync();
-        return (true, null, notifications.Select(item => new NotificationDto { Id = item.Id, Message = item.Message ?? string.Empty, IsRead = item.IsRead, CreatedAt = item.CreatedAt }).ToList());
+        return (true, null, notifications.Select(item => new NotificationDto
+        {
+            Id = item.Id,
+            Message = item.Message ?? string.Empty,
+            ActionUrl = GetCompletedRequestPaymentUrl(item.Message),
+            IsRead = item.IsRead,
+            CreatedAt = item.CreatedAt
+        }).ToList());
     }
 
     public async Task<(bool, string?)> MarkNotificationReadAsync(string userId, string notificationId)
@@ -594,14 +748,15 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         .Include(request => request.Offers)
         .Include(request => request.Payment)
         .Include(request => request.StatusHistory)
+        .Include(request => request.Customer)!.ThenInclude(customer => customer!.User)
         .Include(request => request.Artisan)!.ThenInclude(artisan => artisan!.User);
 
     private static AddressDto MapAddress(Address address) => new()
     {
         Id = address.Id, Label = address.Label, Street = address.Street, Building = address.Building,
         Apartment = address.Apartment, Latitude = address.Latitude, Longitude = address.Longitude,
-        VillageId = address.VillageId, VillageName = address.Village?.Name,
-        CityName = address.Village?.City?.Name, GovernorateName = address.Village?.City?.Governorate?.Name,
+        VillageId = address.VillageId, CityId = address.Village?.CityId ?? 0, VillageName = address.Village?.Name, VillageNameAr = address.Village?.NameAr,
+        CityName = address.Village?.City?.Name, CityNameAr = address.Village?.City?.NameAr, GovernorateName = address.Village?.City?.Governorate?.Name, GovernorateNameAr = address.Village?.City?.Governorate?.NameAr,
         UserId = address.UserId, UserName = address.User?.Name
     };
 
@@ -616,10 +771,19 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
         AddressId = request.AddressId, AddressLabel = request.Address?.Label ?? string.Empty,
         Area = string.Join(", ", new[] { request.Address?.Village?.Name, request.Address?.Village?.City?.Name, request.Address?.Village?.City?.Governorate?.Name }.Where(value => !string.IsNullOrWhiteSpace(value))),
         Notes = request.Notes, TotalPrice = request.TotalPrice,
+        CustomerBudget = request.CustomerBudget,
+        AcceptedOfferPrice = request.Offers?.FirstOrDefault(offer => offer.Status == "Accepted")?.Price ?? request.TotalPrice,
+        CommissionRate = request.Payment?.CommissionRate ?? 0m,
+        PlatformCommission = request.Payment?.PlatformRevenue ?? 0m,
+        ArtisanEarnings = request.Payment?.ArtisanEarnings ?? 0m,
         PaymentMethod = request.Payment?.PaymentMethod.ToString(),
         PaymentStatus = request.Payment?.Status.ToString(),
         OfferCount = request.Offers?.Count ?? 0,
         ArtisanName = request.Artisan?.User?.Name,
+        ArtisanProfileImageUrl = request.Artisan?.User?.ProfileImageUrl,
+        ArtisanProfession = request.Artisan?.Profession,
+        CustomerName = request.Customer?.User?.Name,
+        CustomerProfileImageUrl = request.Customer?.User?.ProfileImageUrl,
         Images = request.Images.ToList(), BeforePhotos = request.BeforePhotos.ToList(), AfterPhotos = request.AfterPhotos.ToList()
         , ArtisanLatitude = request.ArtisanLatitude, ArtisanLongitude = request.ArtisanLongitude,
         LocationUpdatedAt = request.LocationUpdatedAt,
@@ -642,6 +806,19 @@ public sealed class MarketplaceService(AidAmenaDbContext context) : IMarketplace
     {
         Id = Guid.NewGuid().ToString(), UserId = userId, Message = message, CreatedAt = DateTime.UtcNow
     });
+
+    private static string? GetCompletedRequestPaymentUrl(string? message)
+    {
+        const string marker = "Request #";
+        if (string.IsNullOrWhiteSpace(message) || !message.Contains("was marked complete", StringComparison.OrdinalIgnoreCase))
+            return null;
+        var markerIndex = message.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        if (markerIndex < 0) return null;
+        var digits = new string(message[(markerIndex + marker.Length)..].TakeWhile(char.IsDigit).ToArray());
+        return int.TryParse(digits, out var requestId) && requestId > 0
+            ? $"/Customer/Payment?id={requestId}"
+            : null;
+    }
 
     private static DateOnly GetTodayInEgypt()
     {

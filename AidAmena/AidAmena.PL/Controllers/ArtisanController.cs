@@ -1,14 +1,3 @@
-using AidAmena.BLL.DTOs;
-using AidAmena.BLL.Interfaces;
-using AidAmena.BLL.ViewModels.ArtisanViewmodel;
-using AidAmena.PL.Filters;
-using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Mvc;
-using System.Text.Encodings.Web;
-using AidAmena.DAL.Database;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication;
-using AidAmena.PL.Services;
 
 namespace AidAmena.PL.Controllers;
 
@@ -234,10 +223,26 @@ public sealed class ArtisanController : Controller
         return Json(new { success = result.Success, message = result.Message, data = result.Data });
     }
 
+    [HttpGet("/Artisan/Data/jobs/{id:int}"), SessionRole("Artisan")]
+    public async Task<IActionResult> JobData(int id)
+    {
+        var result = await _marketplace.GetArtisanJobAsync(CurrentUserId!, id);
+        return result.Success
+            ? Json(new { success = true, data = result.Data })
+            : NotFound(new { success = false, message = result.Message });
+    }
+
     [HttpPost("/Artisan/Data/offers"), ValidateAntiForgeryToken, SessionRole("Artisan")]
     public async Task<IActionResult> CreateOffer([FromBody] CreateOfferDto model)
     {
         var result = await _marketplace.CreateOfferAsync(CurrentUserId!, model);
+        return result.Success ? Ok(new { success = true, message = result.Message }) : BadRequest(new { success = false, message = result.Message });
+    }
+
+    [HttpPost("/Artisan/Data/jobs/{id:int}/decline"), ValidateAntiForgeryToken, SessionRole("Artisan")]
+    public async Task<IActionResult> DeclineAssignedRequest(int id)
+    {
+        var result = await _marketplace.DeclineAssignedRequestAsync(CurrentUserId!, id);
         return result.Success ? Ok(new { success = true, message = result.Message }) : BadRequest(new { success = false, message = result.Message });
     }
 
@@ -281,6 +286,82 @@ public sealed class ArtisanController : Controller
     {
         var result = await _marketplace.UpdateProfileAsync(CurrentUserId!, model);
         return result.Success ? Ok(new { success = true, message = result.Message }) : BadRequest(new { success = false, message = result.Message });
+    }
+
+    [HttpGet("/Artisan/Data/profile-location"), SessionRole("Artisan")]
+    public async Task<IActionResult> ProfileLocationData()
+    {
+        var artisan = await _context.Artisans.AsNoTracking()
+            .Where(item => item.UserId == CurrentUserId)
+            .Select(item => new
+            {
+                Profession = item.Profession,
+                Bio = item.Bio,
+                ExperienceYears = item.ExperienceYears,
+                BasePrice = item.BasePrice,
+                AvgRating = item.AvgRating,
+                CompletedJobs = item.CompletedJobs,
+                Home = item.HomeVillage == null ? null : new
+                {
+                    VillageId = item.HomeVillage.Id,
+                    Village = item.HomeVillage.Name,
+                    VillageAr = item.HomeVillage.NameAr,
+                    City = item.HomeVillage.City!.Name,
+                    CityAr = item.HomeVillage.City.NameAr,
+                    Governorate = item.HomeVillage.City.Governorate!.Name,
+                    GovernorateAr = item.HomeVillage.City.Governorate.NameAr
+                },
+                ServiceCities = item.ServedCities.OrderBy(city => city.Name).Select(city => new { city.Name, city.NameAr }).ToList(),
+                Portfolio = item.PortfolioItems.OrderByDescending(portfolio => portfolio.CreatedAt)
+                    .Select(portfolio => new { portfolio.Id, portfolio.Title, portfolio.ImageUrl }).ToList()
+            }).FirstOrDefaultAsync();
+        return artisan is null ? NotFound(new { success = false, message = "Artisan profile not found." }) : Json(artisan);
+    }
+
+    [HttpPost("/Artisan/Data/portfolio"), ValidateAntiForgeryToken, SessionRole("Artisan")]
+    public async Task<IActionResult> AddPortfolioImage(IFormFile file)
+    {
+        if (file is null) return BadRequest(new { success = false, message = "Choose a work photo." });
+        var artisanId = await _context.Artisans.Where(item => item.UserId == CurrentUserId).Select(item => item.Id).FirstOrDefaultAsync();
+        if (artisanId is null) return NotFound(new { success = false, message = "Artisan profile not found." });
+        if (await _context.PortfolioItems.CountAsync(item => item.ArtisanId == artisanId) >= 6)
+            return BadRequest(new { success = false, message = "Your portfolio can contain up to six photos." });
+        var uploaded = _fileService.Upload(file, "portfolio", new[] { ".jpg", ".jpeg", ".png", ".webp" }, 5 * 1024 * 1024);
+        if (!uploaded.Item1 || uploaded.Item3 is null) return BadRequest(new { success = false, message = uploaded.Item2 });
+        var title = Path.GetFileNameWithoutExtension(file.FileName)?.Trim();
+        var item = new AidAmena.DAL.Entities.PortfolioItem
+        {
+            Title = string.IsNullOrWhiteSpace(title) ? "Portfolio work" : title[..Math.Min(title.Length, 200)],
+            ImageUrl = uploaded.Item3,
+            ArtisanId = artisanId,
+            CreatedAt = DateTime.UtcNow
+        };
+        _context.PortfolioItems.Add(item);
+        await _context.SaveChangesAsync();
+        return Ok(new { success = true, data = new { item.Id, item.Title, item.ImageUrl } });
+    }
+
+    [HttpDelete("/Artisan/Data/portfolio/{id:int}"), ValidateAntiForgeryToken, SessionRole("Artisan")]
+    public async Task<IActionResult> DeletePortfolioImage(int id)
+    {
+        var artisanId = await _context.Artisans.Where(item => item.UserId == CurrentUserId).Select(item => item.Id).FirstOrDefaultAsync();
+        var item = await _context.PortfolioItems.FirstOrDefaultAsync(portfolio => portfolio.Id == id && portfolio.ArtisanId == artisanId);
+        if (item is null) return NotFound(new { success = false, message = "Portfolio photo not found." });
+        var imageUrl = item.ImageUrl;
+        _context.PortfolioItems.Remove(item);
+        await _context.SaveChangesAsync();
+        RemovePortfolioImage(imageUrl);
+        return Ok(new { success = true });
+    }
+
+    private void RemovePortfolioImage(string? url)
+    {
+        const string prefix = "/uploads/portfolio/";
+        if (string.IsNullOrWhiteSpace(url) || !url.StartsWith(prefix, StringComparison.Ordinal)) return;
+        var fileName = Path.GetFileName(url);
+        if (string.IsNullOrWhiteSpace(fileName)) return;
+        var path = Path.Combine(_environment.WebRootPath, "uploads", "portfolio", fileName);
+        if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
     }
 
     [HttpGet("/Artisan/Data/notifications"), SessionRole("Artisan")]
@@ -370,16 +451,21 @@ public sealed class ArtisanController : Controller
         var email = HtmlEncoder.Default.Encode(HttpContext.Session.GetString("Auth.Email") ?? string.Empty);
         var phone = HtmlEncoder.Default.Encode(HttpContext.Session.GetString("Auth.Phone") ?? string.Empty);
         var profileImage = _context.Users.AsNoTracking().Where(item => item.Id == CurrentUserId).Select(item => item.ProfileImageUrl).FirstOrDefault();
+        var artisanBio = page.Equals(nameof(Profile), StringComparison.OrdinalIgnoreCase)
+            ? _context.Artisans.AsNoTracking().Where(item => item.UserId == CurrentUserId).Select(item => item.Bio).FirstOrDefault()
+            : null;
         var html = System.IO.File.ReadAllText(path)
             .Replace("Mahmoud El-Sayed", name, StringComparison.Ordinal)
             .Replace("Mahmoud", name, StringComparison.Ordinal)
             .Replace("محمود", name, StringComparison.Ordinal);
+        if (!string.IsNullOrWhiteSpace(artisanBio))
+            html = html.Replace("Professional plumber with 12 years across Greater Cairo. Specialized in pipe leaks, water heaters and renewing water networks in older apartments.", HtmlEncoder.Default.Encode(artisanBio), StringComparison.Ordinal);
         if (!string.IsNullOrWhiteSpace(profileImage))
             html = html.Replace("/account-assets/img/a2.jpg", HtmlEncoder.Default.Encode(profileImage), StringComparison.Ordinal);
         var requestToken = HtmlEncoder.Default.Encode(_antiforgery.GetAndStoreTokens(HttpContext).RequestToken ?? string.Empty);
         html = html.Replace("</head>", $"<meta name=\"csrf-token\" content=\"{requestToken}\"><meta name=\"request-id\" content=\"{requestId?.ToString() ?? string.Empty}\"><meta name=\"account-user-id\" content=\"{HtmlEncoder.Default.Encode(CurrentUserId ?? string.Empty)}\"><meta name=\"account-name\" content=\"{name}\"><meta name=\"account-email\" content=\"{email}\"><meta name=\"account-phone\" content=\"{phone}\"></head>", StringComparison.OrdinalIgnoreCase)
             .Replace("</head>", "<meta name=\"assistant-role\" content=\"Artisan\"><link rel=\"stylesheet\" href=\"/account-assets/css/ai-assistant.css?v=8\"></head>", StringComparison.OrdinalIgnoreCase)
-            .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=5\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
+            .Replace("</body>", "<script src=\"/account-assets/js/marketplace.js?v=19\"></script><script src=\"/account-assets/js/ai-assistant.js?v=9\"></script><script src=\"/account-assets/js/page-motion.js?v=4\"></script></body>", StringComparison.OrdinalIgnoreCase);
 
         if (html.Contains("data-action=\"logout\"", StringComparison.Ordinal))
         {

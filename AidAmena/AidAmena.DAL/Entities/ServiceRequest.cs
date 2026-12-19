@@ -29,6 +29,9 @@ namespace AidAmena.DAL.Entities
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalPrice { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? CustomerBudget { get; set; }
         public double? ArtisanLatitude { get; set; }
         public double? ArtisanLongitude { get; set; }
         public DateTime? LocationUpdatedAt { get; set; }

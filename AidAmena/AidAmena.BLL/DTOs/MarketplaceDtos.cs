@@ -19,6 +19,8 @@ public sealed class CreateRequestDto
     public DateOnly PreferredDate { get; set; }
     public TimeOnly PreferredTime { get; set; }
     public string? Notes { get; set; }
+    public string? ArtisanId { get; set; }
+    public decimal? CustomerBudget { get; set; }
 }
 
 public sealed class RequestSummaryDto
@@ -38,10 +40,20 @@ public sealed class RequestSummaryDto
     public string Area { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public decimal TotalPrice { get; set; }
+    public decimal? CustomerBudget { get; set; }
     public string? PaymentMethod { get; set; }
     public string? PaymentStatus { get; set; }
     public int OfferCount { get; set; }
+    public string? ArtisanOfferStatus { get; set; }
     public string? ArtisanName { get; set; }
+    public string? ArtisanProfileImageUrl { get; set; }
+    public string? ArtisanProfession { get; set; }
+    public string? CustomerName { get; set; }
+    public string? CustomerProfileImageUrl { get; set; }
+    public decimal AcceptedOfferPrice { get; set; }
+    public decimal CommissionRate { get; set; }
+    public decimal PlatformCommission { get; set; }
+    public decimal ArtisanEarnings { get; set; }
     public List<string> Images { get; set; } = new();
     public List<string> BeforePhotos { get; set; } = new();
     public List<string> AfterPhotos { get; set; } = new();
@@ -64,6 +76,8 @@ public sealed class OfferDto
     public int ServiceRequestId { get; set; }
     public string ArtisanId { get; set; } = string.Empty;
     public string ArtisanName { get; set; } = string.Empty;
+    public string? ArtisanProfileImageUrl { get; set; }
+    public string? ArtisanProfession { get; set; }
     public decimal Price { get; set; }
     public string Status { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
@@ -98,12 +112,16 @@ public sealed class UpdateProfileDto
     public string Name { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
     public string? Bio { get; set; }
+    public string? Profession { get; set; }
+    public int? ExperienceYears { get; set; }
+    public decimal? BasePrice { get; set; }
 }
 
 public sealed class NotificationDto
 {
     public string Id { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
+    public string? ActionUrl { get; set; }
     public bool IsRead { get; set; }
     public DateTime CreatedAt { get; set; }
 }
@@ -113,6 +131,7 @@ public sealed class FavoriteArtisanDto
     public string ArtisanId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Profession { get; set; } = string.Empty;
+    public string? ProfileImageUrl { get; set; }
     public decimal Rating { get; set; }
     public decimal BasePrice { get; set; }
     public int CompletedJobs { get; set; }
@@ -138,6 +157,7 @@ public sealed class ServiceOptionDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string? CategoryName { get; set; }
 }
 
 public sealed class RequestFormOptionsDto
@@ -145,6 +165,18 @@ public sealed class RequestFormOptionsDto
     public List<ServiceOptionDto> Services { get; set; } = new();
     public List<AddressDto> Addresses { get; set; } = new();
     public List<LocationOptionDto> Villages { get; set; } = new();
+    public ArtisanPricingOptionDto? SelectedArtisan { get; set; }
+    public int? HomeVillageId { get; set; }
+}
+
+public sealed class ArtisanPricingOptionDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Profession { get; set; } = string.Empty;
+    public decimal BasePrice { get; set; }
+    public List<int> ServiceIds { get; set; } = new();
+    public List<int> CityIds { get; set; } = new();
 }
 
 public sealed class JobStatusDto { public string Status { get; set; } = string.Empty; }
@@ -181,4 +213,4 @@ public sealed class RequestPayoutDto
     public string AccountDetails { get; set; } = string.Empty;
 }
 public sealed class AvailabilityDto { public bool IsAvailable { get; set; } }
-public sealed class LocationOptionDto { public int Id { get; set; } public string Name { get; set; } = string.Empty; public string City { get; set; } = string.Empty; public string Governorate { get; set; } = string.Empty; }
+public sealed class LocationOptionDto { public int Id { get; set; } public string Name { get; set; } = string.Empty; public string? NameAr { get; set; } public int CityId { get; set; } public int GovernorateId { get; set; } public string City { get; set; } = string.Empty; public string? CityAr { get; set; } public string Governorate { get; set; } = string.Empty; public string? GovernorateAr { get; set; } }

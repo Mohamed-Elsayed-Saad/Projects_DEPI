@@ -1,12 +1,4 @@
-using System.Collections.Concurrent;
-using System.Security.Cryptography;
-using System.Text;
-using AidAmena.BLL.DTOs.Auth;
-using AidAmena.BLL.Interfaces;
-using AidAmena.DAL.Database;
-using AidAmena.DAL.Entities;
-using AidAmena.DAL.Enum;
-using Microsoft.EntityFrameworkCore;
+
 
 namespace AidAmena.BLL.Services
 {
@@ -98,7 +90,9 @@ namespace AidAmena.BLL.Services
                         AvailabilityStatus = AvailabilityStatus.Offline,
                         Balance = 0,
                         AvgRating = 0,
-                        CompletedJobs = 0
+                        CompletedJobs = 0,
+                        SubCategories = _context.SubCategories.Include(service => service.Category).AsEnumerable()
+                            .Where(service => TradeServiceMatcher.Matches(request.Profession, service.Name, service.Category?.Name)).ToList()
                     };
                     _context.Artisans.Add(artisan);
                 }

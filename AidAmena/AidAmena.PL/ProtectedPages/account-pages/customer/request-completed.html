@@ -70,27 +70,27 @@
               <h2 class="card-title sm" data-ar="ملخص الشغل">Job summary</h2>
               <p class="card-sub" data-request-description data-ar="خلاط حمام جديد بضمان ٦٠ يوم — تم التركيب والاختبار.">New bathroom mixer installed and pressure-tested — 60-day warranty.</p>
             </div>
-            <span class="pill pill-soft"><span class="ms">plumbing</span><span data-ar="سباكة">Plumbing</span></span>
+            <span class="pill pill-soft"><span class="ms">plumbing</span><span data-request-category data-ar="الخدمة">Service</span></span>
           </div>
           <div class="grid-4" style="margin-top:16px;gap:10px">
             <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
               <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="التاريخ">Date</div>
-              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="12 نوفمبر 2026">12 Nov 2026</div>
+              <div data-request-date style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px">—</div>
             </div>
             <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
-              <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="المدة">Duration</div>
-              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="ساعة و٢٠ دقيقة">1 h 20 min</div>
+              <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الموقع">Location</div>
+              <div data-request-area style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px">—</div>
             </div>
             <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
               <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الدفع">Payment</div>
               <div data-request-payment style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px">Not recorded</div>
             </div>
             <div class="card" style="box-shadow:none;padding:12px 14px;border-radius:14px">
-              <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الضمان">Warranty</div>
-              <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px" data-ar="حتى 11 يناير 2027">Until 11 Jan 2027</div>
+              <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.05em" data-ar="الحالة">Status</div>
+              <div data-request-status style="font-size:12.5px;font-weight:600;color:var(--ink);margin-top:3px">—</div>
             </div>
           </div>
-          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <div data-work-photos style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
             <div style="flex:1;min-width:180px">
               <div class="auth-label" style="margin-bottom:6px" data-ar="قبل">Before</div>
               <img src="/account-assets/img/work-faucet-before.jpg" alt="Faucet before replacement" style="width:100%;height:150px;object-fit:cover;border-radius:14px;border:1px solid var(--line)">
@@ -113,7 +113,7 @@
               <p class="card-sub" data-ar="كل خطوة محفوظة مع وقتها — للرجوع عند أي خلاف.">Every step stored with its timestamp — for reference if there's a dispute.</p>
             </div>
           </div>
-          <div class="timeline" style="margin-top:16px">
+          <div class="timeline" data-request-timeline style="margin-top:16px">
             <div class="tl-item done">
               <span class="tl-dot"><span class="ms">check</span></span>
               <div class="tl-body"><b data-ar="اتقبل عرض محمود">Mahmoud's offer accepted</b><span data-ar="12 نوفمبر · 9:10 ص">12 Nov · 9:10 AM</span></div>
@@ -144,7 +144,7 @@
         <section class="card card-pad" data-review>
           <div class="card-head">
             <div>
-              <h2 class="card-title sm" data-ar="قيّم محمود السيد">Rate Mahmoud El-Sayed</h2>
+              <h2 class="card-title sm" data-ar="قيّم الحرفي">Rate your artisan</h2>
               <p class="card-sub" data-ar="تقييمك بيساعد عملاء تانيين يختاروا صح.">Your rating helps the next customer choose with confidence.</p>
             </div>
             <span class="pill pill-amber"><span class="ms">star</span><span data-ar="مطلوب">Required</span></span>
@@ -215,28 +215,30 @@
         <div class="card card-pad">
           <div class="card-head" style="margin-bottom:6px">
             <h2 class="card-title sm" data-ar="فاتورة الطلب">Invoice summary</h2>
-            <span class="pill pill-mint" data-ar="مدفوعة">Paid</span>
+            <span class="pill pill-mint" data-request-payment-badge>Payment status</span>
           </div>
           <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--muted-2)">
-            <div style="display:flex;justify-content:space-between"><span data-ar="تغيير الخلاط (سعر ثابت)">Mixer replacement (fixed)</span><b class="tnum" style="color:var(--ink)">EGP 450.00</b></div>
-            <div style="display:flex;justify-content:space-between"><span data-ar="مواد وقطع غيار">Parts &amp; fittings</span><b class="tnum" style="color:var(--ink)">EGP 120.00</b></div>
+            <div style="display:flex;justify-content:space-between"><span data-ar="سعر العرض المقبول">Accepted offer price</span><b class="tnum" data-request-agreed-line style="color:var(--ink)">—</b></div>
             <div style="display:flex;justify-content:space-between"><span data-ar="رسوم خدمة العميل">Customer service fee</span><b style="color:var(--mint-deep)" data-ar="مجانًا">Free</b></div>
             <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline"><span style="color:var(--ink);font-weight:600" data-ar="الإجمالي">Total</span><b data-request-total class="tnum" style="font-size:20px;color:var(--ink)">EGP 0.00</b></div>
           </div>
           <div class="auth-note" style="margin-top:12px">
             <span class="ms">lock</span>
-            <span data-ar="المبلغ اتحرر للحرفي بعد تأكيدك في ١٢ نوفمبر.">Escrow was released to the artisan after your confirmation on 12 Nov.</span>
+            <span data-escrow-note data-ar="حالة الدفع محدثة حسب بيانات الطلب.">Payment status is shown from your request record.</span>
           </div>
+          <button class="btn btn-primary btn-block" type="button" style="margin-top:12px" data-action="pay-online" hidden><span class="ms">lock</span><span data-ar="ادفع بأمان عبر Stripe">Pay securely with Stripe</span></button>
+          <button class="btn btn-ghost btn-block btn-sm" type="button" style="margin-top:8px" data-action="pay-cash" hidden><span class="ms">payments</span><span data-ar="الدفع نقدًا للحرفي">Pay cash to the artisan</span></button>
+          <p class="card-sub" data-payment-options-note style="margin-top:8px" data-ar="اختار وسيلة الدفع المتاحة على صفحة Stripe الآمنة.">Choose an available payment method on Stripe's secure checkout page.</p>
           <button class="btn btn-soft btn-block btn-sm" type="button" style="margin-top:12px" data-action="demo" data-toast-en="Invoice PDF — connect the invoice endpoint in the .NET backend" data-toast-ar="فاتورة PDF — اربط نقطة الفاتورة في الباك إند .NET"><span class="ms">download</span><span data-ar="تحميل الفاتورة">Download invoice</span></button>
         </div>
 
         <div class="card card-pad">
           <h2 class="card-title sm" data-ar="الحرفي اللي نفّذ">Your artisan</h2>
           <div class="pro-top" style="margin-top:12px">
-            <img src="/account-assets/img/d2.jpg" alt="Mahmoud El-Sayed">
+            <img data-artisan-image src="/account-assets/img/a2.jpg" alt="Artisan">
             <div style="flex:1">
               <div class="name" data-artisan-name>Mahmoud El-Sayed</div>
-              <div class="sub" data-ar="سباك · المعادي · 4.9★ · 124 شغلانة">Plumber · Maadi · 4.9★ · 124 jobs</div>
+              <div class="sub" data-artisan-details>Assigned artisan</div>
             </div>
             <span class="pill pill-mint"><span class="ms">verified_user</span><span data-ar="موثق">Verified</span></span>
           </div>

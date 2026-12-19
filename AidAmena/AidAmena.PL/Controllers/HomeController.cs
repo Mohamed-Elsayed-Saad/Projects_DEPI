@@ -1,7 +1,3 @@
-using AidAmena.PL.Models;
-using AidAmena.PL.Models.ViewModels.Home;
-using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
 
 namespace AidAmena.PL.Controllers
 {

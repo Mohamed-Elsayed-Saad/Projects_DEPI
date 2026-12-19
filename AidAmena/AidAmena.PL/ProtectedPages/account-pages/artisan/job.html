@@ -51,13 +51,13 @@
         <h1 data-job-title data-ar="تفاصيل الطلب">Request details</h1>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px">
           <span class="status status-green"><span class="dot"></span><span data-job-status-label data-en="Assigned" data-ar="مُسند">Assigned</span></span>
-          <span class="muted" style="font-size:12px">#AM-2455 · <span data-ar="النهاردة 11:00 ص">today 11:00 AM</span></span>
+          <span class="muted" style="font-size:12px">#<span data-job-reference>—</span> · <span data-job-created>—</span></span>
         </div>
       </div>
       <div class="head-actions">
         <button class="btn btn-ghost" type="button" data-action="call"><span class="ms">call</span><span data-ar="اتصال">Call</span></button>
         <button class="btn btn-ghost" type="button" data-open-modal="chatModal"><span class="ms">chat</span><span data-ar="محادثة">Chat</span></button>
-        <button class="btn btn-primary" type="button" data-action="advance-job"><span data-ar="تم الإنجاز">Mark complete</span><span class="ms">task_alt</span></button>
+        <button class="btn btn-primary" type="button" data-action="advance-job" data-job-id data-next-status><span data-job-action-label data-ar="تم الإنجاز">Mark complete</span><span class="ms">task_alt</span></button>
       </div>
     </div>
 
@@ -77,7 +77,7 @@
 
           <div class="auth-note" style="margin-top:14px">
             <span class="ms">meeting_room</span>
-            <span data-ar="الوصول: الدور الأرضي، الجرس شغال. الرقم معاك في المحادثة.">Access: ground floor, the bell works. The number is in your chat.</span>
+            <span data-job-notes data-ar="لا توجد ملاحظات وصول.">No access notes were added for this request.</span>
           </div>
         </section>
 
@@ -88,17 +88,17 @@
               <p class="card-sub" data-ar="حدّث الحالة كل ما تخلص خطوة.">Update the status as each step is done.</p>
             </div>
           </div>
-          <div class="job-steps">
+          <div class="job-steps" data-job-steps>
             <span class="job-step done"><span class="ms">check</span><span data-ar="مقبول">Accepted</span></span>
             <span class="job-step done"><span class="ms">check</span><span data-ar="في الطريق">On the way</span></span>
             <span class="job-step active"><span class="ms">construction</span><span data-ar="جاري التنفيذ">In progress</span></span>
             <span class="job-step"><span class="ms">task_alt</span><span data-ar="تم">Done</span></span>
             <span class="job-step"><span class="ms">paid</span><span data-ar="اتحول">Paid</span></span>
           </div>
-          <div class="timeline" style="margin-top:20px">
+          <div class="timeline" data-job-timeline style="margin-top:20px">
             <div class="tl-item done">
               <span class="tl-dot"><span class="ms">check</span></span>
-              <div class="tl-body"><b data-ar="العرض اتقبل">Offer accepted</b><span data-ar="أمس 8:10 م · EGP 450">Yesterday 8:10 PM · EGP 450</span></div>
+              <div class="tl-body"><b data-ar="العرض اتقبل">Offer accepted</b><span data-ar="سعر العرض المقبول">Accepted offer price</span></div>
             </div>
             <div class="tl-item done">
               <span class="tl-dot"><span class="ms">check</span></span>
@@ -193,9 +193,9 @@
         <div class="card card-pad">
           <h2 class="card-title sm" data-ar="ملخص الأرباح">Earnings summary</h2>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--muted-2)">
-            <div style="display:flex;justify-content:space-between"><span data-ar="قيمة الشغلانة">Job value</span><b class="tnum" style="color:var(--ink)">EGP 450.00</b></div>
-            <div style="display:flex;justify-content:space-between"><span data-ar="عمولة المنصة 15%">Platform commission 15%</span><b class="tnum" style="color:var(--coral-deep)">− EGP 67.50</b></div>
-            <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline"><span style="color:var(--ink);font-weight:600" data-ar="صافي لك">You earn</span><b class="tnum" style="font-size:20px;color:var(--ink)">EGP 382.50</b></div>
+            <div style="display:flex;justify-content:space-between"><span data-ar="قيمة الشغلانة">Job value</span><b class="tnum" data-job-price style="color:var(--ink)">—</b></div>
+            <div style="display:flex;justify-content:space-between"><span data-job-commission-label data-ar="عمولة المنصة">Platform commission</span><b class="tnum" data-job-commission style="color:var(--coral-deep)">—</b></div>
+            <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline"><span style="color:var(--ink);font-weight:600" data-ar="صافي لك">You earn</span><b class="tnum" data-job-earnings style="font-size:20px;color:var(--ink)">—</b></div>
           </div>
           <div class="auth-note" style="margin-top:12px">
             <span class="ms">lock</span>
@@ -206,10 +206,10 @@
         <div class="card card-pad">
           <h2 class="card-title sm" data-ar="العميل">Customer</h2>
           <div class="pro-top" style="margin-top:12px">
-            <img src="/account-assets/img/u2.jpg" alt="Nour Abdallah">
+            <img data-customer-image src="/account-assets/img/c1.jpg" alt="Customer">
             <div style="flex:1">
-              <div class="name">Nour Abdallah</div>
-              <div class="sub" data-ar="عميل موثق · المعادي">Verified customer · Maadi</div>
+              <div class="name" data-customer-name>Customer</div>
+              <div class="sub" data-customer-location>Customer · assigned request</div>
             </div>
             <span class="pill pill-mint"><span class="ms">verified_user</span><span data-ar="موثق">Verified</span></span>
           </div>
@@ -297,7 +297,7 @@
   </div>
 </div>
 
-<script src="/account-assets/js/aid-amena.js"></script>
+<script src="/account-assets/js/aid-amena.js?v=2"></script>
 </body>
 </html>
 

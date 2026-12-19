@@ -1,55 +1,56 @@
-﻿@using AidAmena.BLL.ViewModels.ArtisanViewmodel
+@using AidAmena.BLL.ViewModels.ArtisanViewmodel
 @model ArtisanDetailsVM
 @{
-    ViewData["Title"] = Model.Name;
+    Layout = null;
+    var image = string.IsNullOrWhiteSpace(Model.ProfileImageUrl) ? "/account-assets/img/a2.jpg" : Model.ProfileImageUrl;
 }
-
-@if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl)) { <img src="@Model.ProfileImageUrl" alt="@Model.Name" style="width:96px;height:96px;border-radius:50%;object-fit:cover" /> }
-<h2>@Model.Name</h2>
-<p>@Model.Profession | @Model.ExperienceYears years of experience</p>
-<p>Rating: @Model.AvgRating | Completed jobs: @Model.CompletedJobs | Status: @Model.AvailabilityStatus</p>
-<p>Starting price: EGP @Model.BasePrice</p>
-<form asp-controller="Customer" asp-action="Favorite" method="post">
-    <input type="hidden" name="artisanId" value="@Model.Id" />
-    <button type="submit">Save to favorites</button>
-</form>
-
-<h4>Specializations</h4>
-<ul>
-    @foreach (var s in Model.SubCategories)
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@Model.Name · Aid Amena</title>
+  <link rel="icon" href="/auth-assets/img/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{font-family:"Plus Jakarta Sans","IBM Plex Sans Arabic",sans-serif;color:#151a17;background:#f5faf7;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.nav{height:76px;padding:0 max(24px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e6eee9}.brand{display:flex;align-items:center;gap:10px;color:#101713;text-decoration:none;font-size:19px;font-weight:800}.brand img{width:42px;height:42px;object-fit:contain}.nav a.back{color:#13794c;text-decoration:none;font-weight:700}.wrap{max-width:1040px;margin:42px auto;padding:0 20px}.profile,.section{background:white;border:1px solid #e7eee9;border-radius:24px;box-shadow:0 12px 36px #173c2510}.profile{padding:30px;display:flex;align-items:center;gap:24px}.avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid #e4f6eb}.identity{flex:1}.identity h1{margin:0 0 8px;font-size:clamp(25px,4vw,36px);letter-spacing:-1px}.muted{color:#76817a}.profession{font-weight:700;color:#16764a}.verified{display:inline-flex;margin-top:10px;padding:7px 12px;border-radius:999px;background:#e7f8ee;color:#117548;font-size:13px;font-weight:700}.price{font-size:19px;font-weight:800;color:#087844}.section{padding:24px;margin-top:20px}.section h2{font-size:19px;margin:0 0 16px}.chips{display:flex;flex-wrap:wrap;gap:9px}.chip{padding:9px 13px;background:#f2f7f4;border-radius:12px;color:#34453b}.hours{display:grid;gap:10px}.hour{padding:12px 14px;background:#f7faf8;border-radius:12px}.actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}.btn{border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:#111;color:white}.secondary{background:#e9f5ed;color:#176f48}.portfolio{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.portfolio img{width:100%;height:170px;object-fit:cover;border-radius:14px}.empty{color:#87918b}.foot{text-align:center;color:#87918b;padding:30px}@@media(max-width:600px){.profile{padding:22px;align-items:flex-start;flex-direction:column}.wrap{margin:24px auto}.nav{padding:0 18px}}
+  </style>
+</head>
+<body>
+  <nav class="nav"><a class="brand" href="/"><img src="/auth-assets/img/logo.png" alt="" />Aid Amena</a><a class="back" href="/Artisan">Browse artisans</a></nav>
+  <main class="wrap">
+    <section class="profile">
+      <img class="avatar" src="@image" alt="Profile photo of @Model.Name" />
+      <div class="identity"><h1>@Model.Name</h1><div class="profession">@Model.Profession <span class="muted">· @Model.ExperienceYears years of experience</span></div><div class="muted" style="margin-top:10px">★ @Model.AvgRating.ToString("0.0") · @Model.CompletedJobs completed jobs · @Model.AvailabilityStatus</div></div>
+      <div class="price">EGP @Model.BasePrice.ToString("N2") <span class="muted" style="font-size:13px;font-weight:500">starting price</span></div>
+    </section>
+    <div class="actions">
+      @if (Context.Session.GetString("Auth.Role") == "Customer")
+      {
+        <form asp-controller="Customer" asp-action="Favorite" method="post"><input type="hidden" name="artisanId" value="@Model.Id" /><button class="btn primary" type="submit">Save to favorites</button></form>
+        <a class="btn secondary" href="/Customer/RequestNew?artisanId=@Uri.EscapeDataString(Model.Id)">Request a service</a>
+      }
+      <a class="btn secondary" href="/Artisan">Back to artisans</a>
+    </div>
+    @if (Model.SubCategories?.Any() == true)
     {
-        <li>@s</li>
+      <section class="section"><h2>Specializations</h2><div class="chips">@foreach (var item in Model.SubCategories) { <span class="chip">@item</span> }</div></section>
     }
-</ul>
-
-<h4>Service areas</h4>
-<ul>
-    @foreach (var c in Model.ServedCities)
+    @if (Model.ServedCities?.Any() == true)
     {
-        <li>@c</li>
+      <section class="section"><h2>Service areas</h2><div class="chips">@foreach (var item in Model.ServedCities) { <span class="chip">@item</span> }</div></section>
     }
-</ul>
-
-<h4>Working hours</h4>
-<ul>
-    @foreach (var w in Model.WorkingHours)
+    @if (Model.WorkingHours?.Any() == true)
     {
-        <li>@w</li>
+      <section class="section"><h2>Working hours</h2><div class="hours">@foreach (var item in Model.WorkingHours) { <div class="hour">@item</div> }</div></section>
     }
-</ul>
-
-<h4>Certificates</h4>
-<ul>
-    @foreach (var c in Model.Certificates)
+    @if (Model.PortfolioImages?.Any() == true)
     {
-        <li>@c</li>
+      <section class="section"><h2>Portfolio</h2><div class="portfolio">@foreach (var item in Model.PortfolioImages) { <img src="@item" alt="Work sample" loading="lazy" /> }</div></section>
     }
-</ul>
-
-<h4>Portfolio</h4>
-@foreach (var img in Model.PortfolioImages)
-{
-    <img src="@img" width="200" alt="Portfolio image" />
-}
-
-<p><a asp-action="Index">Back to list</a></p>
+    <footer class="foot">© @DateTime.Now.Year Aid Amena</footer>
+  </main>
+</body>
+</html>

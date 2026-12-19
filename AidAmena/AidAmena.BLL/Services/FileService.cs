@@ -1,9 +1,4 @@
-﻿using AidAmena.BLL.Interfaces;
-using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.AspNetCore.Hosting;
+﻿
 
 namespace AidAmena.BLL.Services
 {

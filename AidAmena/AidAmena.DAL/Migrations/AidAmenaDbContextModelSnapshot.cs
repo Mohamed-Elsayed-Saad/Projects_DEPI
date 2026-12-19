@@ -612,12 +612,20 @@ namespace AidAmena.DAL.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("MerchantReference")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("int");
 
                     b.Property<decimal>("PlatformRevenue")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ProviderReference")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.Property<int>("ServiceRequestId")
                         .HasColumnType("int");
@@ -629,6 +637,10 @@ namespace AidAmena.DAL.Migrations
 
                     b.HasIndex("ServiceRequestId")
                         .IsUnique();
+
+                    b.HasIndex("MerchantReference")
+                        .IsUnique()
+                        .HasFilter("[MerchantReference] IS NOT NULL");
 
                     b.ToTable("Payments");
                 });
@@ -837,6 +849,9 @@ namespace AidAmena.DAL.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("CustomerBudget")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("CustomerId")
                         .IsRequired()

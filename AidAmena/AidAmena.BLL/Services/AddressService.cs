@@ -1,7 +1,4 @@
-using AidAmena.BLL.DTOs;
-using AidAmena.BLL.Interfaces;
-using AidAmena.DAL.Entities;
-using AidAmena.DAL.Repo.Abstraction;
+
 
 namespace AidAmena.BLL.Services
 {
@@ -26,6 +23,7 @@ namespace AidAmena.BLL.Services
                 Latitude = address.Latitude,
                 Longitude = address.Longitude,
                 VillageId = address.VillageId,
+                CityId = address.Village?.CityId ?? 0,
                 VillageName = address.Village?.Name,
                 CityName = address.Village?.City?.Name,
                 GovernorateName = address.Village?.City?.Governorate?.Name,

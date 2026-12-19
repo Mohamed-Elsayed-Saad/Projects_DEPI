@@ -49,8 +49,9 @@
     <div class="page-head">
       <h1 data-ar="ملفك العام">Your public profile</h1>
       <div class="head-actions">
+        <button class="btn btn-ghost" type="button" data-action="logout" data-href="/"><span class="ms">logout</span><span data-ar="تسجيل الخروج">Log out</span></button>
         <a class="btn btn-ghost" href="/Customer/Artisan"><span class="ms">visibility</span><span data-ar="معاينة كعميل">Preview as customer</span></a>
-        <button class="btn btn-primary" type="button" data-action="demo" data-toast-en="Profile saved (design preview)" data-toast-ar="تم حفظ الملف (معاينة تصميم)"><span class="ms">save</span><span data-ar="حفظ التغييرات">Save changes</span></button>
+        <button class="btn btn-primary" type="button" data-profile-save><span class="ms">save</span><span data-ar="حفظ التغييرات">Save changes</span></button>
       </div>
     </div>
 
@@ -61,9 +62,9 @@
         <div class="meta">
           <h1><span>Mahmoud El-Sayed</span><span class="ms">verified</span></h1>
           <div class="sub">
-            <span data-ar="سباكة · مدينة نصر، القاهرة">Plumbing · Nasr City, Cairo</span>
+            <span id="artisanProfileHeaderLocation">Loading your trade and location…</span>
             <span class="stars"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span></span>
-            <span>4.9 · 184 <span data-ar="شغلانة">jobs</span></span>
+            <span><span id="artisanProfileHeaderRating">0.0</span> · <span id="artisanProfileHeaderJobs">0</span> <span data-ar="شغلانة">jobs</span></span>
           </div>
         </div>
         <div class="profile-actions">
@@ -82,38 +83,32 @@
           <form data-auth-form data-profile-form style="margin-top:12px">
             <div class="field">
               <label data-ar="نبذة قصيرة">Short bio</label>
-              <textarea name="bio" style="min-height:120px" data-ar="سباك محترف بخبرة 12 سنة في القاهرة الكبرى. متخصص في تسريب المواسير، سخانات المياه، وتجديد شبكات المياه في الشقق القديمة." data-ar-ph="اكتب خبرتك والتخصصات اللي بتشتغل فيها…">Professional plumber with 12 years across Greater Cairo. Specialized in pipe leaks, water heaters and renewing water networks in older apartments.</textarea>
+              <textarea name="bio" style="min-height:120px" data-ar-ph="اكتب خبرتك والتخصصات اللي بتشتغل فيها…"></textarea>
             </div>
             <div class="field-row" style="margin-top:12px">
               <div class="field">
                 <label data-ar="التخصص">Trade</label>
-                <select>
-                  <option data-ar="سباكة" selected>Plumbing</option>
-                  <option data-ar="كهرباء">Electrical</option>
-                  <option data-ar="نجارة">Carpentry</option>
-                  <option data-ar="تكييف">AC &amp; Cooling</option>
-                  <option data-ar="دهانات">Painting</option>
-                </select>
+                <input id="artisanProfileProfession" name="profession" type="text" maxlength="100" required>
               </div>
               <div class="field">
                 <label data-ar="سنين الخبرة">Years of experience</label>
-                <input type="number" value="12" min="0" max="60">
+                <input id="artisanProfileExperience" name="experienceYears" type="number" min="0" max="60" required>
               </div>
             </div>
             <div class="field-row" style="margin-top:12px">
               <div class="field">
                 <label data-ar="سعر الأساس (EGP)">Base tariff (EGP)</label>
-                <input type="number" value="150" min="0">
+                <input id="artisanProfileBasePrice" name="basePrice" type="number" min="0" step="0.01" required>
               </div>
               <div class="field">
-                <label data-ar="منطقة العمل">Service area</label>
-                <select>
-                  <option data-ar="مدينة نصر والمعادي" selected>Nasr City &amp; Maadi</option>
-                  <option data-ar="القاهرة الكبرى">Greater Cairo</option>
-                  <option data-ar="الجيزة">Giza</option>
-                </select>
+                  <label data-ar="منطقة العمل">Service area</label>
+                  <select id="artisanProfileServiceArea" disabled><option value="">Loading your service area…</option></select>
               </div>
             </div>
+              <div class="field" style="margin-top:12px">
+                <label data-ar="موقع التسجيل">Registration location</label>
+                <input id="artisanProfileHomeLocation" type="text" readonly value="Loading your location…">
+              </div>
             <div style="display:flex;justify-content:flex-end;margin-top:14px">
               <button class="btn btn-primary btn-sm" type="submit"><span class="ms">save</span><span data-ar="حفظ">Save</span></button>
             </div>
@@ -126,18 +121,16 @@
               <h2 class="card-title sm" data-ar="شغل سابق (بورتفوليو)">Past work gallery</h2>
               <p class="card-sub" data-ar="صور بتظهر على ملفك العام — 6 صور كحد أقصى.">Photos shown on your public profile — up to 6.</p>
             </div>
-            <span class="pill pill-soft"><span data-ar="3 صور">3 photos</span></span>
+            <span class="pill pill-soft"><span id="artisanPortfolioCount">0 photos</span></span>
           </div>
-          <div class="upload-grid">
-            <div class="upload-item"><img src="/account-assets/img/work-bathroom-repipe.jpg" alt="Bathroom renovation"><button class="upload-remove" type="button" aria-label="Remove"><span class="ms">close</span></button></div>
-            <div class="upload-item"><img src="/account-assets/img/work-kitchen-pipes.jpg" alt="Kitchen pipes"><button class="upload-remove" type="button" aria-label="Remove"><span class="ms">close</span></button></div>
-            <div class="upload-item"><img src="/account-assets/img/work-faucet-after.jpg" alt="Faucet upgrade"><button class="upload-remove" type="button" aria-label="Remove"><span class="ms">close</span></button></div>
-            <label class="upload-tile" data-upload>
-              <input type="file" accept="image/*" multiple>
+          <div class="upload-grid" id="artisanPortfolioGrid">
+            <label class="upload-tile" data-portfolio-upload>
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" data-portfolio-file hidden>
               <span class="ms">add_a_photo</span>
               <span data-ar="أضف صورة">Add photo</span>
             </label>
           </div>
+          <p id="artisanPortfolioEmpty" class="card-sub" hidden style="margin-top:10px" data-ar="معرضك فاضي. أضف صور شغلك علشان تظهر للعملاء.">Your portfolio is empty. Add work photos to show customers.</p>
         </section>
       </div>
 
@@ -156,10 +149,8 @@
         <div class="card card-pad">
           <h2 class="card-title sm" data-ar="أرقامك">Your numbers</h2>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
-            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="التقييم">Rating</div><div class="v" style="font-size:20px">4.9</div></div>
-            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="شغلانات">Jobs</div><div class="v" style="font-size:20px">184</div></div>
-            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="عملاء متكررون">Repeat</div><div class="v" style="font-size:20px">62<small>%</small></div></div>
-            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="الرد">Response</div><div class="v" style="font-size:20px">4<small>m</small></div></div>
+            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="التقييم">Rating</div><div class="v" id="artisanProfileRating" style="font-size:20px">0.0</div></div>
+            <div class="stat-mini" style="padding:12px 14px"><div class="k" data-ar="شغلانات مكتملة">Completed jobs</div><div class="v" id="artisanProfileCompletedJobs" style="font-size:20px">0</div></div>
           </div>
         </div>
 
